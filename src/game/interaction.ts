@@ -1,0 +1,17 @@
+import {gateFor, nearestCityNpc, encountersFor, type Point, type Zone, type CityNpc} from './world.ts';
+import {nearestResource, type Resource} from './inventory.ts';
+import {nearestLiveEncounter, type LiveEncounter} from './hunting.ts';
+export type Interaction = {kind:'npc';npc:CityNpc}|{kind:'resource';node:Resource}|{kind:'gate';zone:Zone;enabled:boolean}|{kind:'beast';beast:LiveEncounter};
+// Noncombat interactions take priority over a nearby beast. A closed gate must not hide a fight.
+export function selectInteraction(p:Point,zone:Zone,live:readonly LiveEncounter[],depleted:readonly string[],gateEnabled:boolean,canFight:boolean):Interaction|null {
+ const npc=nearestCityNpc(p,zone);if(npc)return {kind:'npc',npc};
+ const node=nearestResource(p,depleted,zone);if(node)return {kind:'resource',node};
+ const gate=gateFor(p,zone);if(gate&&gateEnabled)return {kind:'gate',zone:gate,enabled:true};
+ const beast=canFight?nearestLiveEncounter(p,live.filter(e=>encountersFor(zone).some(x=>x.id===e.id))):null;
+ if(beast)return {kind:'beast',beast};
+ return gate?{kind:'gate',zone:gate,enabled:false}:null;
+}
+
+export function interactionKey(target:Interaction|null):string|null {
+ if(!target)return null;return target.kind==='npc'?`npc:${target.npc.id}`:target.kind==='resource'?`resource:${target.node.id}`:target.kind==='gate'?`gate:${target.zone}:${target.enabled}`:`beast:${target.beast.id}`;
+}

@@ -1,0 +1,33 @@
+# Root allowlist: only build, source, tests and public repository metadata.
+/*
+!/.gitignore
+!/.github/
+!/src/
+!/public/
+!/tests/
+!/index.html
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/vite.config.ts
+!/README.md
+# Restrict test and workflow directories to their maintained entry points.
+/tests/*
+!/tests/game.test.mjs
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/pages.yml
+# Never commit generated dependencies, outputs or secrets even inside allowed folders.
+node_modules/
+dist/
+coverage/
+*.local
+.env
+.env.*
+*.log
+*.zip
+*.bak
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

@@ -1,0 +1,29 @@
+{
+  "name": "card-game-v2",
+  "version": "0.0.42",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/game.test.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.174.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.20",
+    "@types/react-dom": "18.3.6",
+    "@types/three": "0.174.0",
+    "@vitejs/plugin-react": "4.4.1",
+    "sass": "1.86.0",
+    "typescript": "5.8.3",
+    "vite": "6.4.6"
+  }
+}

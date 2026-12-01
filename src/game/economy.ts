@@ -1,3 +1,4 @@
+import {treasureGold} from './exploration.ts';
 import {huntGold} from './loot.ts';
 import { storyGold } from './story.ts';
 import { questGold } from './quests.ts';
@@ -17,7 +18,7 @@ export type Economy={bought:Partial<Record<TradeId,number>>;sold:Partial<Record<
 export const emptyEconomy=():Economy=>({bought:{},sold:{},used:0});
 export const goldReward=(id:EnemyId)=>XP_REWARDS[id]/2;
 export function goldBalance(bag:Bag,progress:Progress):number {
- const e=bag.economy??emptyEconomy();let gold=START_GOLD+huntGold(bag.hunts)+questGold(bag)+storyGold(bag)+progress.defeated.reduce((n,id)=>n+goldReward(id as EnemyId),0);
+ const e=bag.economy??emptyEconomy();let gold=START_GOLD+treasureGold(bag)+huntGold(bag.hunts)+questGold(bag)+storyGold(bag)+progress.defeated.reduce((n,id)=>n+goldReward(id as EnemyId),0);
  for(const id of MARKET_MATERIALS)gold+=(e.sold[id]??0)*PRICES[id].sell-(e.bought[id]??0)*PRICES[id].buy;
  return gold-(e.bought.potion??0)*POTION_PRICE+(e.sold.potion??0)*6;
 }

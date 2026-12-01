@@ -1,3 +1,4 @@
+import type {SummonerBonus} from './summoner.ts';
 import {captureChance} from './hunting.ts';
 import { MOVES, PASSIVES, emptyCombat, isInnate, type CombatState, type Tactics, type Effect, type Innate } from './tactics.ts';
 export { MOVES, PASSIVES, combatLabels } from './tactics.ts';
@@ -90,10 +91,10 @@ export function saveHealth(health:Health,b:Battle):Health {const next={...health
 function sync(b:Battle,team:FighterState[],activeId:BeastId=b.activeId):Battle {
   const f=team.find(x=>x.id===activeId)!;return {...b,team,activeId,ally:f.beast,allyHp:f.hp,energy:f.energy,cooldown:f.cooldown};
 }
-export function createBattle(id:EnemyId,xp:number|Progress=0,ids:BeastId|readonly BeastId[]='aqua',health:Health={},equipment:Equipment={},upgrades:GearUpgrades={}):Battle {
+export function createBattle(id:EnemyId,xp:number|Progress=0,ids:BeastId|readonly BeastId[]='aqua',health:Health={},equipment:Equipment={},upgrades:GearUpgrades={},bonus:SummonerBonus={attack:0,defense:0}):Battle {
   const roster=typeof ids==='string'?[ids]:[...new Set(ids)].slice(0,3);
   if(!roster.length||!canFight(roster,xp,health))throw new Error('В команде нет боеспособных зверей');
-  const team=roster.map(id=>({id,beast:{...withGear(scaledBeast(id,xp),equipment[id],upgrades),gear:equipment[id]},hp:currentHp(id,xp,health),energy:MAX_ENERGY,cooldown:0}));
+  const team=roster.map(id=>{const beast=withGear(scaledBeast(id,xp),equipment[id],upgrades);return {id,beast:{...beast,attack:beast.attack+bonus.attack,defense:beast.defense+bonus.defense,gear:equipment[id]},hp:currentHp(id,xp,health),energy:MAX_ENERGY,cooldown:0};});
   const active=team.find(f=>f.hp>0)!;const enemy={...ENEMIES[id]};
   return {team,deployed:[active.id],activeId:active.id,ally:active.beast,allyHp:active.hp,enemy,enemyHp:enemy.hp,energy:active.energy,cooldown:0,turn:1,status:'active',log:[`${enemy.name} вступает в бой. Твой ход!`],lastAction:null};
 }
@@ -154,12 +155,14 @@ export function plannedEnemyAction(b:Battle):Action {
 export function actionName(id:BeastId,a:Action):string{return a==='attack'?'Обычная атака':a==='guard'?'Защита':a==='weapon'?'Навык оружия':MOVES[id][a].name;}
 type Unit={beast:Beast;hp:number;energy:number;s:CombatState;guard:boolean};
 // Presentation-only round events. Not stored in saves; the engine remains synchronous.
-export type VisualPhase={side:'ally'|'enemy';action:Action|'switch'|'skip';element:Element;title:string;attack:boolean;allyDelta:number;enemyDelta:number;allyShieldDelta:number;enemyShieldDelta:number;passives:string[];allyHp:number;enemyHp:number;allyEnergy:number;enemyEnergy:number;allyCombat:CombatState;enemyCombat:CombatState};
+export type TurnEffect = 'burn'|'bleed'|'regen'|'freeze';
+export type SkillVisualEvents={pierced:number;drained:number;guarded:boolean};
+export type VisualPhase={skillEvents?:Readonly<SkillVisualEvents>;turnEffects?:readonly TurnEffect[];side:'ally'|'enemy';action:Action|'switch'|'skip';element:Element;title:string;attack:boolean;allyDelta:number;enemyDelta:number;allyShieldDelta:number;enemyShieldDelta:number;passives:string[];allyHp:number;enemyHp:number;allyEnergy:number;enemyEnergy:number;allyCombat:CombatState;enemyCombat:CombatState};
 export type VisualObserver=(phase:VisualPhase)=>void;
 const phaseValues=(a:Unit,e:Unit)=>[a.hp,e.hp,a.s.shield,e.s.shield] as const;
-function reportPhase(observer:VisualObserver|undefined,side:VisualPhase['side'],action:VisualPhase['action'],a:Unit,e:Unit,old:ReturnType<typeof phaseValues>,lines:string[]){
+function reportPhase(observer:VisualObserver|undefined,side:VisualPhase['side'],action:VisualPhase['action'],a:Unit,e:Unit,old:ReturnType<typeof phaseValues>,lines:string[],turnEffects:readonly TurnEffect[],skillEvents:SkillVisualEvents){
  if(!observer)return;const actor=side==='ally'?a:e;const id=idOf(actor);const move=isInnate(action as Action)?MOVES[id][action as Innate]:undefined;
- observer({side,action,element:actor.beast.element,title:action==='skip'?'Пропуск действия':action==='switch'?'Смена зверя':action==='weapon'?extraName(id,'weapon',actor.beast.gear):actionName(id,action),attack:action==='attack'||action==='weapon'||!!(move&&move.power>0),allyDelta:a.hp-old[0],enemyDelta:e.hp-old[1],allyShieldDelta:a.s.shield-old[2],enemyShieldDelta:e.s.shield-old[3],passives:lines.filter(line=>line.startsWith('✦ ')).map(line=>line.slice(2)),allyHp:a.hp,enemyHp:e.hp,allyEnergy:a.energy,enemyEnergy:e.energy,allyCombat:{...a.s},enemyCombat:{...e.s}});
+ observer({side,action,skillEvents:{...skillEvents},turnEffects:[...turnEffects],element:actor.beast.element,title:action==='skip'?'Пропуск действия':action==='switch'?'Смена зверя':action==='weapon'?extraName(id,'weapon',actor.beast.gear):actionName(id,action),attack:action==='attack'||action==='weapon'||!!(move&&move.power>0),allyDelta:a.hp-old[0],enemyDelta:e.hp-old[1],allyShieldDelta:a.s.shield-old[2],enemyShieldDelta:e.s.shield-old[3],passives:lines.filter(line=>line.startsWith('✦ ')).map(line=>line.slice(2)),allyHp:a.hp,enemyHp:e.hp,allyEnergy:a.energy,enemyEnergy:e.energy,allyCombat:{...a.s},enemyCombat:{...e.s}});
 }
 
 const idOf=(u:Unit)=>u.beast.id as BeastId;
@@ -173,11 +176,12 @@ function applyEffect(u:Unit,e:Effect,duration:number,lines:string[]){if(!u.hp)re
 function hurt(u:Unit,n:number,lines:string[]):number{const old=u.hp;if(!old||n<=0)return 0;u.hp=Math.max(0,old-Math.round(n));if(!u.hp&&idOf(u)==='basalt'&&!u.s.used){u.hp=1;u.s.used=true;passive(u,lines);}return old-u.hp;}
 function bonusHit(a:Unit,d:Unit,n:number,lines:string[]){if(!a.hp||!d.hp)return;const absorb=Math.min(d.s.shield,n);d.s.shield-=absorb;const lost=hurt(d,n-absorb,lines);lines.push(`${a.beast.name}: дополнительный удар ${lost} HP${absorb?` (щит −${absorb})`:''}.`);}
 function charge(a:Unit,d:Unit,lines:string[]){if(++a.s.charge>=3){a.s.charge=0;passive(a,lines);bonusHit(a,d,Math.round(a.beast.attack*.6),lines);}}
-function direct(a:Unit,d:Unit,n:number,pierce:number,lines:string[]):number {
+function direct(a:Unit,d:Unit,n:number,pierce:number,lines:string[],events?:SkillVisualEvents):number {
  if(n<=0||!d.hp)return 0;
  if(a.s.weak)n=Math.max(1,Math.round(n*.75));if(d.s.vulnerable)n=Math.round(n*1.25);
  if(idOf(a)==='ember'&&!a.s.used&&a.hp<=a.beast.hp*.3){a.s.used=true;n=Math.round(n*1.4);passive(a,lines);}
- const absorb=Math.min(d.s.shield,Math.max(0,n-Math.round(n*pierce)));d.s.shield-=absorb;const lost=hurt(d,n-absorb,lines);
+ const potentialAbsorb=Math.min(d.s.shield,n);const absorb=Math.min(d.s.shield,Math.max(0,n-Math.round(n*pierce)));d.s.shield-=absorb;const lost=hurt(d,n-absorb,lines);
+ if(events)events.pierced+=Math.min(potentialAbsorb-absorb,lost);
  lines.push(`${a.beast.name}: ${lost} урона HP${absorb?` · щит −${absorb}`:''}.`);
  if(d.hp&&lost&&idOf(d)==='aether'&&!d.s.used&&d.hp<=d.beast.hp*.5){d.s.used=true;d.s.burn=0;d.s.bleed=0;d.s.weak=0;d.s.vulnerable=0;passive(d,lines);shield(d,.30,lines);}
  if(idOf(a)==='eclipse'&&lost&&d.s.vulnerable&&!a.s.used){a.s.used=true;passive(a,lines);a.energy=Math.min(MAX_ENERGY,a.energy+2);}
@@ -197,17 +201,17 @@ function direct(a:Unit,d:Unit,n:number,pierce:number,lines:string[]):number {
  return lost;
 }
 // Effects trigger at the start of the affected beast's own action; reserve pauses effects.
-function begin(u:Unit,lines:string[]):boolean{
- for(const e of ['burn','bleed'] as const)if(u.s[e]&&u.hp){u.s[e]--;const n=hurt(u,pct(u,e==='burn'?.045:.035),lines);lines.push(`${u.beast.name}: ${labels[e]}, −${n} HP.`);}
- if(u.s.regen&&u.hp){u.s.regen--;heal(u,pct(u,.06),lines);}
+function begin(u:Unit,lines:string[],turnEffects?:TurnEffect[]):boolean{
+ for(const e of ['burn','bleed'] as const)if(u.s[e]&&u.hp){u.s[e]--;const n=hurt(u,pct(u,e==='burn'?.045:.035),lines);lines.push(`${u.beast.name}: ${labels[e]}, −${n} HP.`);if(n>0)turnEffects?.push(e);}
+ if(u.s.regen&&u.hp){u.s.regen--;const hp=u.hp;heal(u,pct(u,.06),lines);if(u.hp>hp)turnEffects?.push('regen');}
  if(u.s.freezeLock)u.s.freezeLock--;
- if(u.s.freeze){u.s.freeze=0;lines.push(`${u.beast.name} пропускает действие: заморозка.`);return false;}return u.hp>0;
+ if(u.s.freeze){u.s.freeze=0;turnEffects?.push('freeze');lines.push(`${u.beast.name} пропускает действие: заморозка.`);return false;}return u.hp>0;
 }
 function finish(u:Unit){if(u.s.weak)u.s.weak--;if(u.s.vulnerable)u.s.vulnerable--;}
-function execute(a:Unit,d:Unit,action:Action,lines:string[],enemy=false){
+function execute(a:Unit,d:Unit,action:Action,lines:string[],enemy=false,events?:SkillVisualEvents){
  const id=idOf(a),move=isInnate(action)?MOVES[id][action]:undefined;const cost=action==='skill'?SKILL_COST:isExtra(action)?skillRule(a.beast,action).cost:0;
  a.energy=cost?a.energy-cost:Math.min(MAX_ENERGY,a.energy+1);
- a.guard=action==='guard'||!!move?.guard;
+ a.guard=action==='guard'||!!move?.guard;if(events)events.guarded=a.guard;
  if(id==='frost'&&!move)a.s.count=0;
  if(action==='guard'){
    lines.push(`${a.beast.name}: защита (−55% урона, +1 энергия).`);
@@ -216,18 +220,18 @@ function execute(a:Unit,d:Unit,action:Action,lines:string[],enemy=false){
  }else{
    const power=move?move.power*(enemy&&action==='skill'?1.35/1.65:1)*(id==='spark'&&action==='heavy'?1+.15*a.s.charge:1):action==='weapon'?skillRule(a.beast,'weapon').power:1;
    lines.push(`${action==='weapon'?extraName(id,'weapon',a.beast.gear):actionName(id,action)}${enemy&&action==='skill'?' (стихийный удар)':''}.`);
-   if(power>0)direct(a,d,damage(a.beast,d.beast,power,!!move,d.guard),move?.pierce??0,lines);
+   if(power>0)direct(a,d,damage(a.beast,d.beast,power,!!move,d.guard),move?.pierce??0,lines,events);
    if(a.hp&&move){
      if(id==='leviathan'&&action==='ward'&&a.hp<=a.beast.hp*.5&&!a.s.used){a.s.used=true;passive(a,lines);heal(a,pct(a,.18),lines);}
      if(id==='phoenix'&&action==='ward'&&(a.s.burn||a.s.bleed)){a.s.burn=0;a.s.bleed=0;passive(a,lines);heal(a,pct(a,.12),lines);}
      if(move.shield)shield(a,move.shield,lines);if(move.heal)heal(a,pct(a,move.heal),lines);
      if(move.effect)applyEffect(move.effect==='regen'?a:d,move.effect,move.duration??1,lines);
-     if(move.drain&&d.hp){d.energy=Math.max(0,d.energy-move.drain);lines.push(`${d.beast.name}: −${move.drain} энергия.`);}
+     if(move.drain&&d.hp){const before=d.energy;d.energy=Math.max(0,d.energy-move.drain);if(events)events.drained+=before-d.energy;lines.push(`${d.beast.name}: −${move.drain} энергия.`);}
      if(id==='aqua'&&++a.s.count>=3){a.s.count=0;passive(a,lines);heal(a,pct(a,.08),lines);}
      if(id==='wisp'){a.s.mask|=action==='skill'?1:action==='heavy'?2:4;if(a.s.mask===7){a.s.mask=0;passive(a,lines);bonusHit(a,d,Math.round(a.beast.attack*.5),lines);}}
      if(id==='spark')charge(a,d,lines);
      if(id==='fern'&&action==='ward')a.s.ready=true;
-     if(id==='storm'&&power>0&&++a.s.count>=3){a.s.count=0;passive(a,lines);d.energy=Math.max(0,d.energy-1);lines.push(`${d.beast.name}: −1 энергия.`);}
+     if(id==='storm'&&power>0&&++a.s.count>=3){a.s.count=0;passive(a,lines);const before=d.energy;d.energy=Math.max(0,d.energy-1);if(events)events.drained+=before-d.energy;lines.push(`${d.beast.name}: −1 энергия.`);}
      if(id==='frost'&&power>0&&++a.s.count>=2){a.s.count=0;passive(a,lines);applyEffect(d,'freeze',1,lines);}
    }
  }
@@ -238,23 +242,23 @@ function resolveRound(b:Battle,team:FighterState[],id:BeastId,action:Action|'swi
  const intent=plannedEnemyAction(b);
  // Tick cooldowns once per elapsed round, including reserve. A frozen turn does not spend energy or start cooldowns.
  if(action!=='switch'){
-   const old=phaseValues(a,e),start=lines.length;const allowed=begin(a,lines);
+   const old=phaseValues(a,e),start=lines.length;const turnEffects:TurnEffect[]=[];const skillEvents:SkillVisualEvents={pierced:0,drained:0,guarded:false};const allowed=begin(a,lines,turnEffects);
    if(allowed){
-     execute(a,e,action,lines);
+     execute(a,e,action,lines,false,observer?skillEvents:undefined);
      if(action==='skill')f={...f,cooldown:SKILL_COOLDOWN};else if(isExtra(action))f={...f,extraCooldowns:{...f.extraCooldowns,[action]:skillRule(f.beast,action).cd}};
    }else finish(a);
-   reportPhase(observer,'ally',allowed?action:'skip',a,e,old,lines.slice(start));
+   reportPhase(observer,'ally',allowed?action:'skip',a,e,old,lines.slice(start),turnEffects,skillEvents);
  }
  let status:Battle['status']='active';
  if(e.hp>0&&a.hp>0){
    for(const k of ['skill','heavy','ward'] as const){const n=(t.enemyCd[k]??0)-1;if(n>0)t.enemyCd[k]=n;else delete t.enemyCd[k];}
    e.s.guarded=false;e.guard=false;
-   const old=phaseValues(a,e),start=lines.length;let actual:Action|'skip'='skip';
-   if(begin(e,lines)){
+   const old=phaseValues(a,e),start=lines.length;let actual:Action|'skip'='skip';const turnEffects:TurnEffect[]=[];const skillEvents:SkillVisualEvents={pierced:0,drained:0,guarded:false};
+   if(begin(e,lines,turnEffects)){
      const cost=intent==='skill'?2:intent==='heavy'?3:intent==='ward'?1:0;actual=e.energy<cost?'attack':intent;
-     execute(e,a,actual,lines,true);e.s.guarded=e.guard;if(isInnate(actual))t.enemyCd[actual]=actual==='heavy'?3:2;
+     execute(e,a,actual,lines,true,observer?skillEvents:undefined);e.s.guarded=e.guard;if(isInnate(actual))t.enemyCd[actual]=actual==='heavy'?3:2;
    }else finish(e);
-   reportPhase(observer,'enemy',actual,a,e,old,lines.slice(start));
+   reportPhase(observer,'enemy',actual,a,e,old,lines.slice(start),turnEffects,skillEvents);
  }
  f={...f,hp:a.hp,energy:a.energy};team=replace(team,f);t.enemyEnergy=e.energy;
  if(e.hp===0){status='victory';lines.push('Противник повержен!');}

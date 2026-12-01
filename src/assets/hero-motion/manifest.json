@@ -1,0 +1,16 @@
+{
+  "id": "summoner-locomotion",
+  "source": {
+    "kind": "existing project artwork",
+    "files": ["front-idle.webp", "side-idle.webp", "back-idle.webp", "side-step-a.webp"],
+    "license": "Same terms as the source artwork in CARD_GAMEv2",
+    "edit": "Offline pose rig and mesh warps baked with tools/bake_hero_motion.py"
+  },
+  "format": "transparent WebP",
+  "canvas": { "width": 512, "height": 768 },
+  "groundY": 730,
+  "anchorX": { "front": 256, "sideLeft": 198, "sideRight": 314, "back": 256 },
+  "framesPerDirection": { "idle": 4, "walk": 12, "run": 12 },
+  "directions": ["front", "side", "back"],
+  "technical_checks_passed": true
+}

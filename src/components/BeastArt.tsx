@@ -1,14 +1,23 @@
-import {useId} from 'react';
+import {useId,useState} from 'react';
 import { BEASTS, type Element, type BeastId } from '../game/battle';
 import type { Loadout } from '../game/equipment';
 import {gearVisualAnchors,type ArtPoint} from '../game/gearVisual';
-// Temporary, deliberately different silhouettes. One SVG is shared by the world, cards and battle.
+import {beastSprite} from './spriteAssets';
+import {spriteAnchors} from './spriteLayout';
+import {gearArt} from './gearAssets';
+import {gearPlacements} from './gearLayout';
+import type {GearId} from '../game/equipment';
+// The shared SVG preserves the original animation geometry and equipment layers.
+// Pilot species embed a transparent illustration; legacy silhouettes remain as fallback.
 type Palette = [string,string,string,string];
 const colors:Record<BeastId,Palette>={aqua:['#4c91c5','#c9f5ff','#223c67','#78dff8'],moss:['#668d69','#d4eaa3','#344e43','#a3d873'],ember:['#be5844','#ffd293','#552b3a','#ff8c43'],wisp:['#7969bc','#f5d9ff','#382957','#c5a0ff'],sentinel:['#477e91','#c3fcf4','#24495b','#53e4cd'],spark:['#c79a39','#fff3b1','#574121','#ffdf5f'],stone:['#98765b','#e6c6a0','#463a35','#d8a173'],gale:['#789da9','#e4faff','#324e62','#b3e8fa'],fern:['#457b51','#d7f0a7','#264f43','#97df91'],moon:['#8885bf','#f0edff','#39365d','#c7b6ff'],obsidian:['#5d4858','#ffc7a6','#302637','#f29268'],storm:['#7961af','#f1e9ff','#35294d','#d5a5ff'],frost:['#629abb','#e4fbff','#263d66','#9fe8ff'],glacier:['#b2c4df','#ffffff','#435a7a','#b9efff'],cinder:['#963b31','#ffe1a0','#442431','#ffb04e'],thorn:['#527c43','#e4e9b4','#2e4933','#c1dc72'],ray:['#65779f','#fff2c4','#303952','#f5d477'],tide:['#397e83','#c1efe7','#254653','#6cded5'],phoenix:['#ba5434','#ffe5b1','#5d2830','#ffab48'],quartz:['#9f827a','#ffe8d1','#51434e','#e6bca8'],harpy:['#729eb8','#e6f4ff','#34435b','#9ed9ef'],scarab:['#aa923a','#fff3ad','#4c452a','#f7de60'],leviathan:['#376b98','#b4ecff','#23374e','#64c7e9'],eclipse:['#6d548f','#eadbff','#342944','#d2a4f6'],iron:['#7b6f66','#f3d9b2','#39373d','#d5a570'],aether:['#465b8c','#fff0bc','#202a47','#f7d991'],basalt:['#594c50','#f8c5a5','#282531','#da8264']};
-export default function BeastArt({element: _element,gear={},id}:{element:Element;gear?:Loadout;id?:BeastId|string}) {
+export default function BeastArt({element: _element,gear={},id,forceLegacy=false}:{element:Element;gear?:Loadout;id?:BeastId|string;forceLegacy?:boolean}) {
  const species:BeastId=id&&Object.hasOwn(colors,id)?id as BeastId:'aqua'; const [main,light,dark,accent]=colors[species];
  const uid=useId().replace(/:/g,'');const url=(k:string)=>`url(#${uid}-${k})`;const fur=url('fur'),fin=url('fin');
- const {head,body,front,back,accessory,weapon}=gearVisualAnchors(species);
+ const [failedSpecies,setFailedSpecies]=useState<BeastId|null>(null);
+ const raster=forceLegacy||failedSpecies===species?undefined:beastSprite(species);
+ const layout=raster?spriteAnchors(species):undefined;
+ const {head,body,front,back,accessory,weapon}=layout??gearVisualAnchors(species);
  const eye=(x:number,y:number)=> <g><path d={`M${x-10} ${y-4}q10 -6 21 0l-9 10h-8Z`} fill="#fff7de"/><path d={`M${x+2} ${y-4}v8`} stroke={dark} strokeWidth="3"/><circle cx={x+5} cy={y-3} r="1.7" fill="white" stroke="none"/></g>;
  const paws=(x:number,y:number,x2:number,y2:number)=> <g fill={fur}><path d={`M${x-12} ${y-38}l-3 32 7 8h23l4-9-5-31Z`}/><path d={`M${x2-12} ${y2-39}l-3 33 7 8h23l4-9-5-32Z`}/></g>;
  let shape;
@@ -41,29 +50,40 @@ export default function BeastArt({element: _element,gear={},id}:{element:Element
  case 'leviathan': shape=<><path d="M112 130Q180 80 239 122L279 78 268 141 286 180 234 164Q185 206 103 179Z" fill={fur}/><path d="M145 135l17-72 40 61M139 171l29 39 24-45" fill={fin}/><path d="M25 121q28-40 83-18l31 33-27 41-57-1-36-25Z" fill={fur}/><path d="M24 151l70 5 35-20-17 37-54 4Z" fill={light}/>{eye(76,127)}<path d="M161 145l22-12m-13 27 26-11m-13 25 25-10" stroke={accent} fill="none" strokeWidth="4"/></>;break;
  case 'basalt': shape=<><path d="M150 138L155 35 189 72 244 16 233 83 280 71 246 124 190 159Z" fill={fur}/><path d="M155 35l34 37 55-56-20 72 22 36-56 35Z" fill={accent} opacity=".85"/><path d="M211 166Q250 157 272 117L281 155 268 191 215 198Z" fill={fur}/>{paws(110,212,205,212)}<path d="M99 130l48-25 70 15 21 40-28 28-91-6Z" fill={fur}/><path d="M49 104L34 44 78 72 111 38 121 91 146 118 123 153 80 168 20 143 14 126Z" fill={fur}/><path d="M20 143l54-5 41-14-14 33-21 11Z" fill={light}/>{eye(77,115)}<path d="M151 132l16-13 8 28 19-9 9 20 16-10" fill="none" stroke={accent} strokeWidth="4"/></>;break;
  }
+ const [failedGear,setFailedGear]=useState<Partial<Record<GearId,boolean>>>({});
+ const illustratedGear=(id:GearId|undefined)=>!!(raster&&layout&&id&&!failedGear[id]);
+ const gearLayer=(id:GearId|undefined)=>id?gearPlacements(species,id).map((b,i)=><image key={i} href={gearArt(id)} x={b.x} y={b.y} width={b.size} height={b.size} preserveAspectRatio="xMidYMid meet" onError={()=>setFailedGear(old=>({...old,[id]:true}))}/>):null;
  const place=(point:ArtPoint)=>`translate(${point[0]} ${point[1]})`;
- return <svg xmlns="http://www.w3.org/2000/svg" className="beast-art" viewBox="0 0 300 240" role="img" aria-label={BEASTS[species].name} data-beast={species}>
+ return <svg xmlns="http://www.w3.org/2000/svg" className="beast-art" viewBox="0 0 300 240" role="img" aria-label={BEASTS[species].name} data-beast={species} data-sprite={raster&&layout?"illustrated":"legacy"}>
  <defs><linearGradient id={`${uid}-fur`} x1="0" y1="0" x2=".5" y2="1"><stop stopColor={light}/><stop offset=".38" stopColor={main}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={`${uid}-fin`} x1="0" y1="0" x2=".8" y2="1"><stop stopColor={light}/><stop offset=".55" stopColor={accent}/><stop offset="1" stopColor={main}/></linearGradient></defs>
- <ellipse cx="150" cy="222" rx="105" ry="9" fill="#07141d" opacity=".5"/><g stroke={dark} strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">{shape}</g>
+ <ellipse cx="150" cy="222" rx="105" ry="9" fill="#07141d" opacity=".5"/><g stroke={dark} strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">{raster&&layout?<image href={raster} x="0" y="0" width="300" height="240" preserveAspectRatio="xMidYMid meet" onError={()=>setFailedSpecies(species)}/>:shape}</g>
  <g stroke="#493c43" strokeWidth="2.2" strokeLinejoin="round">
  {/* Stable paint order: torso armor → head crystal → shoulder accessory → weapon. */}
  <g data-gear-slot="armor" data-gear={gear.armor}>
+ {illustratedGear(gear.armor)?gearLayer(gear.armor):<>
  {gear.armor&&gear.armor!=='runeguard'&&<g transform={place(body)}><path d="M-34-21L4-29 35-11 38 11 15 26-27 21-39 2Z" fill={gear.armor==='mail'?'#9fbacb':'#d99b59'}/><path d="M-25-13L3-21 26-7 28 8 12 17-20 13Z" fill={gear.armor==='mail'?'#d9e8ef':'#f4cc93'}/>{gear.armor==='mail'?<path d="M-21-5q8-7 16 0t16 0t15 0M-21 5q8-7 16 0t16 0t15 0" fill="none"/>:<path d="M2-21V16" fill="none"/>}</g>}
  {gear.armor==='runeguard'&&<g transform={place(body)}><path d="M-40-18L-12-30 0-19 13-30 40-18 30 18 0 30-30 18Z" fill="#60799d"/><path d="M0-19V30M-31-12L0 3 31-12" stroke="#dfc787" strokeWidth="3"/><path d="M0-9L9 3 0 15-9 3Z" fill="#b1e6f4"/></g>}
+ </>}
  </g>
  <g data-gear-slot="crystal" data-gear={gear.crystal}>
+ {illustratedGear(gear.crystal)?gearLayer(gear.crystal):<>
  {gear.crystal==='starcore'&&<g transform={place(head)}><path d="M0-36L7-18 24-12 7-5 0 14-7-5-24-12-7-18Z" fill="#d8baff"/><circle cx="0" cy="-12" r="6" fill="#fff1c8"/></g>}
  {gear.crystal&&gear.crystal!=='starcore'&&<g transform={place(head)}><path d="M0-31L13-12 0 7-13-12Z" fill={gear.crystal==='prism'?'#c8b6ff':'#83edac'}/><path d="M0-31V7l13-19Z" fill="#eaffff" opacity=".8"/></g>}
+ </>}
  </g>
  <g data-gear-slot="accessory" data-gear={gear.accessory}>
+ {illustratedGear(gear.accessory)?gearLayer(gear.accessory):<>
  {gear.accessory==='oathring'&&<g transform={place(accessory)}><path d="M-15-13Q-9 12 7 20Q20 5 17-11" fill="none" stroke="#d7c68b" strokeWidth="4"/><path d="M7 10L17 16 17 26 7 32-3 26-3 16Z" fill="#6eadd2"/><path d="M7 15V27M2 21H12" stroke="#e9f8ff" strokeWidth="2"/></g>}
  {gear.accessory&&gear.accessory!=='oathring'&&<g transform={place(accessory)}><path d="M-12-12Q13 3 5 20" stroke={gear.accessory==='pendant'?'#d5e4ed':'#d9a563'} strokeWidth="5" fill="none"/><circle cx="5" cy="20" r="9" fill={gear.accessory==='pendant'?'#aabde8':'#fb7950'}/></g>}
+ </>}
  </g>
  <g data-gear-slot="weapon" data-gear={gear.weapon}>
+ {illustratedGear(gear.weapon)?gearLayer(gear.weapon):<>
  {(gear.weapon==='runeblade'||gear.weapon==='hammer')&&<g transform={place(body)}><path d="M30 7L53 11" stroke="#493c43" strokeWidth="8" strokeLinecap="round"/><path d="M30 7L53 11" stroke="#c2a474" strokeWidth="4" strokeLinecap="round"/></g>}
  {(gear.weapon==='claws'||gear.weapon==='fang')&&[front,back].map((p,i)=><g key={i} transform={place(p)} fill={gear.weapon==='fang'?'#d5ecfa':'#f2bd76'}><path d="M-11-10l-2 17 10-8 3-10 3 18 10-8 2-10Z"/></g>)}
  {gear.weapon==='runeblade'&&<g transform={place(weapon)}><path d="M-7 32L12-23 26-49 32-17 5 38Z" fill="#9ee3e8"/><path d="M12-23L26-49 22-17 5 38" fill="#e7fbff"/><path d="M-12 23L14 33" stroke="#d9b875" strokeWidth="6"/><path d="M-4 32L-8 43" stroke="#9b7955" strokeWidth="5" strokeLinecap="round"/></g>}
  {gear.weapon==='hammer'&&<g transform={place(weapon)}><path d="M-4 32L19-34" stroke="#9a7958" strokeWidth="8" strokeLinecap="round"/><path d="M3-51l39 13-9 24-39-13Z" fill="#9694bb"/><path d="M15-42l13 4-4 11-13-4Z" fill="#e6bfff"/></g>}
+ </>}
  </g>
  </g></svg>;
 }

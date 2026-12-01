@@ -3,7 +3,7 @@ import { clearedTowerFloors, floorName, floorNumber, TOWER_ZONES, type Zone } fr
 type Props={zone:Zone;defeated:readonly string[];onClose:()=>void;onTravel:(floor:number)=>void};
 export default function TowerTravel({zone,defeated,onClose,onTravel}:Props){
   const cleared=clearedTowerFloors(defeated),current=floorNumber(zone);
-  return <aside className="overlay-panel panel tower-travel-panel" aria-label="Быстрое перемещение по башне">
+  return <aside className="overlay-panel panel fullscreen-menu tower-travel-panel" role="dialog" aria-modal="true" aria-label="Быстрое перемещение по башне">
     <div className="overlay-head"><h2>Печати перемещения</h2><button className="subtle" onClick={onClose} aria-label="Закрыть">×</button></div>
     <p>Переходи на пройденные этажи или к выходу. Здоровье и прогресс сохраняются.</p>
     <div className="tower-travel-summary"><span>Раскрыто печатей</span><strong>{cleared} / 10</strong></div>

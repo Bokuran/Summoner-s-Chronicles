@@ -419,3 +419,259 @@ button.bestiary-tile:hover {background:#2c4b56;}
 // Equipment V2: compact upgrade controls inside existing recipes.
 .gear-upgrade { display: grid; gap: 7px; padding-top: 9px; margin-top: 8px; border-top: 1px solid #bba06c44; }
 .gear-upgrade > small { color: #e5c992; }
+
+/* World atlas */
+.world-map-panel{width:min(660px,calc(100% - 32px));left:50%;right:auto;transform:translateX(-50%);max-height:calc(100dvh - 105px);overflow:auto;}
+.world-atlas{display:block;width:100%;height:auto;border:1px solid #a68e6080;border-radius:12px;}
+.atlas-status{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:#c7d8d0;margin:12px 0 18px;}
+.atlas-status b{color:#f1d89e;}.atlas-waypoints{display:grid;gap:8px;}.atlas-waypoint{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #90aca44d;border-radius:8px;background:#20383e;}.atlas-waypoint small{display:block;color:#a6bfb7;margin-top:3px;}.atlas-waypoint button{white-space:normal;}
+.map-waypoint{position:absolute;transform:translate(-50%,-50%);font-weight:bold;font-size:13px;color:#c0c6ce;text-shadow:0 1px 3px #14282f;}.map-waypoint.active{color:#8ee8f5;}
+
+/* Summoner profile */
+.summoner-panel{width:min(720px,calc(100vw - 32px));}
+.summoner-summary,.summoner-bonus{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #718a8a66;border-radius:9px;margin:10px 0;background:#243b4255;}
+.summoner-summary h3{margin:4px 0;}.summoner-summary small,.summoner-path small{display:block;color:#a8bdc4;}.summoner-summary strong{font-size:1.35rem;}
+.summoner-bonus span{color:#e8c980;font-weight:bold;}.summoner-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.summoner-path{border:1px solid #718a8a66;border-radius:9px;padding:12px;min-width:0;}.summoner-path h3{margin:0 0 8px;}.summoner-path ol{list-style:none;padding:0;margin:8px 0;}.summoner-path li{padding:5px 0;color:#a8bdc4;}.summoner-path .talent-learned{color:#9fe0ad;}.summoner-path button{width:100%;white-space:normal;}.summoner-path .specialization{border-top:1px solid #718a8a66;margin-top:12px;padding-top:10px;display:grid;gap:6px;}
+@media(max-width:620px){.summoner-paths{grid-template-columns:1fr;}.summoner-summary,.summoner-bonus{flex-wrap:wrap;}}
+.fighter-stats{color:#e1c98b;font-size:12px;margin:6px 0 0;}
+@media(max-width:620px){.summoner-panel{right:12px;width:calc(100% - 24px);}}
+
+/* V0.0.45: device settings and save transfer */
+.settings-panel{display:grid;gap:12px;max-width:480px;overflow-wrap:anywhere;}
+.settings-panel h3{margin:8px 0 0;color:$gold;}
+.settings-panel label{display:grid;gap:5px;font-size:13px;color:$muted;}
+.settings-panel select,.settings-panel input[type='file']{max-width:100%;padding:8px;background:#20383e;color:#e5efeb;border:1px solid $edge;border-radius:6px;}
+.settings-panel .settings-check{display:flex;align-items:center;gap:8px;}
+.settings-actions{display:flex;flex-wrap:wrap;gap:8px;}.settings-confirm{padding:10px;border:1px solid $gold;border-radius:8px;background:#20383e;}
+.settings-panel p{margin:0;}.reduce-motion .motion-art,.reduce-motion .fighter-fx *,.reduce-motion .phase-track i,.reduce-motion .card-reveal-appearance,.reduce-motion .card-reveal-rays,.reduce-motion .card-reveal-ring,.reduce-motion .card-reveal-appearance::after{animation:none!important;}
+.reduce-motion .phase-track,.reduce-motion .card-reveal-appearance::after{display:none;}.reduce-motion .fx-number,.reduce-motion .fx-shield-number{opacity:1;}.reduce-motion .fx-cast,.reduce-motion .fx-impact,.reduce-motion .fx-barrier{opacity:.55;}
+
+/* V0.1.0: Chronicle collection, original vector landscape plates and collectible frames.
+   No layout-dependent animation: compact cards and reward dialog retain their previous footprint. */
+.summon-card{border:2px solid var(--card-rarity);background:linear-gradient(140deg,#25343c,#111d28 48%,#172b32);box-shadow:inset 0 0 0 2px #07111a,inset 0 0 0 4px color-mix(in srgb,var(--card-rarity) 25%,transparent),0 6px 15px #0005;}
+.summon-card-brand{display:flex;justify-content:space-between;align-items:center;gap:3px;text-align:left;letter-spacing:.025em;}
+.summon-card-number{font-variant-numeric:tabular-nums;white-space:nowrap;color:#c5d5d7;letter-spacing:.06em;}
+.summon-card-title{background:linear-gradient(115deg,#263945,#101d28);border:1px solid color-mix(in srgb,var(--card-rarity) 45%,#152532);color:#f4e9d4;}
+.summon-card-title span{display:inline-flex;align-items:center;gap:4px;max-width:100%;background:#0d1b25;border-color:color-mix(in srgb,var(--card-rarity) 60%,#0d1b25);}
+.summon-rarity-marks{font-style:normal;font-size:7px;letter-spacing:.03em;white-space:nowrap;}
+.summon-card-art{background-color:var(--element-bg);background-size:cover;background-position:center 55%;border-color:color-mix(in srgb,var(--card-rarity) 55%,#26323a);}
+.summon-card[data-element='water'] .summon-card-art{background-image:url('../assets/cards/water.svg');}
+.summon-card[data-element='fire'] .summon-card-art{background-image:url('../assets/cards/fire.svg');}
+.summon-card[data-element='nature'] .summon-card-art{background-image:url('../assets/cards/nature.svg');}
+.summon-card[data-element='lightning'] .summon-card-art{background-image:url('../assets/cards/lightning.svg');}
+.summon-card[data-element='earth'] .summon-card-art{background-image:url('../assets/cards/earth.svg');}
+.summon-card[data-element='air'] .summon-card-art{background-image:url('../assets/cards/air.svg');}
+.summon-card-art::before{inset:0;border:0;border-radius:0;transform:none;background:linear-gradient(180deg,#07141cd9 0%,#07141c22 24%,transparent 55%,#07141c55 100%);}
+.summon-card-meta{color:#f4eddd;text-shadow:0 1px 3px #000;}
+.summon-card-meta span:first-child{color:var(--element-ink);}
+.summon-card-art .beast-art{filter:drop-shadow(0 4px 3px #03080dc9) drop-shadow(0 0 9px color-mix(in srgb,var(--element-ink) 25%,transparent));}
+.summon-card-stats span{background:linear-gradient(160deg,#20333e,#0b1924);border-color:#b9c9d22b;}
+.summon-card[data-rank='4'],.summon-card[data-rank='5'],.summon-card[data-rank='6']{box-shadow:inset 0 0 0 2px #07111a,inset 0 0 0 4px color-mix(in srgb,var(--card-rarity) 48%,transparent),0 0 13px color-mix(in srgb,var(--card-rarity) 28%,transparent);}
+.summon-card[data-rank='5'] .summon-card-title,.summon-card[data-rank='6'] .summon-card-title{background:linear-gradient(125deg,#14242e,color-mix(in srgb,var(--card-rarity) 19%,#14242e),#14242e);}
+.summon-card-compact .summon-card-brand{font-size:7px;letter-spacing:0;}
+.summon-card-compact .summon-rarity-marks{font-size:6px;}
+.summon-card-compact .summon-card-title span{font-size:9px;gap:3px;padding:1px 4px;}
+.summon-card-brand>span:first-child{min-width:0;overflow-wrap:anywhere;}
+.summon-card-title span{flex-wrap:wrap;overflow-wrap:anywhere;}
+
+/* V0.2.2: all painted portraits have a 512 × 1024 (1:2) source.
+   Natural aspect ratio in all contexts; no crop or letterbox. */
+.summon-card-illustrated{gap:0;grid-template-rows:auto auto;align-content:start;}
+.summon-card-illustrated .summon-card-meta{position:relative;inset:auto;z-index:2;background:#101d28;padding-bottom:5px;}
+.summon-card-illustrated::before,.summon-card-illustrated::after{display:none!important;}
+.summon-card-portrait{display:block;width:100%;min-width:0;height:auto;aspect-ratio:1/2;object-fit:contain;object-position:center;}
+
+
+/* Primary menus occupy the viewport, while NPC dialogs and reset confirmation stay compact. */
+.overlay-panel.fullscreen-menu{position:fixed;inset:0;z-index:10;width:100%;height:100dvh;max-width:none;max-height:none;transform:none;margin:0;border:0;border-radius:0;padding:0 clamp(12px,3vw,40px) 24px;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 0%,#28444b,#142b35 40%,#101e29 100%);}
+.fullscreen-menu .overlay-head{position:sticky;top:0;z-index:3;min-height:64px;background:#142b34;padding:12px 0;margin:0 0 12px;}
+.fullscreen-menu .overlay-head h2{font-size:clamp(20px,2.4vw,30px);margin:0;}
+.fullscreen-menu .overlay-head button{min-width:44px;min-height:44px;font-size:22px;}
+.fullscreen-menu:not(.collection-panel):not(.bestiary-panel)>:not(.overlay-head){width:100%;max-width:1050px;margin-left:auto;margin-right:auto;}
+.fullscreen-menu.settings-panel{display:flex;flex-direction:column;align-items:stretch;gap:12px;}
+.fullscreen-menu.settings-panel>*{flex-shrink:0;}
+.fullscreen-menu.settings-panel>:not(.overlay-head){max-width:780px;}
+.fullscreen-menu .world-atlas{max-height:58dvh;object-fit:contain;}
+.fullscreen-menu.collection-panel{display:flex;flex-direction:column;overflow:hidden;}
+.fullscreen-menu .collection-body{flex:1;min-height:0;width:100%;padding:0 4px 16px;}
+.fullscreen-menu .collection-detail{max-width:1050px;margin:0 auto;}
+.fullscreen-menu .collection-filters{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;}
+.fullscreen-menu .collection-filters>input,.fullscreen-menu .collection-count{grid-column:1/-1;}
+.fullscreen-menu .compact-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px;}
+.fullscreen-menu .compact-cards .beast-card{min-width:0;width:100%;justify-self:stretch;align-self:start;}
+.fullscreen-menu .compact-cards .summon-card-art .beast-art{height:auto;aspect-ratio:1/2;max-height:none;}
+.fullscreen-menu .compact-cards .summon-card-title strong{font-size:clamp(14px,1.3vw,18px);min-height:2.4em;}
+.fullscreen-menu .compact-cards .summon-card-brand{font-size:9px;}
+.fullscreen-menu .compact-cards .summon-card-stats b{font-size:16px;}
+.fullscreen-menu .compact-cards .summon-card-meta{font-size:11px;}
+.fullscreen-menu .collection-featured-card{max-width:780px;}
+.fullscreen-menu .collection-featured-card:has(.summon-card-compact){max-width:420px;}
+.fullscreen-menu .bestiary-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px;}
+.fullscreen-menu .bestiary-detail{max-width:900px;margin-inline:auto;}
+@media(min-width:850px){
+ .fullscreen-menu .collection-featured-card .summon-card-full{grid-template-columns:minmax(0,280px) minmax(0,1fr);grid-template-areas:'brand brand' 'title title' 'art details' 'stats details';grid-template-rows:auto auto auto auto;align-items:start;align-content:start;gap:10px;}
+ .fullscreen-menu .summon-card-full .summon-card-brand{grid-area:brand;}
+ .fullscreen-menu .summon-card-full .summon-card-title{grid-area:title;}
+ .fullscreen-menu .summon-card-full .summon-card-art{grid-area:art;}
+ .fullscreen-menu .summon-card-full .summon-card-details{grid-area:details;}
+ .fullscreen-menu .summon-card-full .summon-card-stats{grid-area:stats;}
+}
+@media(max-width:620px){
+ .fullscreen-menu .collection-filters{grid-template-columns:1fr;}
+ .fullscreen-menu .compact-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr));gap:8px;}
+ .fullscreen-menu .bestiary-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:8px;}
+ .fullscreen-menu .compact-cards .summon-card-brand{font-size:7px;}
+ .fullscreen-menu .compact-cards .summon-card-meta{font-size:9px;}
+}
+
+/* V0.2.1: relative species size, shared ground anchor and no layout changes.
+   Motion transforms remain on the parent. Mirroring and scale combine on SVG. */
+.battle-screen .motion-art .beast-art{transform-origin:50% 90%;transform:scale(var(--beast-scale,1));}
+.battle-screen .ally .motion-art .beast-art{transform:scale(calc(-1 * var(--beast-scale,1)),var(--beast-scale,1));}
+/* Keep combat effects near the smaller silhouettes; damage text stays readable. */
+.battle-screen .art-stage.shielded::before{transform-origin:50% 90%;transform:scale(var(--beast-scale,1));}
+.battle-screen .fx-cast,.battle-screen .fx-impact,.battle-screen .fx-barrier{top:calc(90% - 38% * var(--beast-scale,1));}
+.battle-screen .fx-cast,.battle-screen .fx-impact{width:calc(48% * var(--beast-scale,1));}
+.battle-screen .fx-guard{width:calc(63% * var(--beast-scale,1));}
+.battle-screen .fx-melee{width:calc(35% * var(--beast-scale,1));}
+.battle-screen .fx-impact.fx-slash{width:calc(50% * var(--beast-scale,1));height:calc(28% * var(--beast-scale,1));}
+.battle-screen .fx-barrier{width:calc(70% * var(--beast-scale,1));}
+.battle-screen .fx-number{top:calc(90% - 62% * var(--beast-scale,1));}
+.battle-screen .fx-shield-number{top:calc(90% - 42% * var(--beast-scale,1));}
+
+/* V0.2.2: stable collection rows and a compact group of detailed skills. */
+.summon-card-details{display:grid;align-content:start;gap:8px;min-width:0;}
+.fullscreen-menu .compact-cards{align-items:start;}
+.fullscreen-menu .compact-cards .summon-card{width:100%;align-content:start;}
+.fullscreen-menu .compact-cards .summon-card-title{grid-template-rows:minmax(2.4em,auto) auto;align-items:start;}
+.fullscreen-menu .compact-cards .summon-card-title strong{line-height:1.2;}
+.collection-card-membership{display:block;min-height:1.3em;line-height:1.3;}
+.fullscreen-menu .collection-featured-card .summon-card-full{width:100%;}
+/* Reward uses the same aspect ratio; wide windows show skills beside the art.
+   CardReveal's existing fit measurement keeps the confirm button on screen. */
+.card-reveal-content{width:min(360px,calc(100vw - 48px));}
+.card-reveal-appearance{width:min(100%,260px);}
+@media(min-width:700px){
+ .card-reveal-content{width:650px;}
+ .card-reveal-appearance{width:100%;}
+ .card-reveal .summon-card-full{grid-template-columns:220px minmax(0,1fr);grid-template-areas:'brand brand' 'title title' 'art details' 'stats details';grid-template-rows:auto auto auto auto;align-items:start;gap:8px;}
+ .card-reveal .summon-card-brand{grid-area:brand;}
+ .card-reveal .summon-card-title{grid-area:title;}
+ .card-reveal .summon-card-art{grid-area:art;}
+ .card-reveal .summon-card-stats{grid-area:stats;}
+ .card-reveal .summon-card-details{grid-area:details;}
+}
+@media(max-width:350px){
+ .fullscreen-menu .compact-cards .summon-card-title strong{min-height:3.6em;}
+}
+
+/* V0.2.9: inventory illustrations; independent of beast and portrait dimensions. */
+.gear-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 48px;width:48px;height:48px;border:1px solid #536a73;border-radius:6px;background:radial-gradient(ellipse at center,#2d4650,#13232c);color:#e1c68e;overflow:hidden;vertical-align:middle;}
+.gear-icon img{display:block;width:100%;height:100%;object-fit:contain;}
+.gear-label{display:flex;align-items:center;gap:8px;min-width:0;}
+.gear-label>div,.gear-label>span:not(.gear-icon){min-width:0;overflow-wrap:anywhere;}
+.gear-slot .gear-icon{width:40px;height:40px;flex-basis:40px;}
+.recipe-heading>div{min-width:0;}
+
+/* V0.3.0: presentation-only choreography, same phase budgets (760/420/500 ms).
+   Keep one BeastArt per fighter, keep the inner scale/mirror transform untouched. */
+.motion-art{transform-origin:50% 90%;}
+.ally .motion-art{--advance:clamp(12px,4vw,48px);--recoil:clamp(-18px,-1.5vw,-7px);--tilt:5deg;}
+.enemy .motion-art{--advance:clamp(-48px,-4vw,-12px);--recoil:clamp(7px,1.5vw,18px);--tilt:-5deg;}
+@keyframes beast-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.014,1.025)}}
+@keyframes beast-lunge{0%,100%{transform:none}18%{transform:translateX(var(--recoil)) scale(1.035,.95)}44%{transform:translateX(var(--advance)) rotate(var(--tilt)) scale(1.055,.99)}54%{transform:translateX(var(--advance)) scale(1.02,1.015)}83%{transform:translateX(0) scale(.99,1.015)}}
+@keyframes beast-cast{0%,100%{transform:none}24%{transform:scale(.97,1.04)}43%{transform:translateX(calc(var(--advance)*.24)) scale(1.055)}65%{transform:scale(1.02,.985)}}
+@keyframes beast-hit{0%,43%,100%{transform:none;filter:none}50%{transform:translateX(var(--recoil)) scale(.97,1.025);filter:brightness(1.38)}64%{transform:translateX(calc(var(--recoil)*.35));filter:brightness(1.08)}84%{transform:none;filter:none}}
+@keyframes beast-guard{0%,100%{transform:none}26%{transform:scale(1.035,.95)}58%{transform:scale(1.025,.97)}82%{transform:none}}
+.fighter[data-beast='ray'] .motion-idle,.fighter[data-beast='phoenix'] .motion-idle,.fighter[data-beast='harpy'] .motion-idle,.fighter[data-beast='leviathan'] .motion-idle{animation:beast-hover 3.2s ease-in-out infinite;}
+.battle-screen .motion-idle.fallen{animation:none;opacity:.5;filter:grayscale(.7);}
+.fx-glyph,.fx-shield-art{position:absolute;inset:10%;width:80%;height:80%;filter:drop-shadow(0 0 4px currentColor);}
+.fx-cast{background:radial-gradient(circle,currentColor 0%,transparent 65%);background:radial-gradient(circle,color-mix(in srgb,currentColor 17%,transparent),transparent 70%);}
+.fx-impact .fx-glyph{inset:0;width:100%;height:100%;}
+.fx-impact.fx-slash .fx-glyph{display:none;}
+.fx-impact i{animation:fx-sparks .76s ease-out both;}
+@keyframes fx-sparks{0%,43%{opacity:0;transform:rotate(var(--angle)) translateX(5px)}52%{opacity:1}90%,100%{opacity:0;transform:rotate(var(--angle)) translateX(38px) scale(.35)}}
+@keyframes fx-impact{0%,43%{opacity:0;scale:.35}50%{opacity:.9;scale:.8}75%{opacity:.5;scale:1.15}100%{opacity:0;scale:1.45}}
+@keyframes fx-float{0%,43%{opacity:0;translate:0 6px}50%{opacity:1;translate:0 0}84%{opacity:1;translate:0 -16px}100%{opacity:0;translate:0 -24px}}
+.battle-screen .fx-break,.battle-screen .fx-heal-ring{position:absolute;left:50%;top:calc(90% - 38% * var(--beast-scale,1));width:calc(70% * var(--beast-scale,1));aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;animation:fx-impact .76s ease both;}
+.fx-heal-ring{border:3px double #a7f4b1;border-radius:50%;box-shadow:0 0 14px #a7f4b166;}
+.phase-track i,.phase-track.fx-earth i,.phase-track.fx-lightning i,.phase-track.fx-nature i,.phase-track.fx-air i{width:38px;height:38px;top:-19px;clip-path:none;rotate:none;background:none;border:0;box-shadow:none;border-radius:0;}
+.fx-projectile-glyph{width:100%;height:100%;filter:drop-shadow(0 0 5px currentColor);}
+@keyframes fx-fly{0%,24%{left:0;opacity:0}29%{opacity:1}48%{left:100%;opacity:1}56%,100%{left:100%;opacity:0}}
+@keyframes fx-fly-back{0%,24%{left:100%;opacity:0}29%{opacity:1}48%{left:0;opacity:1}56%,100%{left:0;opacity:0}}
+/* Reduced motion keeps the actual numerical feedback, with no animated flight or shake. */
+.reduce-motion .fighter-fx *{animation:none!important;}.reduce-motion .fx-break,.reduce-motion .fx-heal-ring{opacity:.55;}.reduce-motion .fx-impact i{display:none;}
+@media(prefers-reduced-motion:reduce){.fighter .motion-art,.fighter-fx *,.phase-track i{animation:none!important;}.fx-break,.fx-heal-ring{opacity:.55;}.fx-impact i{display:none;}.phase-track{display:none;}}
+/* Periodic damage can be reported during a skipped action or switch. */
+.fighter-fx[data-action='skip'] *{animation-duration:.5s;}
+.fighter-fx[data-action='switch'] *{animation-duration:.42s;}
+
+/* V0.3.1: actual status state and observer-only activation feedback. */
+.status-chips span{display:inline-flex;align-items:center;gap:4px;max-width:100%;overflow-wrap:anywhere;border-color:color-mix(in srgb,var(--status-color) 45%,transparent);color:var(--status-color);background:color-mix(in srgb,var(--status-color) 10%,#142832);}
+.status-chips i,.passive-event i{font-style:normal;flex:none;font-weight:700;}
+.status-aura{position:absolute;inset:0;pointer-events:none;z-index:2;}
+.status-halo{position:absolute;left:50%;top:calc(90% - 35% * var(--beast-scale,1));width:calc(76% * var(--beast-scale,1));aspect-ratio:1.35;max-height:85%;transform:translate(-50%,-50%);border:2px solid currentColor;border-radius:48%;color:var(--status-color);box-shadow:0 0 10px currentColor;opacity:.34;}
+.status-halo-freeze{border-radius:18%;border-style:double; border-width:4px;}
+.status-halo-burn{border-style:dashed;border-radius:35% 45% 45% 35%;}
+.status-halo-bleed{border-style:dotted;}
+.status-halo-regen{border-style:double;border-width:4px;}
+.status-halo-weak{border-style:dashed;box-shadow:none;}
+.status-halo-vulnerable{border-style:dotted;border-radius:15%;}
+.status-halo[data-tick='true']{animation:status-tick .42s ease-out both;}
+.status-orbit{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;justify-content:center;flex-wrap:wrap;gap:3px;max-width:100%;width:max-content;}
+.status-orbit-glyph{display:grid;place-items:center;min-width:16px;height:16px;padding:0 3px;border:1px solid var(--status-color);border-radius:4px;background:#10242e;color:var(--status-color);font-size:11px;line-height:1;}
+.status-orbit-glyph[data-tick='true']{animation:status-glyph .42s ease-out both;}
+@keyframes status-tick{0%{opacity:.9;scale:.84}55%{opacity:.64;scale:1.06}100%{opacity:.34;scale:1}}
+@keyframes status-glyph{0%{scale:1.2;box-shadow:0 0 8px currentColor}100%{scale:1;box-shadow:none}}
+.phase-banner{width:max-content;max-width:90%;overflow-wrap:anywhere;}
+.passive-events{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 6px;max-width:100%;}
+.phase-banner .passive-event{padding:2px 5px;border:1px solid currentColor;border-radius:4px;background:#172b38;animation:passive-appear .26s ease-out both;font-size:11px;}
+.phase-banner .freeze-skip{color:#a9eaff;}
+@keyframes passive-appear{from{opacity:.35;translate:0 4px}to{opacity:1;translate:0 0}}
+.reduce-motion .status-aura *, .reduce-motion .passive-event{animation:none!important;}
+@media(prefers-reduced-motion:reduce){.status-aura *, .passive-event{animation:none!important;}}
+@media(max-width:560px){.status-chips span{font-size:9px;padding:1px 3px;gap:2px}.status-orbit-glyph{height:13px;min-width:13px;font-size:9px}.phase-banner .passive-event{font-size:10px;}}
+
+// V0.3.3: distinct visual families; phase duration stays 760 ms.
+.fx-heavy-ring,.fx-hybrid-ring,.fx-pierce,.fx-drain{position:absolute;left:50%;top:calc(90% - 38% * var(--beast-scale,1));width:calc(68% * var(--beast-scale,1));aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;}
+.fx-heavy-ring{border:3px double currentColor;border-radius:50%;box-shadow:0 0 20px currentColor;animation:fx-heavy-charge .76s ease-out both;}
+.fx-family-heavy .fx-impact{border:5px double currentColor;animation:fx-heavy-impact .76s ease-out both;}
+.fx-family-heavy .fx-impact .fx-glyph{filter:drop-shadow(0 0 9px currentColor);}
+.phase-track.fx-family-heavy i{width:52px;height:52px;top:-26px;}
+.fx-hybrid-ring{border:3px double #9de9ed;border-radius:42%;animation:fx-barrier .76s ease both;}
+.fx-pierce{color:#ffd39a;animation:fx-impact .76s ease both;filter:drop-shadow(0 0 5px currentColor);}
+.fx-drain{display:flex;justify-content:center;align-items:center;gap:8px;color:#ffe385;font-size:clamp(14px,2.4vw,25px);text-shadow:0 1px 5px #000;}
+.fx-drain i{font-style:normal;animation:fx-energy-loss .71s ease-out both;}
+.fx-drain i:nth-child(2){animation-delay:25ms;}.fx-drain i:nth-child(3){animation-delay:50ms;}
+.phase-banner .skill-event-pierce{color:#ffd39a;}.phase-banner .skill-event-drain{color:#ffe385;}
+@keyframes fx-heavy-charge{0%,100%{opacity:0;scale:.55}25%{opacity:1;scale:1.04}48%{opacity:.5;scale:1.2}65%{opacity:0;scale:1.35}}
+@keyframes fx-heavy-impact{0%,43%{opacity:0;scale:.3}50%{opacity:1;scale:1.05}70%{opacity:.65;scale:1.25}100%{opacity:0;scale:1.45}}
+@keyframes fx-energy-loss{0%,43%{opacity:0;translate:0 8px}54%{opacity:1}90%,100%{opacity:0;translate:0 -26px}}
+.reduce-motion .fx-heavy-ring,.reduce-motion .fx-hybrid-ring,.reduce-motion .fx-pierce,.reduce-motion .fx-drain i{opacity:.65;animation:none!important;}
+@media(prefers-reduced-motion:reduce){.fx-heavy-ring,.fx-hybrid-ring,.fx-pierce,.fx-drain i{opacity:.65;animation:none!important;}}
+
+/* V0.3.4: human artwork shares the world sprite with dialogue/profile. */
+.character-dialog-art{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;filter:drop-shadow(0 3px 4px #0005);}
+.city-speaker{display:flex;gap:12px;align-items:flex-start;margin:8px 0;}
+.city-speaker>div:first-child:empty{display:none;}
+.city-speaker>div:first-child{flex:0 0 clamp(70px,8vw,108px);}
+.city-speaker>div:last-child{flex:1;min-width:0;}
+.city-speaker p{margin:4px 0;}
+.summoner-identity{display:flex;align-items:center;gap:16px;min-width:0;}
+.character-profile-art{display:block;width:clamp(72px,12vw,132px);height:auto;aspect-ratio:2/3;object-fit:contain;flex-shrink:0;}
+@media(max-width:420px){.summoner-identity{gap:8px;}.city-speaker{gap:8px;}}
+
+/* Visual day clock. It does not intercept world controls or block the location/map HUD. */
+.world-clock{position:absolute;z-index:2;top:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;color:#f0dfb8;font-size:12px;white-space:nowrap;pointer-events:auto;font-variant-numeric:tabular-nums;}
+.world-clock .subtle{padding:4px 8px;font-size:12px;}
+@media(max-width:850px){.world-clock{top:auto;bottom:108px;}}
+
+/* Weather is behind the HUD, never intercepts controls. */
+.world-canvas canvas.world-rain{position:absolute;inset:0;pointer-events:none;z-index:0;}
+.world-clock .weather-control{min-width:76px;}
+@media(max-width:420px){.world-clock{gap:4px;padding:4px 5px;font-size:10px;}.world-clock .subtle{padding:4px 5px;font-size:10px;}}
+
+/* Device-local sound controls */
+.settings-panel input[type="range"]{width:min(100%,420px);accent-color:#d4b777;cursor:pointer;}
+.audio-toggle[aria-pressed="false"]{opacity:.75;}

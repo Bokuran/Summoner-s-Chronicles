@@ -1,3 +1,5 @@
+import type { Summoner } from './summoner.ts';
+import type { Exploration } from './exploration.ts';
 import type { HuntLedger } from './loot.ts';
 import type { QuestLedger } from './quests.ts';
 import type { Economy } from './economy.ts';
@@ -42,7 +44,7 @@ export type Resource = typeof ALL_RESOURCES[number];
 export const resourcesFor=(zone:Zone):readonly Resource[]=>zone==='forest'?[...FOREST_RESOURCES,...RARE_FOREST_RESOURCES]:zone==='clearing'?RESOURCES:[];
 export const gatheredInZone=(zone:Zone,gathered:readonly string[])=>resourcesFor(zone).filter(r=>gathered.includes(r.id)).length;
 export const GATHER_RANGE = 2.15;
-export type Bag = { items: Partial<Record<ItemId, number>>; gathered: string[]; rewarded: string[]; crafted: GearId[]; equipment: Equipment; economy?: Economy; quests?: QuestLedger; storyStep?: number; hunts?: HuntLedger; resourceHarvests?: ResourceHarvests; gearUpgrades?: GearUpgrades };
+export type Bag = { items: Partial<Record<ItemId, number>>; gathered: string[]; rewarded: string[]; crafted: GearId[]; equipment: Equipment; economy?: Economy; quests?: QuestLedger; storyStep?: number; hunts?: HuntLedger; resourceHarvests?: ResourceHarvests; gearUpgrades?: GearUpgrades; exploration?: Exploration; summoner?: Summoner };
 export function emptyBag(): Bag { return { items: {}, gathered: [], rewarded: [], crafted: [], equipment: {} }; }
 export function nearestResource(pos: Point, gathered: readonly string[],zone:Zone='clearing'): Resource | null {
   let nearest: Resource | null = null, distance = GATHER_RANGE;

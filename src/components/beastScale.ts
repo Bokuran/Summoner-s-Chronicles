@@ -1,0 +1,22 @@
+import type { BeastId } from '../game/battle.ts';
+
+// Presentation only. Relative scale of the shared 300×240 art canvas, not HP,
+// rarity, level, collision radius or interaction distance. Tune by species.
+export const BEAST_SCALE:Readonly<Record<BeastId,number>>=Object.freeze({
+ aqua:.78,moss:.84,ember:1.12,spark:.56,stone:1.42,gale:.86,
+ wisp:.68,sentinel:1.50,fern:1.04,moon:1.10,obsidian:1.68,storm:1.35,
+ frost:1.22,glacier:1.62,cinder:1.08,basalt:2.08,thorn:1.52,ray:1.42,
+ tide:1.55,phoenix:1.68,quartz:1.78,harpy:1.42,scarab:1.28,leviathan:2.15,
+ eclipse:1.72,iron:1.90,aether:2.25,
+});
+export const beastScale=(id:string):number=>Object.hasOwn(BEAST_SCALE,id)?BEAST_SCALE[id as BeastId]:1;
+// Uniform companion reduction leaves species differences intact in tight streets.
+export function worldBeastLayout(id:string,companion=false){
+ const scale=beastScale(id)*(companion?.74:1);
+ const width=2.65*scale,height=2.12*scale;
+ const top=.12+.9*height;
+ return {width,height,gemY:top+.25,labelY:top+(companion?.43:.95)};
+}
+// Compress the world range for readability; the largest creature fits the same
+// arena slot as before. Scale the SVG, not the animated wrapper or its FX.
+export const battleBeastScale=(id:string):number=>.43+.57*Math.max(0,Math.min(1,(beastScale(id)-.56)/(2.25-.56)));

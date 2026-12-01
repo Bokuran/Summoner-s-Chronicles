@@ -1165,7 +1165,7 @@ test('Fullscreen: viewport bounds, independent scrolling, sticky close and respo
  const css=read('src/styles/main.scss');assert.match(css,/\.overlay-panel\.fullscreen-menu\{position:fixed;inset:0;[^}]*width:100%;height:100dvh;max-width:none;max-height:none;transform:none;/);assert.match(css,/\.fullscreen-menu \.overlay-head\{position:sticky;top:0;/);assert.match(css,/\.fullscreen-menu \.collection-body\{flex:1;min-height:0;/);assert.match(css,/\.fullscreen-menu \.compact-cards\{grid-template-columns:repeat\(auto-fill/);
 });
 test('Fullscreen: world stays paused and new close shortcuts and keyboard focus are wired',()=>{
- const app=read('src/App.tsx');assert.match(app,/const paused=[^;]*collection\|\|inventory[^;]*journal/);assert.match(app,/if\(e.key==='Escape'\)\{setCollection\(false\);setInventory\(false\);setJournal\(false\);\}/);assert.match(app,/menu.querySelector<HTMLElement>\('\.overlay-head button'\)\?\.focus/);assert.match(app,/document.removeEventListener\('keydown',trap\)/);
+ const app=read('src/App.tsx');assert.match(app,/const paused=[^;]*collection\|\|inventory[^;]*journal/);assert.match(app,/if\(e.key==='Escape'&&openOverlay!=='bestiary'\)\{\s*e.preventDefault\(\);showTopPanel\(null\)/);assert.match(app,/menu.querySelector<HTMLElement>\('\.overlay-head button'\)\?\?focusable\(\)\[0\]/);assert.match(app,/document.removeEventListener\('keydown',trap\)/);assert.match(app,/previous\?\.isConnected\)previous.focus/);
 });
 test('Portraits: full, compact and reward portraits all contain instead of crop; meta is outside the picture',()=>{
  const css=read('src/styles/main.scss');const rules=[...css.matchAll(/([^{}]*\.summon-card-portrait)\{([^}]*)\}/g)];assert.equal(rules.length,1);for(const [,selector,body] of rules)assert.match(body,/object-fit:contain/,selector);assert.match(css,/\.summon-card-illustrated \.summon-card-meta\{position:relative;inset:auto/);assert.match(read('src/components/BeastCard.tsx'),/loading=\{compact\?'lazy':'eager'\}/);
@@ -1554,10 +1554,10 @@ test('Equipment art is shared by world, battle and inventory UI with legacy fall
 // V0.3.0: animation descriptors consume actual phase deltas without modifying them.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {describeFx,phaseMs,FX_COLORS}=await import('../src/components/battleMotion.ts');
+const {describeFx,impactMs,phaseMs,FX_COLORS}=await import('../src/components/battleMotion.ts');
 const p={side:'ally',action:'attack',element:'fire',attack:true,allyDelta:0,enemyDelta:-12,allyShieldDelta:0,enemyShieldDelta:-8,allyCombat:{shield:0},enemyCombat:{shield:0}};
-test('Visual timings preserve existing phase budgets, with six distinct elemental palettes',()=>{
- assert.equal(phaseMs(p),760);assert.equal(phaseMs({...p,action:'switch'}),420);assert.equal(phaseMs({...p,action:'skip'}),500);assert.equal(new Set(Object.values(FX_COLORS)).size,6);
+test('Attacks have time for anticipation and recovery, with shorter non-attacking phases',()=>{
+ assert.equal(phaseMs(p),1480);assert.equal(impactMs(p),740);assert.equal(phaseMs({...p,action:'heavy'}),1800);assert.equal(phaseMs({...p,action:'guard',attack:false}),1000);assert.equal(phaseMs({...p,action:'switch'}),420);assert.equal(phaseMs({...p,action:'skip'}),500);assert.equal(new Set(Object.values(FX_COLORS)).size,6);
 });
 test('Visual feedback uses actual deltas, distinguishes shield break from shield damage',()=>{
  const before=JSON.stringify(p),a=describeFx(p,'ally'),e=describeFx(p,'enemy');assert.equal(a.mode,'melee');assert.equal(a.struck,false);assert.equal(e.delta,-12);assert.equal(e.shield,-8);assert.ok(e.struck&&e.broken);assert.equal(describeFx({...p,enemyCombat:{shield:3}},'enemy').broken,false);assert.equal(JSON.stringify(p),before);
@@ -1566,6 +1566,68 @@ test('Visual feedback uses actual deltas, distinguishes shield break from shield
 test('No projectile or cast on skip/switch; only damaging innate actions fly',()=>{
  for(const action of ['skip','switch']){const f=describeFx({...p,action},'ally');assert.equal(f.cast,false);assert.equal(f.projectile,false);}
  assert.equal(describeFx(p,'ally').projectile,false);assert.equal(describeFx({...p,action:'skill'},'ally').projectile,true);assert.equal(describeFx({...p,action:'skill',attack:false},'ally').projectile,false);
+});
+test('Signature moves distinguish contact, lunar projectile and falling rocks at the shared impact cue',async()=>{
+ const {combatSoundPlan}=await import('../src/audio/combatSound.ts');
+ const phase={...p,passives:[]};
+ for(const [action,beast,expected] of [
+  ['skill',{id:'moon'},['fang',true,false]],
+  ['skill',{id:'stone'},['fist',true,false]],
+  ['heavy',{id:'moon'},['pulse',false,true]],
+  ['heavy',{id:'stone'},['rockfall',false,false]],
+  ['weapon',{id:'moon',gear:{weapon:'fang'}},['silver',true,false]],
+  ['weapon',{id:'stone',gear:{weapon:'hammer'}},['monolith',true,false]],
+ ]){
+  const move={...phase,action,side:'enemy',allyDelta:-12,enemyDelta:0};
+  const {visual,melee,projectile}=describeFx(move,'ally',beast);
+  assert.deepEqual([visual,melee,projectile],expected);
+  assert.equal(combatSoundPlan(move).find(event=>event.cue==='hit').offset,impactMs(move)/1000);
+ }
+});
+test('Every beast has authored effects for basic, guard and innate actions on either side',async()=>{
+ const {BEAST_BATTLE_FX,beastMoveFx}=await import('../src/components/beastBattleFx.ts');
+ const {BEASTS,MOVES}=await import('../src/game/battle.ts');
+ assert.deepEqual(Object.keys(BEAST_BATTLE_FX).sort(),Object.keys(BEASTS).sort());
+ assert.equal(new Set(Object.values(BEAST_BATTLE_FX).map(profile=>profile.light)).size,Object.keys(BEASTS).length);
+ for(const id of Object.keys(BEASTS))for(const action of ['attack','guard','skill','heavy','ward']){
+  const move=beastMoveFx(id,action);
+  assert.ok(move?.motif,`${id}:${action}`);
+  const attack=action==='attack'||(MOVES[id][action]?.power??0)>0;
+  for(const side of ['ally','enemy']){
+   const phase={...p,action,attack,side};
+   const fx=describeFx(phase,side,BEASTS[id]);
+   assert.equal(fx.actor,true);
+   assert.equal(fx.melee,move.delivery==='contact');
+   assert.equal(Number(fx.melee)+Number(fx.projectile)+Number(fx.beam)+Number(fx.targeted),Number(attack),`${id}:${action}:${side}`);
+  }
+ }
+});
+test('Lunges start without a backward offset and read the approach for their own side',()=>{
+ const css=readFileSync(new URL('../src/styles/main.scss',import.meta.url),'utf8');
+ const lunge=css.match(/@keyframes beast-lunge\{[\s\S]*?\n\}/)?.[0];
+ assert.ok(lunge);
+ assert.doesNotMatch(lunge,/--recoil|--advance/);
+ for(const side of ['ally','enemy'])assert.ok(css.includes(`.fighter.${side}{--melee-travel:var(--${side}-approach,0px);}`));
+});
+test('Shield and auras share the moving sprite, while hit results stay on the arena layer',()=>{
+ const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+ const fx=readFileSync(new URL('../src/components/BattleFx.tsx',import.meta.url),'utf8');
+ assert.match(app,/<div key=\{`motion:\$\{phaseKey\}`}[^\n]*>\s*\{[^\n]*className="beast-shield"[^\n]*\n\s*<BeastArt[^\n]*\n\s*<StatusAura[^\n]*\n\s*\{phase&&<FighterFx layer="body"[^\n]*\n\s*<\/div>\n\s*\{phase&&<FighterFx key=\{`fx:\$\{phaseKey\}`} layer="arena"/);
+ assert.match(fx,/\{impacted&&\(body\?<\>/);
+});
+test('Battle observers expose only their own log lines, including switch and lethal attacks',async()=>{
+ const {act,createBattle,switchBeast}=await import('../src/game/battle.ts');
+ const initial=createBattle('ember',0,['aqua','moss']);
+ const phases=[];
+ const swapped=switchBeast(initial,'moss',phase=>phases.push(phase));
+ assert.deepEqual(phases.map(phase=>phase.action==='switch'),[true,false]);
+ assert.deepEqual(phases[0].log,['Моховой лис выходит на поле.']);
+ assert.deepEqual(swapped.log.slice(initial.log.length),phases.flatMap(phase=>phase.log));
+ const lethal=[];
+ const won=act({...initial,enemyHp:1},'attack',phase=>lethal.push(phase));
+ assert.equal(lethal.length,1);
+ assert.deepEqual(won.log.slice(initial.log.length,-1),lethal[0].log);
+ assert.equal(won.log.at(-1),'Противник повержен!');
 });
 test('New visual layers preserve reduced motion, phase keys and single sprite structure',()=>{
  const read=n=>readFileSync(new URL('../'+n,import.meta.url),'utf8'),fx=read('src/components/BattleFx.tsx'),css=read('src/styles/main.scss'),app=read('src/App.tsx');for(const element of Object.keys(FX_COLORS))assert.ok(fx.includes(`case '${element}'`));assert.match(css,/\.reduce-motion \.fighter-fx \*\{animation:none!important;\}/);assert.match(css,/prefers-reduced-motion:reduce/);assert.match(app,/\?120:phaseMs\(phase\)/);assert.match(fx,/broken&&<svg className="fx-break"/);assert.match(fx,/delta>0&&<span className="fx-heal-ring"/);
@@ -1608,7 +1670,7 @@ const {createRequire}=await import('node:module');
 const slash=f=>f.replace(/\\/g,'/');
 const root=slash(fileURLToPath(new URL('../',import.meta.url)));
 function filesIn(dir){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?filesIn(path.join(dir,e.name)):[slash(path.join(dir,e.name))]);}
-const files=filesIn(path.join(root,'src'));
+const files=[...filesIn(path.join(root,'src')),slash(path.join(root,'package.json'))];
 const modules=files.filter(f=>/\.(?:ts|tsx)$/.test(f));
 const portable=f=>slash(f).toLowerCase();
 const byCase=new Map(files.map(f=>[portable(f),f]));
@@ -1642,14 +1704,20 @@ test('All relative TS imports and re-exports resolve to the same module and exis
    const resolve=host=>{const filename=ts.resolveModuleName(target,f,parsed.options,host).resolvedModule?.resolvedFileName;return filename?slash(filename):undefined;};
    const a=resolve(native),b=resolve(windows);assert.ok(a,`${f}: unresolved ${target}`);assert.equal(a,b,`${f}: different Windows resolution for ${target}`);
    const actual=byCase.get(portable(a));assert.equal(actual,a,`${f}: incorrect case ${target}`);
-   const dest=program.getSourceFile(a);assert.ok(dest,`Missing resolved source ${a}`);
-   const symbol=checker.getSymbolAtLocation(dest);assert.ok(symbol,`${target}: not an external module`);
-   const exported=new Set(checker.getExportsOfModule(symbol).map(s=>s.name));
    const wanted=[];
    if(ts.isImportDeclaration(node)){
     const c=node.importClause;if(c?.name)wanted.push('default');
     if(c?.namedBindings&&ts.isNamedImports(c.namedBindings))for(const e of c.namedBindings.elements)wanted.push((e.propertyName??e.name).text);
    }else if(node.exportClause&&ts.isNamedExports(node.exportClause))for(const e of node.exportClause.elements)wanted.push((e.propertyName??e.name).text);
+   let exported;
+   if(a.endsWith('.json')){
+    // Vite also exposes top-level JSON properties as named exports.
+    exported=new Set(['default',...Object.keys(JSON.parse(readFileSync(a,'utf8')))]);
+   }else{
+    const dest=program.getSourceFile(a);assert.ok(dest,`Missing resolved source ${a}`);
+    const symbol=checker.getSymbolAtLocation(dest);assert.ok(symbol,`${target}: not an external module`);
+    exported=new Set(checker.getExportsOfModule(symbol).map(s=>s.name));
+   }
    for(const name of wanted)assert.ok(exported.has(name),`${f}: ${target} does not export ${name}`);
    links++;
   }
@@ -1683,7 +1751,7 @@ test('Energy loss reports actual reduction, including storm passive, never ordin
  const b=setup('storm');b.tactics.allies.storm.count=2;const p=collect(b,'heavy').phases[0];assert.equal(p.skillEvents.drained,1);assert.equal(p.enemyEnergy,3);assert.equal(collect(setup('aqua'),'heavy').phases[0].skillEvents.drained,0);
 });
 test('Action families and combined support distinguish attack, heavy, guard and frozen skip',()=>{
- for(const [action,family] of [['attack','basic'],['skill','skill'],['heavy','heavy'],['ward','ward'],['guard','guard']]){const p=collect(setup('aqua'),action).phases[0];assert.equal(describeSkillMotion(p,'ally').family,family);assert.equal(phaseMs(p),760);}
+ for(const [action,family,duration] of [['attack','basic',1480],['skill','skill',1480],['heavy','heavy',1800],['ward','ward',1480],['guard','guard',1000]]){const p=collect(setup('aqua'),action).phases[0];assert.equal(describeSkillMotion(p,'ally').family,family);assert.equal(phaseMs(p),duration);}
  const p=collect(setup('aqua'),'ward').phases[0];assert.ok(p.skillEvents.guarded);assert.ok(describeSkillMotion(p,'ally').hybrid);assert.equal(describeSkillMotion(p,'enemy').hybrid,false);
  const q=collect(setup('sentinel'),'skill').phases[0];assert.ok(describeSkillMotion(q,'ally').hybrid);assert.equal(describeSkillMotion(collect(setup('moss'),'ward').phases[0],'ally').hybrid,false);
  const b=setup('stone',500);b.tactics.allies.stone.freeze=1;const skip=collect(b,'skill').phases[0];assert.equal(skip.action,'skip');assert.deepEqual(skip.skillEvents,{pierced:0,drained:0,guarded:false});assert.equal(describeSkillMotion(skip,'enemy').family,'none');
@@ -2056,5 +2124,207 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
   assert.match(world,/const exitRing=ring\(1\.15,/);
   assert.match(world,/interactionRef\.current=\(\)=>\{if\(!pauseRef\.current\)callbacks\.current\.onInteract\(liveCreatures\(\)\)/);
   assert.match(world,/if\(ev\.code==='KeyE'\)\{if\(!ev\.repeat\)interactionRef\.current\?\.\(\)/);
+ });
+}
+
+// V0.4.8: the minimap is a read-only projection of the actual zone layout.
+{
+ const {test}=_module0,assert=_module1.default;
+ const {mapLayout,mapGates}=await import('../src/components/minimapModel.ts');
+ const {NATURE_ROADS}=await import('../src/components/worldDetail.ts');
+ const {roadCoverage}=await import('../src/components/roadSurface.ts');
+ const {TOWER_ZONES,limitFor,gateFor,obstaclesFor,cityNpcs,isCity}= _module14;
+ test('Minimap covers all 14 zones, uses real obstacles and marks each actual gate',()=>{
+  for(const zone of ['clearing','forest','city','city2',...TOWER_ZONES]){
+   const m=mapLayout(zone);assert.equal(m.limit,limitFor(zone));assert.deepEqual(m.obstacles,obstaclesFor(zone));assert.deepEqual(m.npcs,isCity(zone)?cityNpcs(zone):[]);
+   assert.equal(new Set(m.gates.map(g=>g.id)).size,m.gates.length);
+   for(const g of m.gates){assert.ok(Math.abs(g.x)<=m.limit&&Math.abs(g.z)<=m.limit);assert.ok(gateFor(g,zone),`${zone}:${g.id}`);assert.ok(g.label.length>0);}
+   assert.equal(m.gates.length,zone==='clearing'?3:zone==='forest'?2:isCity(zone)||zone==='tower10'?1:2);
+  }
+  assert.equal(mapGates('tower10').some(g=>g.id==='ascent'),false);
+ });
+ test('Nature minimap draws all shared road corridors with the correct widths and centreline',()=>{
+  for(const zone of ['clearing','forest']){
+   const roads=mapLayout(zone).roads;assert.equal(roads.length,NATURE_ROADS[zone].length);
+   roads.forEach((r,i)=>{const original=NATURE_ROADS[zone][i];assert.equal(r.width,original.width);assert.ok(r.points.length>2);for(const p of r.points)assert.ok(roadCoverage(p.x,p.z,original)>.5);});
+  }
+  for(const zone of ['city','city2',...TOWER_ZONES])assert.deepEqual(mapLayout(zone).roads,[]);
+ });
+ test('Minimap remains read-only, uses live markers and hides only its own display',()=>{
+  const view=_module8.readFileSync(new URL('../src/components/LocalMapView.tsx',import.meta.url),'utf8');
+  const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+  assert.match(view,/live\.map/);assert.match(view,/!gathered\.includes\(r\.id\)/);assert.match(view,/setCollapsed\(v=>!v\)/);assert.match(view,/aria-expanded=\{!collapsed\}/);assert.match(view,/!collapsed&&/);assert.doesNotMatch(view,/TREASURES|localStorage|onTravel|onInteract/);assert.match(app,/<LocalMapView zone=\{zone\} position=\{mapPosition\}/);
+ });
+}
+
+// V0.4.9: actor label layout and compact exploration HUD are presentation-only.
+{
+ const {test}=_module0,assert=_module1.default;
+ const {visibleWorldLabels}=await import('../src/components/worldLabelLayout.ts');
+ const box=(id,left,top,distance=2,companion=false)=>({id,left,top,right:left+80,bottom:top+30,distance,companion});
+ test('World labels avoid intersections, prioritise nearby NPCs and beasts over companions, and reappear when separated',()=>{
+  const pet=box('companion',22,20,1,true),npc=box('npc:mentor',20,20,4),wild=box('beast:fox',24,21,3),far=box('beast:wolf',150,90,20);
+  const original=structuredClone([pet,npc,wild,far]);
+  assert.deepEqual([...visibleWorldLabels([pet,npc,wild,far],320,240)],['beast:fox','beast:wolf']);
+  assert.deepEqual([...visibleWorldLabels([far,wild,npc,pet],320,240)],['beast:fox','beast:wolf']);
+  assert.deepEqual([...visibleWorldLabels([box('companion',220,20,1,true),npc,far],320,240)],['npc:mentor','beast:wolf','companion']);
+  assert.deepEqual([pet,npc,wild,far],original);
+ });
+ test('Label viewport clipping and stable tie breaking work on small and large screens',()=>{
+  for(const [w,h] of [[320,200],[800,600],[1920,1080]]){
+   const a=box('a',10,10),b=box('b',10,10),edge=box('edge',w-80,h-30),off=box('off',w-79,h-30),bad=box('bad',NaN,10),gap=box('gap',92,10);
+   assert.deepEqual([...visibleWorldLabels([b,off,bad,edge,gap,a],w,h)],['a','edge']);
+   assert.deepEqual([...visibleWorldLabels([box('left',-1,0),box('top',0,-1)],w,h)],[]);
+  }
+  assert.equal(visibleWorldLabels([box('a',0,0)],0,0).size,0);
+ });
+ test('All actor labels use screen-space decluttering and replaced companion labels are unregistered',()=>{
+  const world=_module8.readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');
+  assert.match(world,/nameplate\(n.name,n.role,[^\n]+`npc:\$\{n.id\}`/);
+  assert.match(world,/nameplate\(e.name,[^\n]+`beast:\$\{e.id\}`/);
+  assert.match(world,/initialPetLayout.labelY,'companion'/);assert.match(world,/actorLabels.delete\(petLabel\)/);
+  assert.match(world,/if\(!plate.parent\?\.visible\)/);assert.match(world,/labelPoint.project\(camera\)/);assert.match(world,/updateActorLabels\(next\);updateDaylight\(now\)/);
+ });
+ test('Location guide collapses independently in every zone without pausing or changing interaction',()=>{
+  const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+  const styles=_module8.readFileSync(new URL('../src/styles/main.scss',import.meta.url),'utf8');
+  assert.equal((app.match(/hidden=\{guideCollapsed\}/g)||[]).length,4);
+  assert.equal((app.match(/onClick=\{\(\)=>setGuideCollapsed\(v=>!v\)\}/g)||[]).length,4);
+  assert.match(app,/className="primary engage" disabled=\{paused\|\|\(target.kind==='gate'&&!target.enabled\)\}/);
+  assert.match(app,/className="interaction-hint"><kbd>E<\/kbd>/);
+  assert.match(styles,/\.quest\[data-collapsed='true'\]/);
+  assert.doesNotMatch(app,/const paused=[^;]*guideCollapsed/);
+ });
+}
+
+_module0.test('The release version agrees across metadata, browser title and handoff',()=>{
+ const read=path=>_module8.readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
+ const pkg=JSON.parse(read('package.json'));
+ const lock=JSON.parse(read('package-lock.json'));
+ _module1.default.equal(lock.version,pkg.version);
+ _module1.default.equal(lock.packages[''].version,pkg.version);
+ _module1.default.ok(read('index.html').includes(`V${pkg.version}</title>`));
+ // The local release contains the handoff; public CI intentionally does not.
+ const handoff=new URL('../PROJECT_HANDOFF.md',import.meta.url);
+ if(_module8.existsSync(handoff))_module1.default.ok(read('PROJECT_HANDOFF.md').includes(`Актуальная сборка: V${pkg.version} `));
+ else _module1.default.ok(read('README.md').includes(`V${pkg.version}`));
+});
+
+// V0.4.10: skill icon tests consolidated without changes.
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {ACTIVE_SKILLS, BEASTS} from '../src/game/battle.ts';
+import {WEAPON_SKILLS} from '../src/game/equipment.ts';
+import {beastMoveFx} from '../src/components/beastBattleFx.ts';
+import {skillIconSpec} from '../src/components/skillIconModel.ts';
+{
+
+test('every beast has basic, guard, innate, passive and weapon icon variants',()=>{
+ const beasts=Object.keys(BEASTS);
+ assert.equal(beasts.length,27);
+ const actions=['attack','guard',...ACTIVE_SKILLS,'passive','weapon'];
+ const signatures=new Set();
+ for(const id of beasts){
+  const icons=actions.map(action=>skillIconSpec(id,action));
+  assert.ok(icons.every(({ink,glow})=>/^#[\da-f]{6}$/i.test(ink)&&/^#[\da-f]{6}$/i.test(glow)),id);
+  assert.equal(skillIconSpec(id,'guard').motif,'shield',id);
+  for(const action of ['attack',...ACTIVE_SKILLS]){
+   assert.equal(skillIconSpec(id,action).motif,beastMoveFx(id,action).motif,`${id} ${action}`);
+  }
+  signatures.add(JSON.stringify(icons));
+ }
+ assert.equal(signatures.size,beasts.length);
+});
+
+test('every equippable weapon gets a distinct icon silhouette',()=>{
+ const motifs=Object.keys(WEAPON_SKILLS).map(gear=>skillIconSpec('aqua','weapon',gear).motif);
+ assert.deepEqual(motifs,['claw','fang','hammer','sword']);
+ assert.equal(skillIconSpec('aqua','weapon').motif,'sword');
+});
+}
+
+// V0.5.0 — item browsing and visual-only tower refresh.
+{
+const {test}=_module0,assert=_module1.default,{readFileSync,existsSync}=_module8;
+const {inventoryEntries,filterInventory,materialUses,filterRecipes,matchesName,recipeAvailability}=await import('../src/components/itemBrowser.ts');
+const {emptyBag}= _module4;
+const {RECIPES,canCraft}= _module7;
+const bag={...emptyBag(),items:{wood:7,ore:3},crafted:['claws'],gearUpgrades:{claws:1}};
+test('V0.5.0 inventory category, search, ownership and quantity are composable and immutable',()=>{const entries=inventoryEntries(bag,2),before=JSON.stringify(entries);assert.equal(matchesName('ЗЕЛЬЁ','зелье'),true);assert.deepEqual(filterInventory(entries,'Материалы','',true,'count').map(x=>x.id),['wood','ore']);assert.deepEqual(filterInventory(entries,'Снаряжение','когти',false,'rarity').map(x=>x.name),['Медные когти +1']);assert.equal(filterInventory(entries,'Расходники','зелье',true,'name')[0].count,2);assert.equal(filterInventory(entries,'all','не существует',false,'default').length,0);assert.equal(JSON.stringify(entries),before);});
+test('V0.5.0 recipe filters exactly match real crafting constraints',()=>{const ids=Object.keys(RECIPES),ready=filterRecipes(ids,bag,'','ready','default'),missing=filterRecipes(ids,bag,'','missing','default');assert.deepEqual(ready,ids.filter(id=>canCraft(bag,id)));assert.equal(ready.length+missing.length+bag.crafted.length,ids.length);assert.deepEqual(filterRecipes(ids,bag,'когти','crafted','name'),['claws']);assert.equal(recipeAvailability(bag,'claws'),'Изготовлено');assert.deepEqual(filterRecipes(ids,bag,'молот','all','power'),['hammer']);});
+test('V0.5.0 material usage distinguishes outstanding recipes and upgrade costs',()=>{assert.ok(materialUses('wood',bag).includes('armor'));assert.ok(!materialUses('wood',bag).includes('claws'));assert.ok(materialUses('silver',bag).includes('claws'));assert.ok(!materialUses('silver',{...bag,gearUpgrades:{claws:2}}).includes('claws'));});
+test('V0.5.0 arena art is local and removed foreign resource is not referenced',()=>{const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const css=read('src/styles/main.scss');assert.ok(!css.includes('arena-moonlit'));assert.ok(!existsSync(new URL('../src/assets/arena-moonlit.webp',import.meta.url)));for(const name of ['arena-forest-glade.svg','arena-seal-hall.svg']){assert.ok(css.includes(`../assets/${name}`));assert.match(read('src/assets/'+name),/viewBox="0 0 1600 800"/);}});
+test('V0.5.0 tower decor uses existing obstacles and no character rings',()=>{const src=readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');assert.ok(src.includes('for(const o of obstaclesFor(zone))'));assert.ok(src.includes("map:surface('paving',1)"));assert.ok(src.includes("map:surface('masonry',1,2)"));for(let n=1;n<=10;n++){const zone=n===1?'tower':`tower${n}`;assert.ok(_module14.obstaclesFor(zone).length>0);assert.equal(_module14.floorNumber(zone),n);}});
+test('V0.5.0 inventory and forge retain actual operations and expose filtering',()=>{const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const app=read('src/App.tsx'),forge=read('src/components/Forge.tsx');for(const marker of ['filterInventory(inventoryEntries','onClick={drink}','materialUses(id,bag)'])assert.ok(app.includes(marker));for(const marker of ['filterRecipes(gearByCategory','onCraft(key)','onUpgrade(key)','onEquip(id,key)','onUnequip(id,slot)','recipe-comparison'])assert.ok(forge.includes(marker));});
+}
+
+// V0.5.1 — individual skill emblems and a two-column arena.
+import {ART_PATHS,BEAST_SKILL_ART,skillArtwork} from '../src/components/skillArtwork.ts';
+{
+ const {readFileSync}=_module8;
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ test('V0.5.1 all 81 innate and 27 passive skills have authored artwork',()=>{
+  assert.deepEqual(Object.keys(BEAST_SKILL_ART).sort(),Object.keys(BEASTS).sort());
+  const signatures=new Set();
+  for(const id of Object.keys(BEASTS))for(const action of [...ACTIVE_SKILLS,'passive']){
+   const spec=skillArtwork(id,action);assert.ok(spec.art&&ART_PATHS[spec.art].length>15,`${id}/${action}`);
+   signatures.add(JSON.stringify(spec));
+  }
+  assert.equal(signatures.size,108);
+ });
+ test('V0.5.1 quartz skills have different central silhouettes and truthful secondary marks',()=>{
+  const variants=ACTIVE_SKILLS.map(a=>skillArtwork('quartz',a));
+  assert.deepEqual(variants.map(v=>v.art),['ram','crack','plate']);
+  assert.deepEqual(variants.map(v=>v.mark),['pierce','vulnerable','guard']);
+  assert.equal(skillArtwork('aqua','heavy').mark,'heal');assert.equal(skillArtwork('glacier','heavy').mark,'freeze');assert.equal(skillArtwork('storm','skill').mark,'drain');
+ });
+ test('V0.5.1 effect marks reflect data rather than inferred visuals',()=>{
+  for(const id of Object.keys(BEASTS))for(const action of ACTIVE_SKILLS){
+   const move=artMoves[id][action];
+   const expected=move.pierce?'pierce':move.drain?'drain':move.effect==='regen'?'heal':move.effect??(move.heal?'heal':move.shield||move.guard?'guard':action==='heavy'?'power':'strike');
+   assert.equal(skillArtwork(id,action).mark,expected,`${id}/${action}`);
+  }
+ });
+ test('V0.5.1 shared icon art is used by battle, collection, bestiary and forge',()=>{
+  const icon=read('src/components/SkillIcon.tsx');assert.match(icon,/skillArtwork\(beastId,action,weapon\)/);assert.match(icon,/viewBox="0 0 40 40"/);
+  for(const file of ['src/App.tsx','src/components/BeastCard.tsx','src/components/Bestiary.tsx','src/components/Forge.tsx'])assert.match(read(file),/<SkillIcon\b/);
+  assert.equal(skillArtwork('unknown','skill').art,undefined);assert.equal(skillArtwork('quartz','weapon','runeblade').motif,'sword');
+ });
+ test('V0.5.1 VS removed, responsive arena two columns and battle HUD operations retained',()=>{
+  const app=read('src/App.tsx'),css=read('src/styles/main.scss'),refresh=read('src/styles/ui-refresh.scss');
+  assert.doesNotMatch(app,/className="versus"|>VS</);assert.doesNotMatch(css+refresh,/\.versus\b/);
+  assert.match(css,/\.battle-screen \.arena\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(app,/className="reserve-identity"/);assert.match(app,/onClick=\{\(\)=>playAction\(\{switchTo:f\.id\}\)\}/);
+  assert.match(app,/role="log" aria-live="polite"/);
+ });
+}
+import {MOVES as artMoves} from '../src/game/tactics.ts';
+
+// V0.5.2 — atlas is a read-only projection of real exploration state.
+{
+ const {test}=_module0,assert=_module1.default;
+ const {atlasEdgesMatchWorld,atlasRoute,atlasRegion,atlasTravel,atlasProgress,atlasName,ATLAS_EDGES}=await import('../src/components/atlasModel.ts');
+ const {REGIONS,WAYPOINTS,cityTravelDestination,visitRegion}=await import('../src/game/exploration.ts');
+ const {freshSnapshot,decodeSave,encodeSave}=_module2;
+ test('atlas routes reflect real gates in both directions for every region pair',()=>{
+  assert.ok(atlasEdgesMatchWorld());assert.equal(ATLAS_EDGES.length,4);
+  for(const a of REGIONS)for(const b of REGIONS){const r=atlasRoute(a,b);assert.equal(r[0],a);assert.equal(r.at(-1),b);assert.equal(new Set(r).size,r.length);assert.deepEqual(r,[...atlasRoute(b,a)].reverse());for(let i=1;i<r.length;i++)assert.ok(ATLAS_EDGES.some(e=>e.from===r[i-1]&&e.to===r[i]||e.to===r[i-1]&&e.from===r[i]));}
+  assert.deepEqual(atlasRoute('city','city2'),['city','clearing','forest','city2']);
+  assert.deepEqual(atlasRoute('tower','city2'),['tower','clearing','forest','city2']);
+ });
+ test('atlas never reveals unvisited region details or unknown species or secret coordinates',()=>{
+  const s=freshSnapshot('clearing');assert.equal(atlasRegion(s.bag,s.progress,'clearing','forest'),null);assert.equal(atlasName(s.bag,'clearing','forest'),'Не исследовано');
+  const d=atlasRegion(s.bag,s.progress,'clearing','clearing');assert.equal(d.total,5);assert.equal(d.unknown,5);assert.deepEqual(d.known,[]);assert.equal(d.treasures,2);assert.equal(d.found,0);assert.equal(d.kinds.reduce((n,k)=>n+k.total,0),6);assert.ok(!JSON.stringify(d).includes('clearing-chest'));
+  const p={...s.progress,defeated:['moss']};const known=atlasRegion(s.bag,p,'clearing','clearing');assert.equal(known.known[0].id,'moss');assert.equal(known.unknown,4);
+ });
+ test('atlas travel availability exactly mirrors city travel rules, with explanatory reasons',()=>{
+  const s=freshSnapshot('city');for(const waypoints of [[],['dawn'],['moon'],['dawn','moon']])for(const zone of ['city','city2','clearing','tower'])for(const pos of [{x:3,z:0},{x:-3,z:0},{x:0,z:15}])for(const inBattle of [false,true])for(const w of WAYPOINTS){const bag={...s.bag,exploration:{visited:[],treasures:[],waypoints}};const view=atlasTravel(bag,zone,pos,w.id,inBattle);assert.equal(view.available,!!cityTravelDestination(bag,zone,pos,w.id,inBattle));assert.ok(view.reason.length);}
+ });
+ test('atlas progress derives from existing save without mutating it across all floors',()=>{
+  const s=freshSnapshot('clearing');s.bag=visitRegion(s.bag,'forest');const copy=structuredClone(s);for(const z of ['city','city2','clearing','forest',..._module14.TOWER_ZONES]){const p=atlasProgress(s.bag,s.progress,z);assert.equal(p.floor,_module14.floorNumber(z));assert.equal(p.seals,_module14.clearedTowerFloors(s.progress.defeated));for(const r of REGIONS)atlasRegion(s.bag,s.progress,z,r);}
+  assert.deepEqual(s,copy);assert.deepEqual(decodeSave(encodeSave(s)),s);
+ });
+ test('atlas UI uses native accessible selection and existing guarded travel handler',()=>{
+  const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8');const ui=read('src/components/WorldMap.tsx'),app=read('src/App.tsx');assert.match(ui,/aria-pressed=\{selected===r\}/);assert.match(ui,/disabled=\{!state.available\}/);assert.match(ui,/onTravel\(w.id\)/);assert.match(app,/cityTravelDestination\(bag,zone,position.current,id,!!battle\)/);assert.match(ui,/Координаты скрыты/);
  });
 }

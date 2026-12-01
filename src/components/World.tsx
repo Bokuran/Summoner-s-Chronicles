@@ -1,3 +1,4 @@
+import {visibleWorldLabels,type LabelBox} from './worldLabelLayout.ts';
 import type {WorldSound} from '../audio/audioModel.ts';
 import {renderSettings,type Settings} from '../game/settings';
 import {WAYPOINTS,TREASURES,type Exploration} from '../game/exploration';
@@ -76,15 +77,41 @@ export default function World({onSound,quality,motion,position,respawns,onMove,o
       texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=false;material.map=texture;material.needsUpdate=true;textures.push(texture);
       return {model,texture};
     }
+    const actorLabels=new Map<THREE.Sprite,{id:string;companion:boolean}>();
+    const labelPoint=new THREE.Vector3(),labelCameraPoint=new THREE.Vector3();
+    function updateActorLabels(hero:Point){
+      // Project billboards in camera space, not their ground coordinates.
+      camera.updateMatrixWorld();
+      const w=el!.clientWidth,h=el!.clientHeight,boxes:LabelBox[]=[];
+      for(const [plate,entry] of actorLabels){
+        // Respawned creatures keep their label; hidden parents never reserve screen space.
+        if(!plate.parent?.visible){plate.visible=false;continue;}
+        plate.getWorldPosition(labelPoint);
+        labelCameraPoint.copy(labelPoint).applyMatrix4(camera.matrixWorldInverse);
+        const depth=-labelCameraPoint.z;
+        if(depth<=camera.near||depth>=camera.far){plate.visible=false;continue;}
+        const distance=Math.hypot(labelPoint.x-hero.x,labelPoint.z-hero.z);
+        labelPoint.project(camera);
+        const x=(labelPoint.x+1)*w/2,y=(1-labelPoint.y)*h/2;
+        const halfW=plate.scale.x*camera.projectionMatrix.elements[0]*w/(4*depth);
+        const halfH=plate.scale.y*camera.projectionMatrix.elements[5]*h/(4*depth);
+        boxes.push({...entry,left:x-halfW,right:x+halfW,top:y-halfH,bottom:y+halfH,distance});
+      }
+      const visible=visibleWorldLabels(boxes,w,h);
+      for(const [plate,entry] of actorLabels)plate.visible=visible.has(entry.id);
+    }
     // Camera-facing nameplates; local textures, shared cleanup with the scene.
-    function nameplate(name:string,subtitle:string,color:string,y:number){
+    function nameplate(name:string,subtitle:string,color:string,y:number,actorId?:string){
       const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')!;
+      const compact=actorId!==undefined;
       ctx.font='bold 34px Trebuchet MS, sans-serif';const nameWidth=ctx.measureText(name).width;ctx.font='24px Trebuchet MS, sans-serif';
       canvas.width=Math.ceil(Math.max(nameWidth,ctx.measureText(subtitle).width)+32);canvas.height=82;
-      ctx.fillStyle='rgba(12,27,36,.88)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.strokeRect(2,2,canvas.width-4,canvas.height-4);
+      ctx.fillStyle=compact?'rgba(12,27,36,.94)':'rgba(12,27,36,.88)';
+      if(compact){ctx.beginPath();ctx.roundRect(1,1,canvas.width-2,canvas.height-2,9);ctx.fill();ctx.strokeStyle='rgba(185,209,210,.42)';ctx.lineWidth=2;ctx.stroke();}
+      else{ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.strokeRect(2,2,canvas.width-4,canvas.height-4);}
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 34px Trebuchet MS, sans-serif';ctx.fillStyle=color;ctx.fillText(name,canvas.width/2,24);ctx.font='24px Trebuchet MS, sans-serif';ctx.fillStyle='#e3ecea';ctx.fillText(subtitle,canvas.width/2,60);
       const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;textures.push(texture);
-      const plate=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));plate.scale.set(canvas.width/82*.76,.76,1);plate.position.y=y;plate.renderOrder=10;return plate;
+      const plate=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));const height=compact?.66:.76;plate.scale.set(canvas.width/82*height,height,1);plate.position.y=y;plate.renderOrder=10;if(actorId!==undefined){plate.material.fog=false;actorLabels.set(plate,{id:actorId,companion:actorId==='companion'});}return plate;
     }
     function surface(kind:SurfaceKind,repeatX=1,repeatY=repeatX){
       const texture=new THREE.CanvasTexture(paintSurface(kind));texture.colorSpace=THREE.SRGBColorSpace;
@@ -138,12 +165,12 @@ export default function World({onSound,quality,motion,position,respawns,onMove,o
       group.scale.setScalar(scale);
     }
 
-    const metal=mat(0x42545b), wall=mat(0x899f9b),trim=mat(0x476669),gold=mat(0xb69b64),glow=new THREE.MeshStandardMaterial({color:0x9de7e8,emissive:0x398f9d,emissiveIntensity:1.6});
+    const metal=mat(0x42545b), wall=new THREE.MeshStandardMaterial({color:0xa6b7b4,map:surface('masonry',3,4),roughness:.9}),trim=mat(0x476669),gold=mat(0xb69b64),glow=new THREE.MeshStandardMaterial({color:0x9de7e8,emissive:0x398f9d,emissiveIntensity:1.6});
     for(const o of OBSTACLES){const group=new THREE.Group();group.position.set(o.x,0,o.z);
       if(o.kind==='tree'){tree(group,o.x);}
       else if(o.kind==='rock'){const r=mesh(new THREE.DodecahedronGeometry(1),stone,0,.5);r.scale.set(1,.65,.85);r.rotation.y=o.x;group.add(r);const moss=mesh(new THREE.IcosahedronGeometry(.63,1),leaf[1],-.14,.75,.05);moss.scale.set(1,.25,.85);group.add(moss);}
       else if(o.kind==='forge'){const base=mat(0x5c4637);group.add(mesh(new THREE.BoxGeometry(1.7,.3,1.4),base,0,.15),mesh(new THREE.BoxGeometry(.8,.8,.7),base,0,.65),mesh(new THREE.BoxGeometry(1.4,.22,.65),metal,0,1.1),mesh(new THREE.ConeGeometry(.35,.8,4),metal,.92,1.1));group.add(mesh(new THREE.BoxGeometry(.55,.45,.6),new THREE.MeshStandardMaterial({color:0xffa653,emissive:0xf36c27,emissiveIntensity:2}),-.4,.52,.45));const firelight=new THREE.PointLight(0xffa352,12,5,2);firelight.position.set(-.4,.9,.5);group.add(firelight);}
-      else{group.add(mesh(new THREE.CylinderGeometry(2.4,2.8,9,12),wall,0,4.5),mesh(new THREE.CylinderGeometry(2.85,2.85,.32,12),trim,0,1),mesh(new THREE.CylinderGeometry(2.8,2.8,.4,12),trim,0,8.7),mesh(new THREE.ConeGeometry(2.8,3.1,12),trim,0,10.45));for(const y of [.25,3.15,5.9,8.1])group.add(mesh(new THREE.CylinderGeometry(2.69,2.69,.13,12),gold,0,y));for(let i=0;i<8;i++){const a=i*Math.PI/4;const pillar=mesh(new THREE.BoxGeometry(.35,6.8,.32),trim,Math.sin(a)*2.43,4.65,Math.cos(a)*2.43);pillar.rotation.y=a;group.add(pillar);const slit=mesh(new THREE.BoxGeometry(.22,.83,.09),glow,Math.sin(a+.39)*2.44,6.95,Math.cos(a+.39)*2.44);slit.rotation.y=a+.39;group.add(slit);}group.add(mesh(new THREE.BoxGeometry(1.55,2.5,.15),trim,0,1.25,2.69),mesh(new THREE.BoxGeometry(1.1,2.08,.12),glow,0,1.13,2.8),mesh(new THREE.OctahedronGeometry(.44),glow,0,2.77,2.77));}
+      else{group.add(mesh(new THREE.CylinderGeometry(2.4,2.8,9,12),wall,0,4.5),mesh(new THREE.CylinderGeometry(2.85,2.85,.32,12),trim,0,1),mesh(new THREE.CylinderGeometry(2.8,2.8,.4,12),trim,0,8.7),mesh(new THREE.ConeGeometry(2.8,3.1,12),new THREE.MeshStandardMaterial({color:0x496773,map:surface('roof',3,2),roughness:.9}),0,10.45));for(const y of [.25,3.15,5.9,8.1])group.add(mesh(new THREE.CylinderGeometry(2.69,2.69,.13,12),gold,0,y));for(let i=0;i<8;i++){const a=i*Math.PI/4;const pillar=mesh(new THREE.BoxGeometry(.35,6.8,.32),trim,Math.sin(a)*2.43,4.65,Math.cos(a)*2.43);pillar.rotation.y=a;group.add(pillar);const slit=mesh(new THREE.BoxGeometry(.22,.83,.09),glow,Math.sin(a+.39)*2.44,6.95,Math.cos(a+.39)*2.44);slit.rotation.y=a+.39;group.add(slit);}group.add(mesh(new THREE.BoxGeometry(1.55,2.5,.15),trim,0,1.25,2.69),mesh(new THREE.BoxGeometry(1.1,2.08,.12),glow,0,1.13,2.8),mesh(new THREE.OctahedronGeometry(.44),glow,0,2.77,2.77));}
       scene.add(group);
     }
     // Distant decorative forest, outside the playable boundary. No new colliders.
@@ -189,16 +216,27 @@ export default function World({onSound,quality,motion,position,respawns,onMove,o
     if(isTower(zone)){
       for(const child of scene.children)if(!(child instanceof THREE.Light))child.visible=false;
       scene.background=new THREE.Color(0x121e2c);scene.fog=new THREE.Fog(0x121e2c,26,65);
-      const n=floorNumber(zone),upper=n>1;const colors=[[0,0,0],[0x465361,0x344452,0x72d9ed],[0x50445c,0x30293e,0xc997f1],[0x668594,0x344d66,0xa5eeff],[0x694139,0x392c32,0xffa05d],[0x3c5a45,0x233d34,0xa9e777],[0x315e70,0x233849,0x72e0df],[0x696052,0x383541,0xffd0a6],[0x2d435f,0x192638,0x83aaff],[0x4f3d57,0x26202e,0xe5b7a3],[0x3e5363,0x222d43,0xf7d991]][n];const floorGlow=new THREE.MeshBasicMaterial({color:colors[2]});const slab=mat(colors[0]),border=mat(colors[1]),goldStone=mat(upper?0xa38a68:0x857958);
+      const n=floorNumber(zone),upper=n>1;const colors=[[0,0,0],[0x465361,0x344452,0x72d9ed],[0x50445c,0x30293e,0xc997f1],[0x668594,0x344d66,0xa5eeff],[0x694139,0x392c32,0xffa05d],[0x3c5a45,0x233d34,0xa9e777],[0x315e70,0x233849,0x72e0df],[0x696052,0x383541,0xffd0a6],[0x2d435f,0x192638,0x83aaff],[0x4f3d57,0x26202e,0xe5b7a3],[0x3e5363,0x222d43,0xf7d991]][n];const floorGlow=new THREE.MeshBasicMaterial({color:colors[2]});const slab=new THREE.MeshStandardMaterial({color:colors[0],map:surface('paving',1),roughness:.88}),border=new THREE.MeshStandardMaterial({color:colors[1],map:surface('masonry',1,2),roughness:.9}),goldStone=mat(upper?0xa38a68:0x857958);
+      hemisphere.color.setHex(0xc0dfed);hemisphere.groundColor.setHex(0x566571);hemisphere.intensity=2.45;sun.intensity=1.7;
       const floor=mesh(new THREE.BoxGeometry(28,.4,28),slab,0,-.22,0);scene.add(floor);
       for(let x=-12;x<=12;x+=3)for(let z=-12;z<=12;z+=3){const tile=mesh(new THREE.BoxGeometry(2.94,.04,2.94),((x+z)%6===0)?border:slab,x,.005,z);tile.castShadow=false;scene.add(tile);}
       for(const x of [-14,14])scene.add(mesh(new THREE.BoxGeometry(.8,2.1,28),border,x,1,0));
       scene.add(mesh(new THREE.BoxGeometry(28,2.1,.8),border,0,1,-14));
       for(const x of [-8,8])scene.add(mesh(new THREE.BoxGeometry(11,1.3,.8),border,x,.6,14));
-      for(const o of obstaclesFor(zone)){scene.add(mesh(new THREE.CylinderGeometry(.68,.85,3.8,8),border,o.x,1.9,o.z),mesh(new THREE.BoxGeometry(1.7,.3,1.7),goldStone,o.x,.15,o.z),mesh(new THREE.OctahedronGeometry(.42),floorGlow,o.x,4.05,o.z));const light=new THREE.PointLight(colors[2],14,9,2);light.position.set(o.x,3.8,o.z);scene.add(light);}
+      for(const o of obstaclesFor(zone)){
+        scene.add(mesh(new THREE.CylinderGeometry(.68,.85,3.8,8),border,o.x,1.9,o.z),mesh(new THREE.BoxGeometry(1.7,.3,1.7),goldStone,o.x,.15,o.z),mesh(new THREE.CylinderGeometry(.85,.72,.28,8),goldStone,o.x,3.78,o.z),mesh(new THREE.OctahedronGeometry(.42),floorGlow,o.x,4.05,o.z));
+        for(const y of [.42,1.15,2.95])scene.add(mesh(new THREE.CylinderGeometry(.81,.81,.09,8),goldStone,o.x,y,o.z));
+        for(let i=0;i<4;i++){const a=i*Math.PI/2;const rune=mesh(new THREE.BoxGeometry(.055,.46,.045),floorGlow,o.x+Math.sin(a)*.77,2.3,o.z+Math.cos(a)*.77);rune.rotation.y=a;scene.add(rune);}
+        const light=new THREE.PointLight(colors[2],20,12,2);light.position.set(o.x,3.8,o.z);scene.add(light);
+      }
+      // Wall trim and seals are above or beyond the existing playable boundary.
+      for(const x of [-14,14]){scene.add(mesh(new THREE.BoxGeometry(.85,.24,28),goldStone,x,2.12,0));for(let z=-12;z<=12;z+=6)scene.add(mesh(new THREE.BoxGeometry(.9,2.4,.95),border,x,1.2,z),mesh(new THREE.OctahedronGeometry(.22),floorGlow,x,2.55,z));}
+      scene.add(mesh(new THREE.BoxGeometry(28,.24,.85),goldStone,0,2.12,-14));
+      for(const x of [-10,-5,5,10])scene.add(mesh(new THREE.BoxGeometry(1.15,2.4,.9),border,x,1.2,-14),mesh(new THREE.OctahedronGeometry(.23),floorGlow,x,2.55,-13.65));
       const exitRing=ring(1.15,0xffd68c);exitRing.position.set(TOWER_EXIT.x,.07,TOWER_EXIT.z);scene.add(exitRing);
       if(n===10){const crown=ring(4,colors[2]);crown.position.set(0,.08,-5);scene.add(crown);for(let i=0;i<8;i++){const a=i*Math.PI/4;scene.add(mesh(new THREE.OctahedronGeometry(.35),floorGlow,Math.cos(a)*3.7,.5,-5+Math.sin(a)*3.7));}}
       const seal=ring(2.3,colors[2]);seal.position.set(0,.08,-10.7);scene.add(seal);scene.add(mesh(new THREE.BoxGeometry(2.8,2.9,.45),border,0,1.45,-13),mesh(new THREE.BoxGeometry(1.7,2.2,.1),n===10?border:floorGlow,0,1.2,-12.7));
+      for(const x of [-1.65,1.65])scene.add(mesh(new THREE.BoxGeometry(.5,3.4,.65),goldStone,x,1.7,-13));scene.add(mesh(new THREE.BoxGeometry(3.8,.38,.65),goldStone,0,3.45,-13),mesh(new THREE.OctahedronGeometry(.32),floorGlow,0,3.8,-12.7));
      }else if(isCity(zone)){
       for(const child of scene.children)if(!(child instanceof THREE.Light))child.visible=false;
       const moon=zone==='city2',palette=SCENERY[moon?'city2':'city'];
@@ -256,7 +294,7 @@ export default function World({onSound,quality,motion,position,respawns,onMove,o
       }
       for(const x of [-2.4,2.4])for(const z of [-21.2,-27.2]){const post=new THREE.Group();post.position.set(x,0,z);post.add(mesh(new THREE.BoxGeometry(.13,1.9,.13),beam,0,.95,0));lamp(post,0,0,1.9);scene.add(post);localGlow(x,2.0,z);}
       for(const n of cityNpcs(zone)){
-        const label=nameplate(n.name,n.role,'#e5c992',2.95);label.position.x=n.x;label.position.z=n.z;scene.add(label);
+        const label=nameplate(n.name,n.role,'#e5c992',2.95,`npc:${n.id}`);label.position.x=n.x;label.position.z=n.z;scene.add(label);
         const house=new THREE.Group();house.position.set(n.bx,0,n.bz);house.rotation.y=facadeDirection(n.x-n.bx,n.z-n.bz);
         const facade=new THREE.MeshStandardMaterial({color:n.color,map:plaster,roughness:.95});const half=HOUSE_FOOTPRINT/2;
         house.add(mesh(new THREE.BoxGeometry(HOUSE_FOOTPRINT,3.55,HOUSE_FOOTPRINT),facade,0,1.78),mesh(new THREE.BoxGeometry(4.48,.42,4.48),trim,0,.21));
@@ -381,10 +419,10 @@ export default function World({onSound,quality,motion,position,respawns,onMove,o
     }
     const {g:playerFallback,legs}=character();const player=new THREE.Group();player.add(playerFallback);player.position.set(position.current.x,0,position.current.z);scene.add(player);const heroArt=attachCharacter(player,'summoner',[playerFallback]);let heroFlip=false;
     function sprite(id:BeastId,loadout?:Loadout){const texture=beastTexture(id,loadout);textures.push(texture);const material=new THREE.SpriteMaterial({map:texture,transparent:true,alphaTest:.02,depthWrite:false,toneMapped:false});actorMaterials.push(material);const model=new THREE.Sprite(material);model.center.set(.5,.10);const layout=worldBeastLayout(id);model.scale.set(layout.width,layout.height,1);model.position.y=.12;return model;}
-    const creatures=encountersFor(zone).map(e=>{const group=new THREE.Group(),model=sprite(e.id),color=new THREE.Color(e.color).getHex();group.position.set(e.x,0,e.z);group.add(model);const layout=worldBeastLayout(e.id);const gem=mesh(new THREE.OctahedronGeometry(.15),new THREE.MeshBasicMaterial({color}),0,layout.gemY);group.add(gem,nameplate(e.name,`Ур. ${e.level} · ${temperamentName(e.id)}`,rarityColor(BEASTS[e.id].rarity),layout.labelY));scene.add(group);group.visible=isSpawned(respawnRef.current,e.id,Date.now());return {e,group,model,gem,layout,patrol:startPatrol(e),alive:group.visible};});
+    const creatures=encountersFor(zone).map(e=>{const group=new THREE.Group(),model=sprite(e.id),color=new THREE.Color(e.color).getHex();group.position.set(e.x,0,e.z);group.add(model);const layout=worldBeastLayout(e.id);const gem=mesh(new THREE.OctahedronGeometry(.15),new THREE.MeshBasicMaterial({color}),0,layout.gemY);group.add(gem,nameplate(e.name,`Ур. ${e.level} · ${temperamentName(e.id)}`,rarityColor(BEASTS[e.id].rarity),layout.labelY,`beast:${e.id}`));scene.add(group);group.visible=isSpawned(respawnRef.current,e.id,Date.now());return {e,group,model,gem,layout,patrol:startPatrol(e),alive:group.visible};});
     const liveCreatures=():LiveEncounter[]=>{const now=Date.now();return creatures.filter(c=>c.alive&&isSpawned(respawnRef.current,c.e.id,now)).map(c=>({...c.e,...c.patrol.point}));};
     interactionRef.current=()=>{if(!pauseRef.current)callbacks.current.onInteract(liveCreatures());};
-    const petGroup=new THREE.Group();let petPosition=companionTarget(position.current,zone);petGroup.position.set(petPosition.x,0,petPosition.z);const pet=sprite(companionRef.current.companion,companionRef.current.gear);const initialPetLayout=worldBeastLayout(companionRef.current.companion,true);pet.scale.set(initialPetLayout.width,initialPetLayout.height,1);let petLabel=nameplate(BEASTS[companionRef.current.companion].name,'Спутник',rarityColor(BEASTS[companionRef.current.companion].rarity),initialPetLayout.labelY);petGroup.add(pet,petLabel);scene.add(petGroup);
+    const petGroup=new THREE.Group();let petPosition=companionTarget(position.current,zone);petGroup.position.set(petPosition.x,0,petPosition.z);const pet=sprite(companionRef.current.companion,companionRef.current.gear);const initialPetLayout=worldBeastLayout(companionRef.current.companion,true);pet.scale.set(initialPetLayout.width,initialPetLayout.height,1);let petLabel=nameplate(BEASTS[companionRef.current.companion].name,'Спутник',rarityColor(BEASTS[companionRef.current.companion].rarity),initialPetLayout.labelY,'companion');petGroup.add(pet,petLabel);scene.add(petGroup);
     let lastPet=companionRef.current.companion,lastGear=JSON.stringify(companionRef.current.gear??{});
     const keys=new Set<string>(),valid=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyE']);
     const down=(ev:KeyboardEvent)=>{if(pauseRef.current||!valid.has(ev.code)||ev.ctrlKey||ev.metaKey||ev.altKey||ev.target instanceof HTMLElement&&(ev.target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(ev.target.tagName)))return;ev.preventDefault();if(ev.code==='KeyE'){if(!ev.repeat)interactionRef.current?.();return;}keys.add(ev.code);};
@@ -394,14 +432,14 @@ export default function World({onSound,quality,motion,position,respawns,onMove,o
     let last=performance.now(),frame=0,lastReport=0;let lastPoint:Point|null=null,lastLive:LiveEncounter[]=[];
     const loop=(now:number)=>{if(document.hidden){last=now;keys.clear();frame=requestAnimationFrame(loop);return;}const dt=Math.min(.05,(now-last)/1000);last=now;if(pauseRef.current)keys.clear();const dx=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));const dz=Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp'));const old=position.current;const next=movePlayer(old,dx,dz,dt,keys.has('ShiftLeft')||keys.has('ShiftRight')?8:5,zone);position.current=next;player.position.set(next.x,0,next.z);const moving=Math.hypot(next.x-old.x,next.z-old.z)>.0001;if(dx||dz)playerFallback.rotation.y=Math.atan2(dx,dz);const motion=characterMotion(now,moving,next.x-old.x,heroFlip,pauseRef.current);heroFlip=motion.flip;heroArt.texture.repeat.x=heroFlip?-1:1;heroArt.texture.offset.x=heroFlip?1:0;heroArt.model.position.y=.025+motion.bob;legs.forEach((leg,i)=>leg.rotation.x=moving?Math.sin(now*.013+i*Math.PI)*.52:0);target.lerp(player.position,1-Math.exp(-dt*8));camera.position.copy(target).add(offset);camera.lookAt(target.x,0,target.z-2.1);
       const currentPet=companionRef.current,gearKey=JSON.stringify(currentPet.gear??{});
-      if(lastPet!==currentPet.companion||lastGear!==gearKey){const oldTexture=pet.material.map;const nextTexture=beastTexture(currentPet.companion,currentPet.gear);textures.push(nextTexture);pet.material.map=nextTexture;pet.material.needsUpdate=true;if(oldTexture){oldTexture.dispose();const idx=textures.indexOf(oldTexture);if(idx>=0)textures.splice(idx,1);}if(lastPet!==currentPet.companion){const layout=worldBeastLayout(currentPet.companion,true);pet.scale.set(layout.width,layout.height,1);petGroup.remove(petLabel);const old=petLabel.material.map;if(old){old.dispose();const idx=textures.indexOf(old);if(idx>=0)textures.splice(idx,1);}petLabel.material.dispose();petLabel=nameplate(BEASTS[currentPet.companion].name,'Спутник',rarityColor(BEASTS[currentPet.companion].rarity),layout.labelY);petGroup.add(petLabel);}lastPet=currentPet.companion;lastGear=gearKey;}
+      if(lastPet!==currentPet.companion||lastGear!==gearKey){const oldTexture=pet.material.map;const nextTexture=beastTexture(currentPet.companion,currentPet.gear);textures.push(nextTexture);pet.material.map=nextTexture;pet.material.needsUpdate=true;if(oldTexture){oldTexture.dispose();const idx=textures.indexOf(oldTexture);if(idx>=0)textures.splice(idx,1);}if(lastPet!==currentPet.companion){const layout=worldBeastLayout(currentPet.companion,true);pet.scale.set(layout.width,layout.height,1);petGroup.remove(petLabel);actorLabels.delete(petLabel);const old=petLabel.material.map;if(old){old.dispose();const idx=textures.indexOf(old);if(idx>=0)textures.splice(idx,1);}petLabel.material.dispose();petLabel=nameplate(BEASTS[currentPet.companion].name,'Спутник',rarityColor(BEASTS[currentPet.companion].rarity),layout.labelY,'companion');petGroup.add(petLabel);}lastPet=currentPet.companion;lastGear=gearKey;}
       const previousPet=petPosition;if(!pauseRef.current)petPosition=followCompanion(petPosition,next,dt,zone);petGroup.position.set(petPosition.x,0,petPosition.z);const petMoving=Math.hypot(petPosition.x-previousPet.x,petPosition.z-previousPet.z)>.002;pet.position.y=.12+Math.sin(now*(petMoving?.014:.004))*(petMoving?.075:.022);if(Math.abs(petPosition.x-previousPet.x)>.005&&pet.material.map){const flip=petPosition.x>previousPet.x;pet.material.map.repeat.x=flip?-1:1;pet.material.map.offset.x=flip?1:0;}
       const wallNow=Date.now();for(const c of creatures){const active=isSpawned(respawnRef.current,c.e.id,wallNow);if(active&&!c.alive)c.patrol=startPatrol(c.e);c.alive=active;c.group.visible=active;if(!active)continue;const previous=c.patrol.point;if(!pauseRef.current)c.patrol=behaviorStep(c.patrol,c.e,zone,next,dt);c.group.position.set(c.patrol.point.x,0,c.patrol.point.z);if(Math.abs(c.patrol.point.x-previous.x)>.005&&c.model.material.map){const flip=c.patrol.point.x>previous.x;c.model.material.map.repeat.x=flip?-1:1;c.model.material.map.offset.x=flip?1:0;}}
       if(now-lastReport>100){lastReport=now;const live=liveCreatures();if(!lastPoint||Math.hypot(next.x-lastPoint.x,next.z-lastPoint.z)>.001||live.length!==lastLive.length||live.some((e,i)=>e.id!==lastLive[i].id||Math.hypot(e.x-lastLive[i].x,e.z-lastLive[i].z)>.001)){lastPoint={...next};lastLive=live;callbacks.current.onMove(next,live);}}
       for(const c of creatures){if(!c.alive)continue;c.model.position.y=.12+Math.sin(now*(c.patrol.goal?.009:.003)+c.e.x)*(c.patrol.goal?.07:.025);c.gem.rotation.y=now*.0015;c.gem.position.y=c.layout.gemY+Math.sin(now*.003)*.12;}
       for(const model of explorationModels){model.group.visible=!('kind' in model.n)||!explorationRef.current?.treasures.some(id=>id===model.n.id);if(model.crystal)model.crystal.color.setHex(explorationRef.current?.waypoints.some(id=>id===model.n.id)?0x83deed:0x71818c);}
       for(const node of resourceModels){node.group.visible=!gatheredRef.current.includes(node.r.id);node.gem.rotation.y=now*.002;node.gem.position.y=1.2+Math.sin(now*.004)*.1;}
-      motes.position.y=reduced()?0:Math.sin(now*.001)*.22;moteMat.opacity=reduced()?.48:.48+.16*Math.sin(now*.0015);smithMarker.rotation.y=now*.002;smithMarker.position.y=2.25+Math.sin(now*.004)*.1;updateDaylight(now);updateWeatherArt(now);renderer.render(scene,camera);soundRef.current?.({zone,point:next,distance:Math.hypot(next.x-old.x,next.z-old.z),hour:worldHour(now),rain:exterior?weather.rain:0,cloud:exterior?weather.cloud:0,paused:pauseRef.current});frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);
+      motes.position.y=reduced()?0:Math.sin(now*.001)*.22;moteMat.opacity=reduced()?.48:.48+.16*Math.sin(now*.0015);smithMarker.rotation.y=now*.002;smithMarker.position.y=2.25+Math.sin(now*.004)*.1;updateActorLabels(next);updateDaylight(now);updateWeatherArt(now);renderer.render(scene,camera);soundRef.current?.({zone,point:next,distance:Math.hypot(next.x-old.x,next.z-old.z),hour:worldHour(now),rain:exterior?weather.rain:0,cloud:exterior?weather.cloud:0,paused:pauseRef.current});frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);
     return ()=>{disposed=true;interactionRef.current=null;cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear);const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>();scene.traverse(o=>{if(o instanceof THREE.Sprite)materials.add(o.material);if(o instanceof THREE.Mesh){if(o instanceof THREE.InstancedMesh)o.dispose();geometries.add(o.geometry);const m=o.material;for(const item of Array.isArray(m)?m:[m])materials.add(item);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());moteGeo.dispose();moteMat.dispose();sun.shadow.dispose();renderer.dispose();renderer.domElement.remove();rainCanvas?.remove();};
   },[position,zone,interactionRef,quality]);
   return <div className="world-canvas" ref={host}>{error&&<div className="webgl-error" role="alert">{error}</div>}{isExterior(zone)&&!error&&<div className="world-clock panel"><span>{timeLabel}</span><button type="button" className="subtle" disabled={paused} onClick={advanceDay} title="Перейти к следующей фазе суток (только визуально)" aria-label="Сменить время суток">☀ / ☾</button><button type="button" className="subtle weather-control" disabled={paused} onClick={advanceWeather} title="Перейти к следующей погоде (только визуально)" aria-label="Сменить погоду">{weatherLabel} ↻</button></div>}</div>;

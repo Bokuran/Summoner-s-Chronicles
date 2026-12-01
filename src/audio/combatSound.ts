@@ -1,4 +1,5 @@
 import type { Element, VisualPhase } from '../game/battle.ts';
+import { impactMs, phaseMs } from '../components/battleMotion.ts';
 
 export type CombatCue='swing'|'weapon'|'guard'|'switch'|'freeze'|'burn'|'bleed'|'heal'|'hit'|'shield'|'shieldHit'|'break'|'pierce'|'drain'|'passive'|'charge'|'victory'|'defeat'|Element;
 export type SoundVoice={kind:'tone';frequency:number;end:number;duration:number;level:number;wave:OscillatorType;delay:number}|{kind:'noise';frequency:number;duration:number;level:number;filter:BiquadFilterType;delay:number};
@@ -34,18 +35,18 @@ export const COMBAT_SOUNDS:Record<CombatCue,readonly SoundVoice[]>={
 export type CombatSoundEvent={cue:CombatCue;offset:number;strength:number};
 export function combatSoundPlan(p:VisualPhase):CombatSoundEvent[]{
  const out:CombatSoundEvent[]=[];const add=(cue:CombatCue,offset:number,strength=1)=>{if(!out.some(v=>v.cue===cue))out.push({cue,offset,strength});};
+ const impact=impactMs(p)/1000;
  const ticks=p.turnEffects??[];
  if(ticks.includes('burn'))add('burn',0,.7);
  if(ticks.includes('bleed'))add('bleed',0,.7);
  if(ticks.includes('freeze'))add('freeze',0);
  if(p.action==='switch')add('switch',0);
  else if(p.action!=='skip'){
-  if(p.action==='attack')add('swing',.04);
-  else if(p.action==='weapon')add('weapon',.04);
+  if(p.action==='attack')add('swing',impact-.1);
+  else if(p.action==='weapon')add('weapon',impact-.1);
   else if(p.action==='guard')add('guard',.03);
   else {if(p.action==='heavy')add('charge',0);add(p.element,p.action==='heavy'?.11:.04,p.action==='heavy'?1.15:1);}
  }
- const impact=p.action==='skip'||p.action==='switch'?.08:.36;
  const targetDelta=p.side==='ally'?p.enemyDelta:p.allyDelta;
  const ownDelta=p.side==='ally'?p.allyDelta:p.enemyDelta;
  if(targetDelta<0||(ownDelta<0&&!ticks.includes('burn')&&!ticks.includes('bleed')))add('hit',impact);
@@ -57,12 +58,12 @@ export function combatSoundPlan(p:VisualPhase):CombatSoundEvent[]{
  if(p.allyDelta>0||p.enemyDelta>0)add('heal',ticks.includes('regen')?.04:impact,.85);
  if((p.skillEvents?.pierced??0)>0)add('pierce',impact,.8);
  if((p.skillEvents?.drained??0)>0)add('drain',impact,.8);
- if(p.passives.length)add('passive',Math.min(.46,impact+.06),.8);
+ if(p.passives.length)add('passive',impact+.06,.8);
  return out.sort((a,b)=>a.offset-b.offset);
 }
 // Keep the scheduled sound inside the exact visual phase window (including reduced motion).
 export function combatVoices(p:VisualPhase,durationMs:number):SoundVoice[]{
- const scale=Math.min(1,Math.max(.12,durationMs/760));
+ const scale=Math.min(1,durationMs/phaseMs(p));
  return combatSoundPlan(p).flatMap(event=>COMBAT_SOUNDS[event.cue].map(v=>({...v,delay:(event.offset+v.delay)*scale,duration:Math.max(.025,v.duration*scale),level:v.level*event.strength}))).map(v=>({...v,duration:Math.min(v.duration,Math.max(.025,durationMs/1000-v.delay-.012))}));
 }
 // A completed battle restored from storage must not replay its result cue.

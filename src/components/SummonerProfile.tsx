@@ -1,3 +1,4 @@
+import { PanelHeading } from './PanelHeading';
 import { CHARACTER_ART } from './characterAssets';
 import {useState} from 'react';
 import {PATHS,PATH_INFO,MAX_RANK,SPECIALIZATION_LEVEL,emptySummoner,talentPoints,spentPoints,canSpecialize,summonerBonus,type Path} from '../game/summoner';
@@ -7,7 +8,7 @@ import type {Bag} from '../game/inventory';
 export default function SummonerProfile({bag,progress,onClose,onLearn,onSpecialize,onReset}:{bag:Bag;progress:Progress;onClose:()=>void;onLearn:(path:Path)=>void;onSpecialize:(path:Path)=>void;onReset:()=>void}){
  const s=bag.summoner??emptySummoner(),xp=levelProgress(progress.xp),total=talentPoints(progress),spent=spentPoints(s),bonus=summonerBonus(s);
  const [confirm,setConfirm]=useState(false);
- return <aside className="overlay-panel panel fullscreen-menu summoner-panel" role="dialog" aria-modal="true" aria-label="Профиль призывателя"><div className="overlay-head"><h2>Профиль призывателя</h2><button className="subtle" onClick={onClose} aria-label="Закрыть профиль">×</button></div>
+ return <aside className="overlay-panel panel fullscreen-menu summoner-panel" role="dialog" aria-modal="true" aria-label="Профиль призывателя"><PanelHeading title="Профиль призывателя" onClose={onClose} closeLabel="Закрыть профиль"/>
  <div className="summoner-summary"><div className="summoner-identity"><img className="character-profile-art" src={CHARACTER_ART.summoner} alt="Призыватель"/><div><div className="eyebrow gold">Уровень {xp.level}</div><h3>{s.specialization?PATH_INFO[s.specialization].specialization:'Призыватель'}</h3><span>Ранг гильдии: {guildRank(bag).rank.name}</span></div></div><div><strong>{total-spent} / {total}</strong><small>Свободные очки талантов</small></div></div>
  <div className="meter" role="progressbar" aria-label="Опыт призывателя" aria-valuenow={xp.remaining} aria-valuemax={xp.required} aria-valuemin={0}><i style={{width:`${xp.remaining/xp.required*100}%`}}/></div><p>Опыт: {xp.remaining}/{xp.required} · всего {progress.xp} XP · карточки {progress.cards.length}/27 · победы {progress.defeated.length}/26.</p>
  <div className="summoner-bonus"><b>Бонус команды в бою</b><span>АТК +{bonus.attack} · ЗАЩ +{bonus.defense}</span></div><p>Пассивные бонусы действуют на всех зверей команды только в бою, поверх экипировки. HP, энергия и КД не меняются. В коллекции показаны характеристики без талантов.</p>

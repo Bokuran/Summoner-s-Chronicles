@@ -6,7 +6,7 @@ import {beastMoveFx, type FxMotif} from './beastBattleFx.ts';
 export type SkillIconAction=Action|'passive';
 export type SkillIconMotif=FxMotif|'shield'|'heal'|'switch'|'eye'|'core'|'sword'|'hammer';
 
-const weaponMotifs={claws:'claw',fang:'fang',hammer:'hammer',runeblade:'sword'} as const satisfies Record<keyof typeof WEAPON_SKILLS,SkillIconMotif>;
+const weaponMotifs={facetTalon:'crystal',claws:'claw',fang:'fang',hammer:'hammer',runeblade:'sword'} as const satisfies Record<keyof typeof WEAPON_SKILLS,SkillIconMotif>;
 const passiveMotifs={heal:'heal',guard:'shield',strike:null,energy:'bolt',control:'eye',switch:'switch',survive:'core',other:'core'} as const satisfies Record<(typeof PASSIVE_GROUP)[BeastId],SkillIconMotif|null>;
 
 export function skillIconSpec(beastId:string,action:SkillIconAction,weapon?:GearId){

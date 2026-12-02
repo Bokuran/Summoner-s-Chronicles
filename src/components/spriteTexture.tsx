@@ -10,9 +10,12 @@ function textureUrl(id:BeastId,gear?:Loadout,forceLegacy=false):string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 export function beastTexture(id:BeastId,gear?:Loadout):THREE.Texture {
+  let disposed=false;
   const t=new THREE.TextureLoader().load(textureUrl(id,gear),undefined,undefined,()=>{
+    if(disposed)return;
     // Keep the original texture instance so the current material, scale and mirroring survive.
-    new THREE.ImageLoader().load(textureUrl(id,gear,true),image=>{t.image=image;t.needsUpdate=true;});
+    new THREE.ImageLoader().load(textureUrl(id,gear,true),image=>{if(!disposed){t.image=image;t.needsUpdate=true;}});
   });
+  t.addEventListener('dispose',()=>{disposed=true;});
   t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;return t;
 }

@@ -1,0 +1,56 @@
+/* Shared component skins, applied last only where legacy layers differ. */
+body { font-family: var(--ui-font); }
+.brand h1, .location h2, .overlay-head h2, .battle-screen .battle-round h2,
+.battle-screen .actions .skill-cell button strong { font-family: var(--ui-title-font); }
+.subtle, .forge-category { border-radius: var(--ui-radius-control); }
+.primary { border-radius: var(--ui-radius-control); background: var(--ui-primary-fill); }
+.overlay-panel:not(.fullscreen-menu) {
+  background: var(--ui-panel-fill);
+  border-color: var(--ui-edge);
+  border-radius: var(--ui-radius-panel);
+}
+.overlay-panel:not(.fullscreen-menu) .overlay-head {
+  background: var(--ui-panel);
+  border-bottom-color: var(--ui-edge);
+}
+.overlay-head h2 { color: var(--ui-gold-light); }
+.overlay-panel, .collection-body, .hunt-tracker {
+  scrollbar-color: var(--ui-scroll) var(--ui-night);
+}
+.overlay-panel :is(input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='file']), select) {
+  color-scheme: dark;
+  background: var(--ui-input);
+  border-color: var(--ui-edge);
+  color: var(--ui-copy);
+  border-radius: var(--ui-radius-control);
+}
+.overlay-panel input::placeholder { color: var(--ui-muted); opacity: .8; }
+.overlay-panel :is(.item-toolbar, .inventory-summary, .recipe, .inventory-item, .shop-item,
+  .gear-preview, .gear-slot, .atlas-map-card, .atlas-detail, .atlas-travel-panel,
+  .atlas-summary-grid > div, .journal-stats > div, .story-chapter, .guild-contract) {
+  background: var(--ui-card-fill);
+  border-color: var(--ui-edge-soft);
+  border-radius: var(--ui-radius-panel);
+}
+.overlay-panel :is(.recipe-comparison, .story-speech, .story-history, .journal-status) {
+  background: var(--ui-input);
+  color: var(--ui-copy);
+}
+.overlay-panel .forge-category { background: var(--ui-button-fill); color: var(--ui-copy); border-color: var(--ui-edge); }
+.overlay-panel .forge-category.active, .overlay-panel .forge-category[aria-pressed='true'] {
+  background: var(--ui-raised); color: var(--ui-gold-light); border-color: var(--ui-gold);
+}
+.overlay-panel .forge-category:not(:disabled):hover { border-color: var(--ui-gold); }
+.overlay-panel .recipe-cost .enough, .recipe-availability[data-ready=true] { color: var(--ui-success); }
+.overlay-panel .recipe-cost .missing { color: var(--ui-danger); }
+.overlay-panel .guild-contract.ready, .overlay-panel .active-gear-slot { border-color: var(--ui-gold-edge); }
+.overlay-panel .guild-contract.locked { border-style: dashed; }
+.skill-tooltip {
+  background: var(--ui-panel-fill);
+  border-color: var(--ui-gold-edge);
+  border-radius: var(--ui-radius-panel);
+  color: var(--ui-copy);
+}
+.skill-tooltip strong { color: var(--ui-gold-light); }
+.skill-hint:focus-visible { outline-color: var(--ui-moon); }
+/* Preserve existing disabled behavior and animation/reduced-motion rules. */

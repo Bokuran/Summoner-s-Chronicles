@@ -1,9 +1,13 @@
-import type {CSSProperties} from 'react';
+import {useState,type CSSProperties} from 'react';
+import {MOVES} from '../game/tactics';
+import type {BeastId} from '../game/battle';
 import type {GearId} from '../game/equipment';
 import {type SkillIconAction,type SkillIconMotif} from './skillIconModel';
 import {ART_PATHS,skillArtwork,type ArtMark} from './skillArtwork';
 import './skillIcon.scss';
 
+const artworkFiles=import.meta.glob('../assets/skills/*.webp',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
+const trialArtworkFiles=import.meta.glob('../assets/trial-skills/*.webp',{eager:true,query:'?url',import:'default'}) as Record<string,string>;
 const glyphPaths:Record<SkillIconMotif,string>={
  wave:'M3 15c3 .3 4-5 9-5 4 0 5 3 9 2-2 5-6 7-10 6M3 19c3 1 5-1 7-2 4-1 6 2 10 0M6 9c2-3 5-4 8-3',
  leaf:'M5 19 18 6M7 16C3 6 12 4 20 4c0 9-6 15-13 12Zm4-3V8m3 2h4',
@@ -42,12 +46,19 @@ const marks:Record<ArtMark,string>={
  drain:'M9 3h9v4h3v14H6V7h3Z M9 13h9',power:ART_PATHS.flare,strike:glyphPaths.sword,
  energy:glyphPaths.bolt,control:glyphPaths.eye,switch:glyphPaths.switch,survive:ART_PATHS.heart,core:glyphPaths.core,
 };
-export function SkillIcon({beastId,action,weapon,className=''}:{beastId:string;action:SkillIconAction;weapon?:GearId;className?:string}){
+export function SkillIcon({beastId,action,weapon,trial,className=''}:{beastId:string;action:SkillIconAction;weapon?:GearId;trial?:string;className?:string}){
  const {motif,ink,glow,art,mark}=skillArtwork(beastId,action,weapon);
+ const baseKey=action==='weapon'&&weapon?`weapon-${weapon}`:`${beastId}-${action}`;
+ const trialKey=trial?`${trial}-${action}`:'';
+ const trialImage=trialArtworkFiles[`../assets/trial-skills/${trialKey}.webp`];
+ const artKey=trialImage?trialKey:baseKey;
+ const replacedWard=action==='ward'&&!trial&&Object.hasOwn(MOVES,beastId)&&!MOVES[beastId as BeastId].ward.shield;
+ const image=replacedWard?undefined:trialImage??artworkFiles[`../assets/skills/${baseKey}.webp`];
+ const [failed,setFailed]=useState<string|null>(null);
  const central=art?ART_PATHS[art]:action==='attack'?ART_PATHS.slash:glyphPaths[motif];
- const ward=action==='ward',passive=action==='passive',heavy=action==='heavy';
+ const ward=action==='ward'&&!replacedWard,passive=action==='passive',heavy=action==='heavy';
  return <span className={`skill-icon${className?` ${className}`:''}`} data-skill={action} data-motif={motif} data-art={art??motif} aria-hidden="true" style={{'--skill-ink':ink,'--skill-glow':glow} as CSSProperties}>
-  <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+  {image&&failed!==artKey?<img src={image} alt="" width={40} height={40} loading="lazy" onError={()=>setFailed(artKey)}/>:<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" focusable="false">
    <path d="M2 14V3h11M27 3h11v11M38 26v11H27M13 37H2V26" opacity=".38" strokeWidth=".85"/>
    {heavy&&<path d="M20 2 37 20 20 38 3 20Z" fill="currentColor" fillOpacity=".10" strokeOpacity=".65" strokeWidth="1.1"/>}
    {ward&&<path d="M20 3 34 9v11q-1 11-14 17Q7 31 6 20V9Z" fill="currentColor" fillOpacity=".10" strokeWidth="1.25" opacity=".8"/>}
@@ -55,6 +66,6 @@ export function SkillIcon({beastId,action,weapon,className=''}:{beastId:string;a
    <path d={central} transform={ward?'translate(9 7) scale(.91)': 'translate(5 5) scale(1.24)'} strokeWidth="4" strokeOpacity=".19"/>
    <path d={central} transform={ward?'translate(9 7) scale(.91)': 'translate(5 5) scale(1.24)'} fill="currentColor" fillOpacity=".12" strokeWidth="1.8"/>
    {(mark||action==='attack'||passive)&&<g transform="translate(25 25)"><rect width="14" height="14" rx="3.5" fill="#101d2d" strokeWidth=".8"/><path d={mark?marks[mark]:glyphPaths[motif]} transform="translate(1.5 1.5) scale(.46)" strokeWidth="2.7"/></g>}
-  </svg>
+  </svg>}
  </span>;
 }

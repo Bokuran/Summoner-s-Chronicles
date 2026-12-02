@@ -9,9 +9,7 @@ export function StatusChips({combat}:{combat?:CombatState}){
 // Absolute overlay; never changes the sprite's layout or the combat state.
 export function StatusAura({combat,phase,side,hp}:{combat?:CombatState;phase?:VisualPhase;side:VisualPhase['side'];hp:number}){
  const effects=statusAura(combat,phase,side,hp);if(!effects.length)return null;
- const dominant=effects.find(e=>e.tick)??effects[0];
- return <div className="status-aura" aria-hidden="true" style={{'--status-color':dominant.color} as CSSProperties}>
-  <div className={`status-halo status-halo-${dominant.key}`} data-tick={dominant.tick}/>
-  <div className="status-orbit">{effects.map(e=><span key={e.key} className="status-orbit-glyph" data-status={e.key} data-tick={e.tick} style={{'--status-color':e.color} as CSSProperties}>{e.icon}</span>)}</div>
+ return <div className="status-aura" aria-hidden="true">
+  {effects.map((e,i)=><div key={e.key} className="status-accent" data-status={e.key} data-tick={e.tick} style={{'--status-color':e.color,'--status-offset':i} as CSSProperties}><i/><i/><i/></div>)}
  </div>;
 }

@@ -1,0 +1,329 @@
+/* Presentation-only choreography. The arena supplies the duration for each phase.
+   Keep one BeastArt per fighter, keep the inner scale/mirror transform untouched. */
+.motion-art{transform-origin:50% 90%;}
+.ally .motion-art{--advance:clamp(12px,4vw,48px);--recoil:clamp(-18px,-1.5vw,-7px);--tilt:5deg;}
+.enemy .motion-art{--advance:clamp(-48px,-4vw,-12px);--recoil:clamp(7px,1.5vw,18px);--tilt:-5deg;}
+@keyframes beast-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.014,1.025)}}
+@keyframes beast-lunge{
+ 0%{transform:translateX(0) scale(1);animation-timing-function:ease-out;}
+ 15%{transform:translateX(0) scale(1.03,.94);animation-timing-function:cubic-bezier(.40,0,.32,1);}
+ 50%{transform:translateX(var(--melee-travel,0px)) scale(1.07,.97);animation-timing-function:ease-out;}
+ 59%{transform:translateX(var(--melee-travel,0px)) scale(1.02,1);animation-timing-function:cubic-bezier(.36,0,.28,1);}
+ 100%{transform:translateX(0) scale(1);}
+}
+@keyframes beast-cast{0%,100%{transform:none}24%{transform:scale(.97,1.04)}43%{transform:translateX(calc(var(--advance)*.24)) scale(1.055)}65%{transform:scale(1.02,.985)}}
+@keyframes beast-hit{0%,50%,100%{transform:none;filter:none}56%{transform:translateX(var(--recoil)) scale(.95,1.035);filter:brightness(1.38)}68%{transform:translateX(calc(var(--recoil)*.35));filter:brightness(1.08)}84%{transform:none;filter:none}}
+@keyframes beast-guard{0%,100%{transform:none}26%{transform:scale(1.035,.95)}58%{transform:scale(1.025,.97)}82%{transform:none}}
+.fighter[data-beast='ray'] .motion-idle,.fighter[data-beast='phoenix'] .motion-idle,.fighter[data-beast='harpy'] .motion-idle,.fighter[data-beast='leviathan'] .motion-idle{animation:beast-hover 3.2s ease-in-out infinite;}
+.battle-screen .motion-art.fallen .beast-art{opacity:.5;filter:grayscale(.7);}
+.fx-glyph,.fx-shield-art{position:absolute;inset:10%;width:80%;height:80%;filter:drop-shadow(0 0 4px currentColor);}
+.fx-cast{background:radial-gradient(circle,currentColor 0%,transparent 65%);background:radial-gradient(circle,color-mix(in srgb,currentColor 17%,transparent),transparent 70%);}
+.fx-impact .fx-glyph{inset:0;width:100%;height:100%;}
+.fx-impact.fx-slash .fx-glyph{display:none;}
+.fx-impact i{animation:fx-sparks var(--battle-feedback) ease-out both;}
+@keyframes fx-sparks{0%{opacity:.6;transform:rotate(var(--angle)) translateX(5px)}15%{opacity:1}90%,100%{opacity:0;transform:rotate(var(--angle)) translateX(38px) scale(.35)}}
+@keyframes fx-impact{0%{opacity:.8;scale:.62}16%{opacity:.95;scale:.95}56%{opacity:.5;scale:1.15}100%{opacity:0;scale:1.45}}
+@keyframes fx-float{0%{opacity:1;translate:0 0}73%{opacity:1;translate:0 -16px}100%{opacity:0;translate:0 -24px}}
+.battle-screen .fx-break,.battle-screen .fx-heal-ring{position:absolute;left:50%;top:calc(90% - 38% * var(--beast-scale,1));width:calc(70% * var(--beast-scale,1));aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;animation:fx-impact var(--battle-feedback) ease-out both;}
+.fx-heal-ring{border:3px double #a7f4b1;border-radius:50%;box-shadow:0 0 14px #a7f4b166;}
+.phase-track i,.phase-track.fx-earth i,.phase-track.fx-lightning i,.phase-track.fx-nature i,.phase-track.fx-air i{width:38px;height:38px;top:-19px;clip-path:none;rotate:none;background:none;border:0;box-shadow:none;border-radius:0;}
+.fx-projectile-glyph{width:100%;height:100%;filter:drop-shadow(0 0 5px currentColor);}
+@keyframes fx-fly{0%,24%{left:0;opacity:0}29%{opacity:1}48%{left:100%;opacity:1}56%,100%{left:100%;opacity:0}}
+@keyframes fx-fly-back{0%,24%{left:100%;opacity:0}29%{opacity:1}48%{left:0;opacity:1}56%,100%{left:0;opacity:0}}
+/* Reduced motion keeps the actual numerical feedback, with no animated flight or shake. */
+.reduce-motion .fighter-fx *{animation:none!important;}.reduce-motion .fx-break,.reduce-motion .fx-heal-ring{opacity:.55;}.reduce-motion .fx-impact i{display:none;}
+@media(prefers-reduced-motion:reduce){.fighter .motion-art,.fighter-fx *,.phase-track i{animation:none!important;}.fx-break,.fx-heal-ring{opacity:.55;}.fx-impact i{display:none;}.phase-track{display:none;}}
+
+/* V0.3.1: actual status state and observer-only activation feedback. */
+.status-chips span{display:inline-flex;align-items:center;gap:4px;max-width:100%;overflow-wrap:anywhere;border-color:color-mix(in srgb,var(--status-color) 45%,transparent);color:var(--status-color);background:color-mix(in srgb,var(--status-color) 10%,#142832);}
+.status-chips i,.passive-event i{font-style:normal;flex:none;font-weight:700;}
+.status-aura{position:absolute;inset:0;pointer-events:none;z-index:2;}
+.phase-banner{width:max-content;max-width:90%;overflow-wrap:anywhere;}
+.passive-events{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 6px;max-width:100%;}
+.phase-banner .passive-event{padding:2px 5px;border:1px solid currentColor;border-radius:4px;background:#172b38;animation:passive-appear .26s ease-out both;font-size:11px;}
+.phase-banner .freeze-skip{color:#a9eaff;}
+@keyframes passive-appear{from{opacity:.35;translate:0 4px}to{opacity:1;translate:0 0}}
+.reduce-motion .status-aura *, .reduce-motion .passive-event{animation:none!important;}
+@media(prefers-reduced-motion:reduce){.status-aura *, .passive-event{animation:none!important;}}
+@media(max-width:560px){.status-chips span{font-size:9px;padding:1px 3px;gap:2px}.phase-banner .passive-event{font-size:10px;}}
+
+// Distinct visual families use the shared phase and feedback durations.
+.fx-heavy-ring,.fx-hybrid-ring,.fx-pierce,.fx-drain{position:absolute;left:50%;top:calc(90% - 38% * var(--beast-scale,1));width:calc(68% * var(--beast-scale,1));aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;}
+.fx-heavy-ring{border:3px double currentColor;border-radius:50%;box-shadow:0 0 20px currentColor;animation:fx-heavy-charge var(--battle-phase) ease-out both;}
+.fx-family-heavy .fx-impact{border:5px double currentColor;animation:fx-heavy-impact var(--battle-feedback) ease-out both;}
+.fx-family-heavy .fx-impact .fx-glyph{filter:drop-shadow(0 0 9px currentColor);}
+.phase-track.fx-family-heavy i{width:52px;height:52px;top:-26px;}
+.fx-hybrid-ring{border:3px double #9de9ed;border-radius:42%;animation:fx-impact var(--battle-feedback) ease-out both;}
+.fx-pierce{color:#ffd39a;animation:fx-impact var(--battle-feedback) ease-out both;filter:drop-shadow(0 0 5px currentColor);}
+.fx-drain{display:flex;justify-content:center;align-items:center;gap:8px;color:#ffe385;font-size:clamp(14px,2.4vw,25px);text-shadow:0 1px 5px #000;}
+.fx-drain i{font-style:normal;animation:fx-energy-loss max(1ms,calc(var(--battle-feedback) - 50ms)) ease-out both;}
+.fx-drain i:nth-child(2){animation-delay:25ms;}.fx-drain i:nth-child(3){animation-delay:50ms;}
+.phase-banner .skill-event-pierce{color:#ffd39a;}.phase-banner .skill-event-drain{color:#ffe385;}
+@keyframes fx-heavy-charge{0%,100%{opacity:0;scale:.55}25%{opacity:1;scale:1.04}48%{opacity:.5;scale:1.2}65%{opacity:0;scale:1.35}}
+@keyframes fx-heavy-impact{0%{opacity:.85;scale:.55}16%{opacity:1;scale:1.05}52%{opacity:.65;scale:1.25}100%{opacity:0;scale:1.45}}
+@keyframes fx-energy-loss{0%{opacity:.65;translate:0 5px}22%{opacity:1}90%,100%{opacity:0;translate:0 -26px}}
+.reduce-motion .fx-heavy-ring,.reduce-motion .fx-hybrid-ring,.reduce-motion .fx-pierce,.reduce-motion .fx-drain i{opacity:.65;animation:none!important;}
+@media(prefers-reduced-motion:reduce){.fx-heavy-ring,.fx-hybrid-ring,.fx-pierce,.fx-drain i{opacity:.65;animation:none!important;}}
+
+.fighter[data-motion='motion-lunge']{z-index:2;}
+.fighter.ally{--melee-travel:var(--ally-approach,0px);}
+.fighter.enemy{--melee-travel:var(--enemy-approach,0px);}
+/* COMBAT 2.6.1: stable pair geometry; switch routes in the same render as the phase. */
+.battle-screen .arena[data-effect-ally="0"]{--enemy-approach:var(--pair-0-enemy-approach);--enemy-y:var(--pair-0-enemy-y);--enemy-bypass:var(--pair-0-enemy-bypass);--ally-shot-x:var(--pair-0-ally-shot-x);--ally-shot-y:var(--pair-0-ally-shot-y);--enemy-shot-x:var(--pair-0-enemy-shot-x);--enemy-shot-y:var(--pair-0-enemy-shot-y);--shot-dx:var(--pair-0-shot-dx);--shot-dy:var(--pair-0-shot-dy);--shot-length:var(--pair-0-shot-length);--shot-angle:var(--pair-0-shot-angle);}
+.battle-screen .arena[data-effect-ally="1"]{--enemy-approach:var(--pair-1-enemy-approach);--enemy-y:var(--pair-1-enemy-y);--enemy-bypass:var(--pair-1-enemy-bypass);--ally-shot-x:var(--pair-1-ally-shot-x);--ally-shot-y:var(--pair-1-ally-shot-y);--enemy-shot-x:var(--pair-1-enemy-shot-x);--enemy-shot-y:var(--pair-1-enemy-shot-y);--shot-dx:var(--pair-1-shot-dx);--shot-dy:var(--pair-1-shot-dy);--shot-length:var(--pair-1-shot-length);--shot-angle:var(--pair-1-shot-angle);}
+.battle-screen .fighter.enemy .art-stage{--melee-travel:var(--enemy-approach,0px);--melee-y:var(--enemy-y,0px);--melee-bypass:var(--enemy-bypass,0px);}
+
+.fighter[data-beast='moon'] .motion-guard{animation-name:wolf-guard;}
+.fighter[data-beast='stone'] .motion-guard{animation-name:stone-guard;}
+@keyframes wolf-guard{0%,100%{transform:none}28%,62%{transform:translateX(var(--recoil)) rotate(calc(-1 * var(--tilt))) scale(1.05,.91)}}
+@keyframes stone-guard{0%,100%{transform:none}30%,70%{transform:scale(1.09,.92)}}
+.motion-lunge::after{
+ content:'';position:absolute;bottom:11%;left:26%;width:48%;height:13%;pointer-events:none;
+ background:radial-gradient(ellipse at 30% 60%,#e6d4ad80 0 9%,transparent 28%),radial-gradient(ellipse at 68% 55%,#e6d4ad55 0 10%,transparent 27%);
+ animation:battle-dust var(--battle-phase) ease-out both;
+}
+@keyframes battle-dust{0%,16%,44%,62%,100%{opacity:0}25%,39%,72%{opacity:.78;scale:1.2 .74}50%,85%{opacity:0;scale:1.55 .85}}
+.battle-screen .phase-track{inset:auto;left:var(--ally-shot-x);top:var(--ally-shot-y);height:0;width:0;--flight-x:var(--shot-dx);--flight-y:var(--shot-dy);}
+.battle-screen .phase-track.from-enemy{left:var(--enemy-shot-x);top:var(--enemy-shot-y);--flight-x:calc(-1 * var(--shot-dx));--flight-y:calc(-1 * var(--shot-dy));}
+.battle-screen .phase-track i{left:0;top:0;translate:-50% -50%;animation:arena-projectile var(--battle-phase) ease-in both;}
+.fx-beam{
+ position:absolute;width:var(--shot-length);height:6px;left:0;top:-3px;border-radius:50%;
+ transform-origin:0 50%;rotate:var(--shot-angle);background:currentColor;
+ box-shadow:0 0 8px 2px var(--fx-glow),0 0 16px currentColor;animation:battle-beam var(--battle-phase) ease-out both;
+}
+.from-enemy .fx-beam{rotate:calc(var(--shot-angle) + 180deg);}
+.phase-track[data-motif='bolt'] .fx-beam{height:15px;clip-path:polygon(0 47%,22% 52%,35% 12%,50% 53%,68% 27%,85% 52%,100% 47%,85% 75%,68% 52%,50% 77%,35% 38%,22% 74%);}
+.phase-track[data-motif='rune'] .fx-beam{height:9px;background:repeating-linear-gradient(90deg,#fff 0 5px,currentColor 7px 16px,var(--fx-glow) 17px 21px);}
+@keyframes battle-beam{
+ 0%,35%{opacity:0;scale:0 .5}
+ 43%{opacity:.82;scale:.45 .65}
+ 50%{opacity:1;scale:1 1.3}
+ 66%,100%{opacity:0;scale:1 .08}
+}
+.battle-screen .phase-track[data-visual='pulse'] i{
+ width:42px;height:42px;border:2px solid #cae7ff;border-radius:50%;
+ background:radial-gradient(circle,#eaffff,#91bfff 35%,#4a51aa 64%,transparent 72%);box-shadow:0 0 14px #9faeff;
+}
+.phase-track[data-visual='pulse'] .fx-projectile-glyph{opacity:.5;}
+.phase-track[data-visual='pulse'] i::before{
+ content:'';position:absolute;right:70%;top:20%;width:145%;height:60%;border-radius:70% 35% 35% 70%;
+ background:linear-gradient(90deg,transparent,var(--fx-glow),currentColor);filter:blur(3px);opacity:.76;
+}
+.phase-track.from-enemy[data-visual='pulse'] i::before{right:auto;left:70%;scale:-1 1;}
+@keyframes arena-projectile{
+ 0%,23%{opacity:0;transform:scale(.55)}
+ 28%{opacity:1;transform:scale(.85);animation-timing-function:cubic-bezier(.36,.15,.69,.88)}
+ 50%{opacity:1;transform:translate(var(--flight-x),var(--flight-y)) scale(1)}
+ 57%,100%{opacity:0;transform:translate(var(--flight-x),var(--flight-y)) scale(.6)}
+}
+.battle-screen .fx-impact.fx-strike{width:calc(83% * var(--beast-scale,1));border:0;box-shadow:none;}
+.fx-strike-glyph{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 6px var(--fx-glow)) drop-shadow(0 0 3px currentColor);}
+.fighter-fx[data-motif] .fx-impact:not(.fx-strike){border-color:var(--fx-glow);box-shadow:0 0 18px var(--fx-glow);}
+.fighter-fx[data-visual='fang'] .fx-strike::before{
+ content:'';position:absolute;inset:20% 5%;border-radius:50%;
+ background:radial-gradient(ellipse,currentColor 0%,var(--fx-glow) 27%,transparent 68%);opacity:.3;
+}
+.ally .fx-strike-glyph{scale:-1 1;}
+.fx-target-charge{
+ position:absolute;left:50%;top:calc(90% - 12% * var(--beast-scale,1));width:calc(82% * var(--beast-scale,1));
+ aspect-ratio:2.4;translate:-50% -50%;border:2px dashed currentColor;border-radius:50%;
+ box-shadow:0 0 13px var(--fx-glow),inset 0 0 12px var(--fx-glow);animation:battle-target-charge var(--battle-phase) ease-out both;
+}
+.fx-target-charge .fx-glyph{left:27%;width:46%;height:auto;top:auto;bottom:5%;}
+@keyframes battle-target-charge{
+ 0%,20%{opacity:0;scale:.52}
+ 36%{opacity:.7;scale:1}
+ 50%{opacity:1;scale:1.12}
+ 72%,100%{opacity:0;scale:1.4}
+}
+.fx-rockfall{position:absolute;left:21%;right:21%;top:12%;height:58%;}
+.fx-rockfall i{
+ position:absolute;bottom:0;width:clamp(11px,2vw,26px);aspect-ratio:1;
+ clip-path:polygon(26% 4%,78% 3%,99% 39%,79% 90%,27% 100%,0 62%);
+ background:linear-gradient(137deg,#fff1ad 7%,#bc8650 40%,#6c4832 78%);
+ animation:battle-rockfall var(--battle-phase) ease-in both;
+}
+.fx-rockfall i:nth-child(even){--fall-height:-145%;scale:.74;}
+.fx-rockfall i:nth-child(3){--fall-height:-290%;scale:1.28;}
+.fx-rockfall i:nth-child(1){animation-delay:85ms;}
+.fx-rockfall i:nth-child(2){animation-delay:40ms;}
+.fx-rockfall i:nth-child(4){animation-delay:65ms;}
+.fx-rockfall i:nth-child(5){animation-delay:120ms;}
+.fighter-fx[data-motif='ice'] .fx-rockfall i{background:linear-gradient(137deg,#efffff 7%,#86cef5 40%,#487fac 78%);}
+.fighter-fx[data-motif='stone'] .fx-rockfall i{background:linear-gradient(137deg,currentColor 7%,var(--fx-glow) 60%,#4a3432 95%);}
+@keyframes battle-rockfall{
+ 0%,23%{opacity:0;transform:translateY(var(--fall-height,-215%)) rotate(-45deg)}
+ 30%{opacity:1;transform:translateY(var(--fall-height,-215%)) rotate(-35deg)}
+ 50%{opacity:1;transform:translateY(0) rotate(30deg)}
+ 56%,100%{opacity:0;transform:translateY(0) rotate(45deg)}
+}
+.fx-ground-burst{
+ position:absolute;left:50%;top:calc(91% - 8% * var(--beast-scale,1));width:calc(86% * var(--beast-scale,1));
+ aspect-ratio:3.6;translate:-50% -50%;border:2px solid currentColor;border-radius:50%;opacity:.48;
+ box-shadow:inset 0 0 17px var(--fx-glow),0 0 15px currentColor;
+ animation:battle-ground-burst var(--battle-feedback) ease-out both;
+}
+.fx-ground-burst::after{content:'';position:absolute;inset:13%;border:1px solid currentColor;border-radius:50%;opacity:.8;}
+@keyframes battle-ground-burst{0%{scale:.36;opacity:.95}30%{scale:1;opacity:.76}100%{scale:1.48;opacity:0}}
+.fx-signature-aura{
+ position:absolute;left:50%;top:calc(90% - 36% * var(--beast-scale,1));width:calc(76% * var(--beast-scale,1));
+ aspect-ratio:1;translate:-50% -50%;border:3px double currentColor;border-radius:50%;
+ box-shadow:0 0 12px currentColor,inset 0 0 10px currentColor;animation:fx-impact var(--battle-feedback) ease-out both;
+}
+.fx-moon-aura{color:#bdbbff;border-left-color:transparent;border-right-color:transparent;rotate:-22deg;}
+.fx-stone-aura{color:#ffd18c;}
+.fx-stone-aura i{position:absolute;inset:50%;rotate:var(--orbit-angle);}
+.fx-stone-aura i::before{content:'';position:absolute;width:15px;height:13px;left:35px;background:currentColor;clip-path:polygon(24% 0,78% 0,100% 43%,66% 100%,18% 85%,0 42%);}
+.fx-stone-aura i:nth-child(1){--orbit-angle:0deg;}
+.fx-stone-aura i:nth-child(2){--orbit-angle:72deg;}
+.fx-stone-aura i:nth-child(3){--orbit-angle:144deg;}
+.fx-stone-aura i:nth-child(4){--orbit-angle:216deg;}
+.fx-stone-aura i:nth-child(5){--orbit-angle:288deg;}
+.reduce-motion .motion-lunge::after,.reduce-motion .fx-rockfall,.reduce-motion .fx-target-charge{display:none;}
+.reduce-motion .fx-signature-aura{opacity:.65;}
+@media(prefers-reduced-motion:reduce){
+ .motion-lunge::after,.fx-rockfall,.fx-target-charge{display:none;}
+ .fx-signature-aura{opacity:.65;}
+}
+
+
+/* V0.8.2 — creature choreography. Only the sprite/body layer moves;
+   HP, damage numbers, targeting geometry and the combat clock stay independent. */
+.battle-screen .motion-art{
+ --windup-x:1.04;--windup-y:.93;--strike-x:1.055;--strike-y:.98;
+ --rise:-5px;--recoil-factor:1;--idle-time:2.9s;--idle-stretch:1.024;
+}
+.fighter[data-motion-profile='heavy'] .motion-art{--windup-x:1.025;--windup-y:.96;--strike-x:1.035;--strike-y:.985;--rise:-2px;--recoil-factor:.52;--idle-time:4s;--idle-stretch:1.012;}
+.fighter[data-motion-profile='agile'] .motion-art{--windup-x:1.065;--windup-y:.89;--strike-x:1.09;--strike-y:.965;--rise:-10px;--recoil-factor:1.12;--idle-time:2.3s;--idle-stretch:1.032;}
+.fighter[data-motion-profile='air'] .motion-art{--windup-x:.985;--windup-y:1.035;--strike-x:1.035;--strike-y:1.025;--rise:-14px;--recoil-factor:.88;--idle-time:3.4s;}
+.fighter[data-motion-force='heavy'] .motion-art{--strike-x:1.11;--strike-y:.95;--recoil-factor:1.4;}
+.fighter[data-motion-force='heavy'][data-motion-profile='heavy'] .motion-art{--strike-x:1.065;--strike-y:.97;--recoil-factor:.85;}
+.battle-screen .fighter .motion-idle{animation:creature-breathe var(--idle-time) ease-in-out infinite;}
+.battle-screen .fighter[data-motion-profile='air'] .motion-idle{animation:creature-hover var(--idle-time) ease-in-out infinite;}
+.battle-screen .fighter .motion-lunge{animation:creature-lunge var(--battle-phase) linear both;}
+.battle-screen .fighter[data-motion-profile='heavy'] .motion-lunge{animation-name:creature-charge;}
+.battle-screen .fighter .motion-cast{animation:creature-cast var(--battle-phase) linear both;}
+.battle-screen .fighter .motion-guard{animation:creature-brace var(--battle-phase) ease-in-out both;}
+.battle-screen .fighter .motion-enter{animation:creature-enter var(--battle-phase) ease-out both;}
+.battle-screen .fighter .motion-hit{animation:creature-hit var(--battle-feedback) cubic-bezier(.15,.55,.3,1) both;}
+.battle-screen .fighter .motion-block{animation:creature-block var(--battle-feedback) ease-out both;}
+.battle-screen .fighter .motion-defeat{animation:creature-defeat var(--battle-feedback) ease-out both;}
+.battle-screen .fighter .motion-fallen{animation:none;transform:translateY(7px) rotate(calc(-1 * var(--tilt))) scale(1.02,.86);}
+.battle-screen .fighter .motion-fallen .beast-art{opacity:.5;filter:grayscale(.7);}
+.battle-screen .fighter .motion-defeat .beast-art{animation:creature-fade var(--battle-feedback) ease-out both;}
+/* The incoming fighter may take a status hit; keep actor choreography but indicate actual HP loss. */
+.battle-screen .motion-art:is(.motion-lunge,.motion-cast,.motion-guard)[data-reaction='hit'] .beast-art{animation:creature-self-hit var(--battle-feedback) ease-out both;}
+@keyframes creature-breathe{0%,100%{transform:none}50%{transform:scale(1,var(--idle-stretch))}}
+@keyframes creature-hover{0%,100%{transform:none}50%{transform:translateY(var(--rise)) rotate(calc(var(--tilt) * .22))}}
+@keyframes creature-lunge{
+ 0%{transform:none;animation-timing-function:ease-out}
+ 19%{transform:translateX(calc(var(--recoil)*.45)) scale(var(--windup-x),var(--windup-y));animation-timing-function:cubic-bezier(.54,.02,.78,.42)}
+ 35%{transform:translate(calc(var(--melee-travel,0px)*.52),calc(var(--melee-y,0px)*.52 + var(--melee-bypass,0px))) scale(1.02);animation-timing-function:ease-in-out}
+ 50%{transform:translate(var(--melee-travel,0px),var(--melee-y,0px)) scale(var(--strike-x),var(--strike-y));animation-timing-function:ease-out}
+ 57%{transform:translate(var(--melee-travel,0px),var(--melee-y,0px)) scale(1.02,1);animation-timing-function:cubic-bezier(.2,.6,.35,1)}
+ 73%{transform:translate(calc(var(--melee-travel,0px)*.52),calc(var(--melee-y,0px)*.52 + var(--melee-bypass,0px))) scale(1.01);animation-timing-function:ease-in-out}
+ 88%{transform:translateX(0) scale(.99,1.015)}100%{transform:none}
+}
+@keyframes creature-charge{
+ 0%{transform:none;animation-timing-function:ease-out}
+ 26%{transform:translateX(calc(var(--recoil)*.35)) scale(var(--windup-x),var(--windup-y));animation-timing-function:cubic-bezier(.55,.02,.8,.42)}
+ 38%{transform:translate(calc(var(--melee-travel,0px)*.52),calc(var(--melee-y,0px)*.52 + var(--melee-bypass,0px))) scale(1.01);animation-timing-function:ease-in-out}
+ 50%{transform:translate(var(--melee-travel,0px),var(--melee-y,0px)) scale(var(--strike-x),var(--strike-y));animation-timing-function:ease-out}
+ 62%{transform:translate(var(--melee-travel,0px),var(--melee-y,0px)) scale(1.015,.985);animation-timing-function:ease-in-out}
+ 78%{transform:translate(calc(var(--melee-travel,0px)*.52),calc(var(--melee-y,0px)*.52 + var(--melee-bypass,0px))) scale(1.01);animation-timing-function:ease-in-out}
+ 94%,100%{transform:none}
+}
+@keyframes creature-cast{
+ 0%{transform:none;animation-timing-function:ease-out}25%{transform:translateY(var(--rise)) scale(.985,1.045);animation-timing-function:ease-in}
+ 50%{transform:translateX(calc(var(--advance)*.28)) scale(var(--strike-x),var(--strike-y));animation-timing-function:ease-out}
+ 72%{transform:translateY(calc(var(--rise)*.2)) scale(1.015)}100%{transform:none}
+}
+@keyframes creature-brace{0%,100%{transform:none}28%,58%{transform:translateX(calc(var(--recoil)*.25)) scale(var(--windup-x),var(--windup-y))}78%{transform:scale(1.01,.99)}}
+@keyframes creature-enter{0%{transform:translateX(calc(var(--recoil)*2)) translateY(-8px) scale(.88);opacity:0}55%{transform:scale(1.035,.97);opacity:1}100%{transform:none;opacity:1}}
+@keyframes creature-hit{0%{transform:none}20%{transform:translateX(calc(var(--recoil)*var(--recoil-factor))) rotate(calc(-1 * var(--tilt))) scale(.965,1.025)}47%{transform:translateX(calc(var(--recoil)*.35)) scale(1.015,.99)}100%{transform:none}}
+@keyframes creature-block{0%{transform:none}24%{transform:translateX(calc(var(--recoil)*.32)) scale(1.025,.965)}100%{transform:none}}
+@keyframes creature-defeat{0%{transform:none}22%{transform:translateX(calc(var(--recoil)*.6)) rotate(calc(-1 * var(--tilt)))}100%{transform:translateY(7px) rotate(calc(-1 * var(--tilt))) scale(1.02,.86)}}
+@keyframes creature-fade{0%{opacity:1;filter:grayscale(0)}100%{opacity:.5;filter:grayscale(.7)}}
+@keyframes creature-self-hit{0%,100%{opacity:1}25%{opacity:.74}}
+/* No bright flash or screen shake. Reduced motion keeps a static fallen pose and numerical feedback. */
+.reduce-motion .battle-screen .fighter .motion-art,.reduce-motion .battle-screen .fighter .motion-art .beast-art{animation:none!important;}
+.reduce-motion .battle-screen .fighter :is(.motion-defeat,.motion-fallen){transform:none;}
+@media(prefers-reduced-motion:reduce){
+ .battle-screen .fighter .motion-art,.battle-screen .fighter .motion-art .beast-art{animation:none!important;}
+ .battle-screen .fighter :is(.motion-defeat,.motion-fallen){transform:none;}
+}
+
+/* V0.8.3 — vector elemental textures, bounded by the existing impact clock. */
+.battle-screen .fx-element-burst,.battle-screen .fx-shield-ripple,.battle-screen .fx-heal-motes,.battle-screen .fx-status-pulse{
+ position:absolute;left:50%;top:calc(90% - 38% * var(--beast-scale,1));width:calc(86% * var(--beast-scale,1));max-width:290px;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;overflow:visible;
+}
+.fx-element-burst{filter:drop-shadow(0 0 3px var(--fx-glow));}
+.fx-element-burst .fx-burst-wave{transform-origin:60px 60px;animation:element-wave var(--battle-feedback) ease-out both;}
+.fx-element-particle{transform:translate(60px,60px);animation:element-particle max(1ms,calc(var(--battle-feedback) - var(--particle-delay))) ease-out var(--particle-delay) both;}
+.fx-element-particle path{transform:rotate(var(--particle-angle));}
+.fx-element-burst[data-texture='embers'] .fx-element-particle{--lift:-22px;animation-name:element-rise;}
+.fx-element-burst[data-texture='leaves'] .fx-element-particle{--lift:-10px;animation-name:element-rise;}
+.fx-element-burst[data-texture='gust'] .fx-element-particle{animation-name:element-sweep;}
+.fx-element-burst[data-texture='splash'] .fx-element-particle,.fx-element-burst[data-texture='shards'] .fx-element-particle{animation-name:element-fall;}
+.fx-element-burst[data-texture='sparks'] .fx-burst-wave{stroke-width:2.6;}
+.fx-element-burst[data-texture='frost'] .fx-element-particle path,.fx-element-burst[data-texture='gust'] .fx-element-particle path{fill:none;}
+.fighter-fx[data-texture] .fx-impact:not(.fx-strike){border:0;box-shadow:none;}
+.fighter-fx[data-texture] .fx-impact:not(.fx-strike) .fx-glyph{opacity:.83;}
+@keyframes element-wave{0%{opacity:0;scale:.52}18%{opacity:.8;scale:.82}100%{opacity:0;scale:1.26}}
+@keyframes element-particle{0%{opacity:0;transform:translate(60px,60px) scale(.5)}18%{opacity:.95}100%{opacity:0;transform:translate(calc(60px + var(--particle-x)),calc(60px + var(--particle-y))) scale(.45)}}
+@keyframes element-rise{0%{opacity:0;transform:translate(60px,75px) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translate(calc(60px + var(--particle-x)),calc(50px + var(--particle-y) + var(--lift))) rotate(45deg) scale(.55)}}
+@keyframes element-fall{0%{opacity:0;transform:translate(60px,60px) scale(.6)}24%{opacity:.9;transform:translate(calc(60px + var(--particle-x)*.55),calc(44px + var(--particle-y)*.6))}100%{opacity:0;transform:translate(calc(60px + var(--particle-x)),calc(86px + var(--particle-y)*.35)) rotate(30deg) scale(.6)}}
+@keyframes element-sweep{0%{opacity:0;transform:translate(60px,60px) scale(.6)}20%{opacity:.8}100%{opacity:0;transform:translate(calc(60px + var(--particle-x)*1.25),calc(60px + var(--particle-y)*.6)) scale(1.3,.6)}}
+.fx-shield-ripple{color:#a7e8ff;filter:drop-shadow(0 0 5px #83b9e8);animation:shield-ripple var(--battle-feedback) ease-out both;}
+@keyframes shield-ripple{0%{opacity:.85;scale:.88}28%{opacity:.68;scale:1.05}100%{opacity:0;scale:1.15}}
+.fx-heal-motes{color:#b4edaf;filter:drop-shadow(0 0 3px #66be85);}
+.fx-heal-motes path{animation:heal-rise max(1ms,calc(var(--battle-feedback) - var(--particle-delay))) ease-out var(--particle-delay) both;}
+@keyframes heal-rise{0%{opacity:0;translate:0 12px}28%{opacity:.95}100%{opacity:0;translate:0 -20px}}
+.battle-screen .fx-status-pulse{width:calc(60% * var(--beast-scale,1));border:2px dashed #e1b5b0;border-radius:48%;animation:shield-ripple var(--battle-feedback) ease-out both;}
+.fx-status-pulse[data-tick='burn']{border-color:#eaa474;box-shadow:0 0 12px #cb75464d;}
+.fx-status-pulse[data-tick='bleed']{border-color:#d98993;}
+/* Orient a short trail along the actual measured vector, including vertical offset. */
+.fx-flight-trail{position:absolute;left:50%;top:50%;width:115%;height:100%;transform-origin:0 50%;transform:translateY(-50%) rotate(calc(var(--shot-angle,0rad) + 180deg));background:linear-gradient(90deg,currentColor,transparent);clip-path:polygon(0 36%,100% 48%,100% 52%,0 64%);opacity:.63;pointer-events:none;}
+.from-enemy .fx-flight-trail{transform:translateY(-50%) rotate(var(--shot-angle,0rad));}
+.phase-track[data-texture='splash'] .fx-flight-trail{clip-path:polygon(0 22%,45% 36%,100% 12%,74% 48%,100% 76%,44% 64%,0 78%);}
+.phase-track[data-texture='embers'] .fx-flight-trail{clip-path:polygon(0 20%,38% 36%,100% 12%,65% 50%,100% 88%,38% 64%,0 80%);}
+.phase-track[data-texture='leaves'] .fx-flight-trail{clip-path:polygon(0 40%,23% 18%,47% 47%,70% 33%,100% 50%,71% 67%,47% 53%,23% 82%,0 60%);}
+.phase-track[data-texture='sparks'] .fx-flight-trail{clip-path:polygon(0 42%,22% 12%,45% 64%,70% 22%,100% 55%,70% 48%,45% 85%,22% 36%,0 58%);}
+.phase-track[data-texture='shards'] .fx-flight-trail,.phase-track[data-texture='crystal'] .fx-flight-trail{clip-path:polygon(0 20%,31% 33%,44% 43%,62% 34%,100% 50%,62% 66%,44% 57%,31% 67%,0 80%);}
+.phase-track[data-texture='gust'] .fx-flight-trail{clip-path:polygon(0 18%,100% 38%,0 44%,0 56%,100% 62%,0 82%);}
+.phase-track[data-texture='frost'] .fx-flight-trail,.phase-track[data-texture='astral'] .fx-flight-trail{clip-path:polygon(0 30%,27% 44%,48% 26%,71% 48%,100% 50%,71% 52%,48% 74%,27% 56%,0 70%);}
+.phase-track[data-visual='pulse'] .fx-flight-trail{display:none;}
+.reduce-motion .fx-element-burst,.reduce-motion .fx-heal-motes{display:none;}
+.reduce-motion .fx-shield-ripple,.reduce-motion .fx-status-pulse{opacity:.55;}
+@media(prefers-reduced-motion:reduce){.fx-element-burst,.fx-heal-motes{display:none;}.fx-shield-ripple,.fx-status-pulse{opacity:.55;}}
+
+/* Every falling shard contacts the ground at the common 50% impact, not after a delayed clock. */
+.fx-rockfall i:nth-child(n){animation-delay:0ms;}
+.fx-rockfall i:nth-child(1){--fall-height:-175%;}
+.fx-rockfall i:nth-child(4){--fall-height:-245%;}
+.fx-rockfall i:nth-child(5){--fall-height:-130%;}
+.phase-track[data-texture='crystal'] .fx-beam{height:10px;background:linear-gradient(180deg,transparent 0%,currentColor 38%,#e8f7ed 48%,currentColor 62%,transparent 100%);}
+.phase-track[data-texture='astral'] .fx-beam{box-shadow:0 0 7px var(--fx-glow),0 0 13px currentColor;}
+
+/* V0.8.3.1 — layered cinematic canvas, with existing SVG feedback as fallback. */
+.battle-screen .cinematic-battle-fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;display:block;}
+/* Keep real HP, shield values, passives and tactical events. Suppress only duplicate decorative visuals. */
+.arena[data-cinematic-fx='true'] :is(.fx-cast,.fx-heavy-ring,.fx-target-charge,.fx-rockfall,.fx-impact,.fx-element-burst,.fx-shield-ripple,.fx-heal-motes,.fx-status-pulse,.fx-ground-burst,.fx-break,.fx-barrier,.fx-heal-ring,.phase-track){visibility:hidden;}
+/* The actual persistent shield remains attached to its beast. */
+.battle-screen .beast-shield{border:1.5px solid #d6f5ffbd;background:radial-gradient(ellipse at 29% 21%,#b5eaff16,transparent 36%),radial-gradient(ellipse at center,#78c8ff06 55%,#7bcfff32 92%,#e0f6ff72 100%);box-shadow:0 0 7px #b8e4ff99,0 0 20px #589cdb40,inset 0 0 18px #98dcff55;}
+.battle-screen .beast-shield::before,.battle-screen .beast-shield::after{content:'';position:absolute;inset:0;border:1px solid #bfecff55;border-radius:50%;pointer-events:none;}
+.battle-screen .beast-shield::before{inset:2% 25%;rotate:23deg;}
+.battle-screen .beast-shield::after{inset:25% 1%;rotate:-18deg;}
+
+/* VFX 1.3 — light spill separate from particles and HUD; no pointer interception. */
+.battle-screen .arena{isolation:isolate;}
+.battle-screen .cinematic-arena-light{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block;mix-blend-mode:screen;}
+
+/* VFX 1.4: atmosphere beneath the light/spell layers; only art moves, not HUD. */
+.battle-screen .boss-cinematic-layer{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block;}
+.battle-screen .arena{background-position:center,center,calc(50% + var(--boss-shake,0px)) center;}
+.battle-screen .arena .motion-art{translate:var(--boss-shake,0px) 0;}
+@media(prefers-reduced-motion:reduce){.battle-screen .arena .motion-art{translate:none;}}
+.reduce-motion .battle-screen .arena .motion-art{translate:none;}
+
+.phase-banner .skill-event-combo{color:#f5d894;font-weight:600;text-shadow:0 1px 5px #171126;}

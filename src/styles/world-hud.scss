@@ -1,0 +1,54 @@
+/* V0.3.4: human artwork shares the world sprite with dialogue/profile. */
+.character-dialog-art{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;filter:drop-shadow(0 3px 4px #0005);}
+.city-speaker{display:flex;gap:12px;align-items:flex-start;margin:8px 0;}
+.city-speaker>div:first-child:empty{display:none;}
+.city-speaker>div:first-child{flex:0 0 clamp(70px,8vw,108px);}
+.city-speaker>div:last-child{flex:1;min-width:0;}
+.city-speaker p{margin:4px 0;}
+.summoner-identity{display:flex;align-items:center;gap:16px;min-width:0;}
+.character-profile-art{display:block;width:clamp(72px,12vw,132px);height:auto;aspect-ratio:2/3;object-fit:contain;flex-shrink:0;}
+@media(max-width:420px){.summoner-identity{gap:8px;}.city-speaker{gap:8px;}}
+
+/* Visual day clock. It does not intercept world controls or block the location/map HUD. */
+.world-clock{position:absolute;z-index:2;top:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;color:#f0dfb8;font-size:12px;white-space:nowrap;pointer-events:auto;font-variant-numeric:tabular-nums;}
+.world-clock .subtle{padding:4px 8px;font-size:12px;}
+@media(max-width:850px){.world-clock{top:auto;bottom:108px;}}
+
+/* Weather is behind the HUD, never intercepts controls. */
+.world-canvas canvas.world-rain{position:absolute;inset:0;pointer-events:none;z-index:0;}
+.world-clock .weather-control{min-width:76px;}
+@media(max-width:420px){.world-clock{gap:4px;padding:4px 5px;font-size:10px;}.world-clock .subtle{padding:4px 5px;font-size:10px;}}
+
+/* Device-local sound controls */
+.settings-panel input[type="range"]{width:min(100%,420px);accent-color:#d4b777;cursor:pointer;}
+.audio-toggle[aria-pressed="false"]{opacity:.75;}
+
+/* V0.4.8: local atlas shares world coordinates and reference corridors. */
+.minimap {pointer-events:auto;}
+.map-title {gap:6px;}
+.map-title>span {flex:1;}
+.map-toggle {display:grid;place-items:center;width:22px;height:22px;flex:0 0 22px;padding:0;border:1px solid #b8a17466;border-radius:5px;background:#22343a;color:#eadbb6;font-size:16px;line-height:1;}
+.map-toggle:hover {background:#30484c;}
+.map-field.map-city {background:#777967;}
+.map-field.map-tower {background:#3a4b59;}
+.map-legend {gap:5px 9px;}
+.map-legend>span {display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:0;}
+.map-legend .map-key-player {background:#fff;}
+.map-legend .map-key-beast {background:#b8e4a5;}
+.map-npc {color:#eac98d;}
+.map-exit {color:#fff0c6;}
+
+/* V0.4.9: compact exploration HUD, independent of game rules. */
+.guide-toggle {position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0 0 10px;padding:5px 7px;background:#1b3139;color:#e7d7b0;border:1px solid #a891623f;border-radius:5px;font-size:11px;text-align:left;z-index:1;}
+.guide-toggle b {font-size:15px;line-height:1;}
+.quest[data-collapsed='true'] {width:max-content;max-width:245px;padding:7px;overflow:visible;}
+.quest[data-collapsed='true'] .guide-toggle {margin:0;}
+.interaction {min-width:0;max-width:100%;}
+.interaction .engage {min-width:0;max-width:100%;padding:9px 13px;gap:9px;}
+.engage>kbd,.interaction-hint>kbd {flex:none;}
+.engage-copy {min-width:0;overflow-wrap:anywhere;line-height:1.25;}
+.interaction .engage small {font-size:11px;line-height:1.3;margin-top:3px;}
+.interaction-hint {display:flex;align-items:center;justify-content:center;gap:8px;text-align:left;background:#142832e8;padding:6px 10px;line-height:1.35;}
+.interaction-hint span {min-width:0;overflow-wrap:anywhere;}
+@media(max-width:560px){.quest[data-collapsed='true']{max-width:165px;}.guide-toggle{font-size:10px;}}
+

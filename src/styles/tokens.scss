@@ -1,0 +1,35 @@
+/* Chronicle UI: shared semantic tokens. Element/rarity and scene palettes are separate. */
+:root {
+  --ui-night: #101f2a;
+  --ui-panel: #172f3b;
+  --ui-panel-glass: #142a36f5;
+  --ui-surface: #203a46;
+  --ui-raised: #2b4654;
+  --ui-input: #132732;
+  --ui-edge: #526d79;
+  --ui-edge-soft: #78959b50;
+  --ui-gold: #e4c78c;
+  --ui-gold-edge: #b69b6b;
+  --ui-gold-light: #f4dfac;
+  --ui-gold-deep: #b99760;
+  --ui-moon: #83d6df;
+  --ui-copy: #eee9dc;
+  --ui-muted: #b6c8cc;
+  --ui-success: #a7dfb4;
+  --ui-danger: #f4aaa0;
+  --ui-warning: #ffba82;
+  --ui-font: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --ui-title-font: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --ui-radius-control: 7px;
+  --ui-radius-panel: 10px;
+  --ui-gap: clamp(10px, 1.2vw, 18px);
+  --ui-frame: clamp(12px, 2vw, 28px);
+  --ui-panel-fill: linear-gradient(150deg, #1d3542f5, #12232ff7);
+  --ui-card-fill: linear-gradient(145deg, #243e4b, #172e3b);
+  --ui-menu-fill: radial-gradient(ellipse at 52% 0%, #2a4653, #19323e 44%, #101f2a 95%);
+  --ui-button-fill: linear-gradient(150deg, #29444f, #1b323e);
+  --ui-primary-fill: linear-gradient(150deg, var(--ui-gold-light), var(--ui-gold-deep));
+  --ui-battle-fill: linear-gradient(155deg, #172e3bf5, #0d1b27f5);
+  --ui-scroll: #78999f;
+  --ui-shadow: 0 6px 24px #05091870;
+}

@@ -1,43 +1,55 @@
-import {MOVES,PASSIVES} from './tactics.ts';
-import {BEASTS,damage,SKILL_COST,SKILL_COOLDOWN,EXTRA_RULES,type BeastId,type Action,type Beast} from './battle.ts';
-import {weaponSkill,withGear,type Loadout} from './equipment.ts';
-const pct=(n:number)=>`${Math.round(n*100)}%`;
-const points=(b:Beast,n:number)=>Math.max(1,Math.round(b.hp*n));
-export type HintContext={actor:Beast;target?:Beast;charge?:number};
+import { chosenMastery, masteryOptions, MASTERY_NAMES } from './skillMastery.ts';
+import { talentPower } from './beastTalents.ts';
+import { MARK_NAMES, reactionHint } from './combatCombos.ts';
+import { PASSIVES } from './tactics.ts';
+import { DUO_ATTACK_ENERGY, BEASTS, actionPriority, beastMoves, beastPassive, damage, SKILL_COST, SKILL_COOLDOWN, actionCost, innateCooldown, shieldFraction, type BeastId, type Action, type Beast } from './battle.ts';
+import { weaponSkill, weaponTactic, withGear, type Loadout } from './equipment.ts';
+const pct = (n: number) => `${Math.round(n * 100)}%`;
+const points = (b: Beast, n: number) => Math.max(1, Math.round(b.hp * n));
+export type HintContext = {
+    actor: Beast;
+    target?: Beast;
+    charge?: number;
+    legacy?: boolean;
+};
 // Estimates use the same rounding as combat. Conditional modifiers are not a promise of final HP loss.
-export function passiveDetails(id:BeastId,actor:Beast=BEASTS[id],target?:Beast):string{
- const hp=(n:number)=>points(actor,n),atk=(n:number)=>Math.round(actor.attack*n),threshold=(n:number)=>Math.floor(actor.hp*n);
- const dynamic:Partial<Record<BeastId,string>>={
- aqua:`Каждый третий врождённый навык восстанавливает до ${hp(.08)} HP.`,
- moss:`Базовая защита даёт регенерацию: до ${hp(.06)} HP за действие, 2 действия.`,
- ember:`При здоровье ${threshold(.3)} HP или ниже следующий удар усилен на 40%, один раз за бой.`,
- wisp:`Три разных врождённых навыка вызывают взрыв: ${atk(.5)} дополнительного урона до щита.`,
- sentinel:'Отражает 3 урона за каждые 10 единиц урона, поглощённых щитом (минимум 1), если выжил.',
- spark:`Три заряда вызывают разряд: ${atk(.6)} дополнительного урона до щита. Навыки и попадания по щиту дают заряд.`,
- stone:`При здоровье ${threshold(.5)} HP или ниже после попадания создаёт щит на ${hp(.2)} ед., один раз за бой.`,
- moon:`При здоровье ${threshold(.5)} HP или ниже восстанавливает 2 HP за каждые 10 единиц фактического прямого урона по HP (с округлением).`,
- obsidian:`После базовой защиты контратакует: ${atk(.35)} урона до щита, если выжил.`,
- glacier:'При добровольной смене создаёт щит на 15% максимального HP входящего союзника, один раз за бой.',
- cinder:`После прямого попадания, если выжил, поджигает атакующего на 2 действия.${target?` Горение: ${points(target,.045)} HP за действие.`:''}`,
- thorn:'Удар по ослабленному врагу восстанавливает 1 HP за каждые 4 единицы фактического прямого урона по HP (с округлением).',
- tide:`При первом разрушении щита прямой атакой получает регенерацию: до ${hp(.06)} HP за действие, 2 действия, если выжил.`,
- phoenix:`Защитный навык снимает горение и кровотечение и восстанавливает до ${hp(.12)} HP, если снят хотя бы один эффект.`,
- quartz:`Разрушив щит врага прямым ударом, создаёт собственный щит на ${hp(.12)} ед.`,
- harpy:`Прямое попадание по кровоточащему врагу вызывает дополнительный удар: ${atk(.25)} урона до щита.`,
- aether:`При первом прямом попадании, оставившем ${threshold(.5)} HP или меньше, если выжил, снимает горение, кровотечение, ослабление и уязвимость и создаёт щит на ${hp(.30)} ед. Один раз за бой.`,
- leviathan:`Защитный навык при здоровье ${threshold(.5)} HP или ниже восстанавливает до ${hp(.18)} HP один раз за бой.`,
- };
- return `${dynamic[id]??PASSIVES[id].description} Срабатывает автоматически.`;
+export function passiveDetails(id: BeastId, actor: Beast = BEASTS[id], target?: Beast): string {
+    if (actor.trial)
+        return `${beastPassive(actor).description} Срабатывает автоматически. Создание щита подчиняется общему ограничению.`;
+    const hp = (n: number) => points(actor, n), atk = (n: number) => Math.round(actor.attack * n), threshold = (n: number) => Math.floor(actor.hp * n);
+    const dynamic: Partial<Record<BeastId, string>> = {
+        aqua: `Каждый третий врождённый навык восстанавливает до ${hp(.08)} HP.`,
+        ember: `При здоровье ${threshold(.3)} HP или ниже следующий удар усилен на 40%, один раз за бой.`,
+        wisp: `Три разных врождённых навыка вызывают взрыв: ${atk(.5)} дополнительного урона до щита.`,
+        sentinel: 'Отражает 3 урона за каждые 10 единиц урона, поглощённых щитом (минимум 1), если выжил.',
+        spark: `Три заряда вызывают разряд: ${atk(.6)} дополнительного урона до щита. Навыки и прямые попадания по вражескому щиту дают заряд.`,
+        moon: `При здоровье ${threshold(.5)} HP или ниже восстанавливает 2 HP за каждые 10 единиц фактического прямого урона по HP (с округлением).`,
+        obsidian: `После Чёрного щита контратакует: ${atk(.35)} урона до щита, если выжил.`,
+        cinder: `После прямого попадания, если выжил, поджигает атакующего на 2 тика.${target ? ` Горение: ${points(target, .05)} HP за тик.` : ''}`,
+        thorn: 'Удар по ослабленному врагу восстанавливает 1 HP за каждые 4 единицы фактического прямого урона по HP (с округлением).',
+        tide: `При первом разрушении щита прямой атакой получает регенерацию: до ${hp(.04)} HP за тик, 2 тика, если выжил.`,
+        phoenix: `Огненное омовение снимает горение и кровотечение и восстанавливает до ${hp(.12)} HP, если снят хотя бы один эффект.`,
+        harpy: `Прямое попадание по кровоточащему врагу вызывает дополнительный удар: ${atk(.25)} урона до щита.`,
+        leviathan: `Бездна при здоровье ${threshold(.5)} HP или ниже восстанавливает до ${hp(.18)} HP один раз за бой.`,
+    };
+    const description = dynamic[id] ?? PASSIVES[id].description;
+    return `${description} Срабатывает автоматически.${/щит/i.test(description) ? " Создание щита подчиняется общему ограничению." : ""}`;
 }
-export function actionDetails(id:BeastId,a:Action,gear?:Loadout,remaining=0,enemy=false,context?:HintContext):string{
- const actor=context?.actor??withGear(BEASTS[id],gear),target=context?.target;
- const hit=(power:number,elemental:boolean)=>target?`Урон: ≈${damage(actor,target,power,elemental)} ед. по текущей цели (без щита, защиты действием и временных эффектов).`:`Базовый урон: ${Math.round(actor.attack*power)} ед. (до защиты и стихийных эффектов).`;
- const cooldown=(cost:number,cd:number)=>`Расход: ${cost} энергии. Перезарядка: ${cd} хода.${remaining?` Осталось: ${remaining}.`:''}`;
- if(a==='attack')return `${hit(1,false)} Физический удар. Восстанавливает 1 энергию, максимум 4. Без перезарядки.`;
- if(a==='guard')return `Снижает входящий прямой урон на 55% в текущем раунде. Восстанавливает ${id==='ray'?2:1} энергию. Без перезарядки.`;
- if(a==='weapon'){const w=weaponSkill(gear??actor.gear);return w?`${hit(w.power,false)} Физический удар. ${cooldown(w.cost,w.cd)}`:'Надень оружие в коллекции вне боя или в кузнице Эйры, чтобы открыть этот навык.';}
- const m=MOVES[id][a],cost=a==='skill'?SKILL_COST:EXTRA_RULES[a].cost,cd=a==='skill'?SKILL_COOLDOWN:EXTRA_RULES[a].cd;
- const power=m.power*(enemy&&a==='skill'?1.35/1.65:1)*(id==='spark'&&a==='heavy'?1+.15*(context?.charge??0):1);
- const effects={burn:target?`Горение: ${points(target,.045)} урона HP за действие цели.`:'Горение: периодический урон, зависит от максимального HP цели.',bleed:target?`Кровотечение: ${points(target,.035)} урона HP за действие цели.`:'Кровотечение: периодический урон, зависит от максимального HP цели.',regen:`Регенерация: до ${points(actor,.06)} HP за собственное действие.`,weak:'Ослабление: −25% прямого урона.',vulnerable:'Уязвимость: +25% входящего прямого урона.',freeze:'Заморозка: пропуск следующего действия; временный иммунитет.'};
- return [power>0?hit(power,true):'Не наносит прямого урона.',m.effect?`${effects[m.effect]} Длительность: ${m.duration??1} ход(а).`:'',m.shield?`Щит: ${points(actor,m.shield)} ед.; щиты не суммируются.`:'',m.heal?`Лечение: до ${points(actor,m.heal)} HP.`:'',m.pierce?`Обходит ${pct(m.pierce)} щита.`:'',m.drain?`Отнимает ${m.drain} энергии у врага.`:'',m.guard?'Защита: −55% входящего прямого урона.':'',id==='spark'&&a==='heavy'?'Сила удара растёт с каждым зарядом (+15% за заряд).':'',id==='spark'?'Даёт заряд.':'',id==='frost'&&power>0?'Учитывается для пассивки «Обморожение».':'',id==='fern'&&a==='ward'?'Активирует «Живые корни».':'',cooldown(cost,cd)].filter(Boolean).join('\n');
+export function actionDetails(id: BeastId, a: Action, gear?: Loadout, remaining = 0, enemy = false, context?: HintContext): string {
+    const actor = context?.actor ?? withGear(BEASTS[id], gear), target = context?.target;
+    const hit = (power: number, elemental: boolean) => target ? `Урон: ≈${damage(actor, target, power, elemental)} ед. по текущей цели (без щита, защиты действием и временных эффектов).` : `Базовый урон: ${Math.round(actor.attack * power)} ед. (до защиты и стихийных эффектов).`;
+    const cooldown = (cost: number, cd: number) => `Расход: ${cost} энергии. Перезарядка: ${cd} хода.${remaining ? ` Осталось: ${remaining}.` : ''}`;
+    if (a === 'attack')
+        return `${hit(1, false)} Физический удар. Восстанавливает ${context?.legacy ? 1 : DUO_ATTACK_ENERGY} энергию, максимум 4. Без перезарядки. Приоритет: 0.`;
+    if (a === 'guard')
+        return 'Базовая защита удалена в COMBAT 2.1.';
+    if (a === 'weapon') {
+        const w = weaponSkill(gear ?? actor.gear), tactic = weaponTactic(gear ?? actor.gear);
+        return w ? `${hit(w.power * talentPower(actor, a), false)} Физический удар. ${tactic?.description ?? ''} ${actor.gear?.weapon === 'hammer' || gear?.weapon === 'hammer' ? reactionHint('shatter') : actor.gear?.weapon === 'fang' || gear?.weapon === 'fang' ? reactionHint('rend') : ''} Приоритет: ${tactic?.priority ?? 0}. ${cooldown(w.cost, w.cd)}` : 'Надень оружие в коллекции вне боя или в кузнице Эйры, чтобы открыть этот навык.';
+    }
+    const m = beastMoves(actor)[a], cost = actionCost(actor, a), cd = innateCooldown(actor, a);
+    const mastery = chosenMastery(actor, a);
+    const power = talentPower(actor, a) * m.power * (enemy && a === 'skill' ? 1.35 / 1.65 : 1) * (id === 'spark' && a === 'heavy' ? 1 + .15 * (context?.charge ?? 0) : 1);
+    const effects = { burn: target ? `Горение: ${points(target, .05)} урона HP за тик (${context?.legacy ? 'в начале своего действия' : 'в конце раунда'}).` : 'Горение: периодический урон, зависит от максимального HP цели.', bleed: target ? `Кровотечение: ${points(target, .04)} урона HP за тик (${context?.legacy ? 'в начале своего действия' : 'в конце раунда'}).` : 'Кровотечение: периодический урон, зависит от максимального HP цели.', regen: `Регенерация: до ${points(actor, .04)} HP за тик (${context?.legacy ? 'в начале своего действия' : 'в конце раунда'}).`, weak: 'Ослабление: −20% прямого урона.', vulnerable: 'Уязвимость: +20% входящего прямого урона.', freeze: 'Заморозка: пропуск следующего действия; временный иммунитет.' };
+    return [power > 0 ? hit(power, true) : 'Не наносит прямого урона.', m.mark ? `Накладывает «${MARK_NAMES[m.mark]}» на 3 следующих раунда.` : '', m.reaction ? reactionHint(m.reaction) : '', m.effect ? `${effects[m.effect]} Длительность: ${m.duration ?? 1} ход(а).` : '', m.shield ? `Щит: ${points(actor, shieldFraction(m.shield))} ед.; раунд применения и следующий. Не обновляется; общий запрет повторного щита на 4 полных раунда. При смене исчезает. Периодический урон проходит мимо щита.` : '', m.heal ? `Лечение: до ${points(actor, m.heal)} HP.` : '', m.pierce ? `Обходит ${pct(m.pierce)} щита.` : '', m.drain ? `Отнимает до ${m.drain} свободной энергии у врага. Уже выбранный навык защищён от истощения.` : '', m.haste ? 'Ускорение +20% на 2 следующих раунда.' : '', m.slow ? 'Замедление цели −25% на 2 следующих раунда.' : '', m.rage ? `Ярость: +${pct(m.rage)} к следующему прямому удару, до 2 следующих раундов.` : '', m.counter ? `Контратака: ${Math.round(actor.attack * m.counter)} урона до щита после следующего прямого попадания, текущий и следующий раунд.` : '', m.cleanse ? 'Снимает горение, кровотечение, ослабление, уязвимость, замедление и метки комбинаций.' : '', m.execute ? `При HP цели ≤30%: +${pct(m.execute)} урона.` : '', m.exploit ? `Урон +${pct(m.bonus ?? 0)} при отсутствии реакции и наличии статуса цели: ${{ bleed: 'кровотечение', weak: 'ослабление', vulnerable: 'уязвимость', slow: 'замедление' }[m.exploit]}.` : '', m.guard ? 'Защита: −55% входящего прямого урона до конца текущего раунда.' : '', id === 'spark' && a === 'heavy' ? 'Сила удара растёт с каждым зарядом (+15% за заряд).' : '', id === 'spark' ? 'Даёт заряд.' : '', id === 'frost' && power > 0 ? 'Учитывается для пассивки «Обморожение».' : '', id === 'fern' && a === 'ward' ? 'Активирует «Живые корни».' : '', mastery ? `Мастерство «${MASTERY_NAMES[mastery]}»: ${masteryOptions(id, a)[mastery]}` : '', `Приоритет: ${actionPriority(actor, a) > 0 ? '+' : ''}${actionPriority(actor, a)}.`, cooldown(cost, cd)].filter(Boolean).join('\n');
 }

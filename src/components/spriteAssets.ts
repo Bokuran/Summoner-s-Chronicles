@@ -29,5 +29,9 @@ import leviathan from '../assets/sprites/leviathan.webp?inline';
 import eclipse from '../assets/sprites/eclipse.webp?inline';
 import iron from '../assets/sprites/iron.webp?inline';
 import aether from '../assets/sprites/aether.webp?inline';
-const SPRITES:Readonly<Partial<Record<BeastId,string>>> = Object.freeze({aqua,moss,ember,spark,stone,gale,wisp,sentinel,fern,moon,obsidian,storm,frost,glacier,cinder,basalt,thorn,ray,tide,phoenix,quartz,harpy,scarab,leviathan,eclipse,iron,aether});
+import veilram from '../assets/sprites/veilram.webp?inline';
+import glintnewt from '../assets/sprites/glintnewt.webp?inline';
+import chimeowl from '../assets/sprites/chimeowl.webp?inline';
+import faultmole from '../assets/sprites/faultmole.webp?inline';
+const SPRITES:Readonly<Partial<Record<BeastId,string>>> = Object.freeze({veilram,glintnewt,chimeowl,faultmole,aqua,moss,ember,spark,stone,gale,wisp,sentinel,fern,moon,obsidian,storm,frost,glacier,cinder,basalt,thorn,ray,tide,phoenix,quartz,harpy,scarab,leviathan,eclipse,iron,aether});
 export function beastSprite(id:BeastId):string|undefined {return SPRITES[id];}

@@ -1,3 +1,4 @@
+import {useUiExitAction} from './UiPresence';
 import {useLayoutEffect,useRef,type CSSProperties} from 'react';
 import {claimVictory,captureResult,type Battle,type Progress} from '../game/battle';
 import type {Bag} from '../game/inventory';
@@ -7,7 +8,9 @@ import BeastCard from './BeastCard';
 import LootSummary from './LootSummary';
 export default function CardReveal({progress,battle,bag,onContinue}:{progress:Progress;battle:Battle;bag:Bag;onContinue:()=>void}){
  const dialog=useRef<HTMLDialogElement>(null),button=useRef<HTMLButtonElement>(null),frame=useRef<HTMLDivElement>(null),content=useRef<HTMLDivElement>(null);
+ const {closing,reduced,finish}=useUiExitAction(onContinue);
  const card=rewardCardPresentation(progress,battle);
+ const repeatTrial=!!battle.enemy.trial&&!!bag.exploration?.treasures.includes(battle.enemy.trial);
  useLayoutEffect(()=>{const el=dialog.current,box=frame.current,inner=content.current;if(!el||!box||!inner)return;
   el.showModal();
   // Measure untransformed content and reserve the exact scaled footprint. No scroll containers.
@@ -18,8 +21,8 @@ export default function CardReveal({progress,battle,bag,onContinue}:{progress:Pr
   return()=>{observer.disconnect();window.removeEventListener('resize',fit);if(el.open)el.close();};
  },[]);
  const color=card?.color??rarityColor(battle.enemy.rarity);
- return <dialog ref={dialog} className="card-reveal" aria-labelledby="card-reveal-title" onCancel={e=>e.preventDefault()} style={{'--card-rarity':color} as CSSProperties}>
+ return <dialog ref={dialog} className="card-reveal" data-ui-phase={closing?'closing':'open'} data-ui-reduced={reduced} aria-labelledby="card-reveal-title" onCancel={e=>e.preventDefault()} style={{'--card-rarity':color} as CSSProperties}>
   <div className="card-reveal-effects" aria-hidden="true"><div className="card-reveal-rays"/><div className="card-reveal-ring"/></div>
-  <div className="card-reveal-frame" ref={frame}><div className="card-reveal-content" ref={content}><div className="eyebrow gold">✧ УСПЕШНАЯ ОХОТА ✧</div><h2 id="card-reveal-title">{card?'Новая карточка!':'Добыча получена'}</h2><p>{card?'Зверь присоединяется к твоей коллекции':battle.enemy.name}</p>{card?<div className="card-reveal-appearance"><BeastCard id={card.id} progress={claimVictory(progress,battle)} /></div>:<p>{captureResult(progress,battle)==='owned'?'Карточка уже в коллекции.':'Карточка не выпала. Зверя можно встретить снова.'}</p>}<LootSummary progress={progress} battle={battle} bag={bag}/><button ref={button} className="primary" onClick={onContinue}>{card?'Забрать карточку':'Забрать добычу'}</button><small>Награды сохранятся, затем вернёшься в мир.</small></div></div>
+  <div className="card-reveal-frame" ref={frame}><div className="card-reveal-content" ref={content}><div className="eyebrow gold">{battle.enemy.trial?'ИСПЫТАНИЕ ПРОЙДЕНО':'✧ УСПЕШНАЯ ОХОТА ✧'}</div><h2 id="card-reveal-title">{card?'Новая карточка!':repeatTrial?'Повторная победа':'Добыча получена'}</h2><p>{card?'Зверь присоединяется к твоей коллекции':battle.enemy.name}</p>{card?<div className="card-reveal-appearance"><BeastCard id={card.id} progress={claimVictory(progress,battle)} /></div>:battle.enemy.trial?null:<p>{captureResult(progress,battle)==='owned'?'Карточка уже в коллекции.':'Карточка не выпала. Зверя можно встретить снова.'}</p>}{!repeatTrial&&<LootSummary progress={progress} battle={battle} bag={bag}/>}<button ref={button} className="primary" disabled={closing} onClick={finish}>{card?'Забрать карточку':repeatTrial?'Вернуться на этаж':'Забрать добычу'}</button><small>{repeatTrial?'Первая награда уже получена.':'Награды сохранятся, затем вернёшься в мир.'}</small></div></div>
  </dialog>;
 }

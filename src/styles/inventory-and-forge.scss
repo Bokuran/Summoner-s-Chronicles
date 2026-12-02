@@ -1,0 +1,11 @@
+/* V0.5.0 — searchable item lists. Existing UI theme and operations remain. */
+.item-toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:12px 0;padding:12px;border:1px solid #789b9a44;border-radius:10px;background:#162d37;}
+.item-toolbar label{display:grid;gap:5px;flex:1 1 160px;min-width:0;color:#c8d9d7;font-size:12px;}
+.item-toolbar input:not([type=checkbox]),.item-toolbar select{width:100%;min-width:0;padding:9px;border:1px solid #657d86;border-radius:6px;color:#edf2ee;background:#142932;font:inherit;}
+.item-toolbar .item-check{display:flex;align-items:center;flex:0 1 auto;min-height:35px;}
+.inventory-browser-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:10px;align-items:start;}
+.inventory-browser-grid .item-card{margin:0;min-width:0;padding:12px;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:start;gap:10px;border:1px solid #829ba044;border-radius:9px;}
+.item-card .potion-controls{grid-column:1/-1;min-width:0;}.item-card small{display:block;overflow-wrap:anywhere;}.item-card summary{cursor:pointer;color:#dbca99;font-size:12px;margin-top:6px;}.item-card details small{margin-top:5px;}
+.forge-panel{width:min(900px,calc(100% - 32px));}.forge-panel .forge-recipes{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;}.forge-panel .recipe{display:grid;gap:8px;}.recipe-availability{font-size:12px;color:#e7c78e;}.recipe-availability[data-ready=true]{color:#a6e5bd;}.forge-panel .recipe-cost span{white-space:normal;}.forge-panel .smith-dialog{background:radial-gradient(ellipse at 12% 50%,#ad683c38,transparent 60%),linear-gradient(135deg,#283a42,#182e37);}
+.recipe-comparison{display:grid;gap:3px;padding:7px 9px;border-radius:6px;background:#101f29a0;}.recipe-comparison small{overflow-wrap:anywhere;}
+

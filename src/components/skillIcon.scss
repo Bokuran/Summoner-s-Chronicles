@@ -56,3 +56,7 @@
 .action-icon > .skill-icon { --skill-icon-size: 40px; }
 .summon-card-skill > .skill-icon { --skill-icon-size: 25px; }
 @media(max-width:700px){.action-icon > .skill-icon { --skill-icon-size: 34px; }}
+
+/* V0.5.6 — illustrated square artwork; retain vector fallback. */
+.skill-icon > img { display:block; width:100%; height:100%; object-fit:contain; border-radius:inherit; }
+.skill-icon[data-skill] { overflow:hidden; background:#101e2a; }

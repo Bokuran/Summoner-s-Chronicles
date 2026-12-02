@@ -1,0 +1,54 @@
+import {QUESTS,QUEST_IDS,questProgress,questStatus,guildAllows,questGuildName,requiredContracts,completedContracts,type QuestId,type Guild} from '../game/quests.ts';
+import {STORY_STEPS,storyStep,storyReady} from '../game/story.ts';
+import {RESOURCES,FOREST_RESOURCES,ITEMS,type Bag} from '../game/inventory.ts';
+import {TOWER_ZONES,encountersFor,clearedTowerFloors,type Zone} from '../game/world.ts';
+import {REGION_NAMES,regionFor,type Region} from '../game/exploration.ts';
+import type {Progress} from '../game/battle.ts';
+import {atlasRoute} from './atlasModel.ts';
+export type JournalGoal={label:string;done:number;total:number;region:Region};
+export type QuestState=ReturnType<typeof questStatus>;
+export type JournalFilter='current'|'all'|'ready'|'active'|'available'|'locked'|'claimed';
+export const STATUS_LABELS:Record<QuestState,string>={locked:'Закрыто',available:'Доступно',active:'В работе',ready:'Готово к сдаче',claimed:'Награда получена'};
+const goal=(label:string,done:number,total:number,region:Region):JournalGoal=>({label,done:Math.min(done,total),total,region});
+const won=(ids:readonly string[],p:Progress)=>ids.filter(id=>p.defeated.includes(id)).length;
+function beastGoals(ids:readonly string[],p:Progress,region:'clearing'|'forest'):JournalGoal[]{return ids.map(id=>goal(encountersFor(region).find(e=>e.id===id)!.name,won([id],p),1,region));}
+function resourceGoals(bag:Bag,region:'clearing'|'forest'):JournalGoal[]{const nodes=region==='clearing'?RESOURCES:FOREST_RESOURCES;return (['wood','ore','herb'] as const).map(kind=>{const group=nodes.filter(n=>n.kind===kind);return goal(ITEMS[kind].name+' · точки первого сбора',group.filter(n=>bag.gathered.includes(n.id)).length,group.length,region);});}
+function floorGoals(p:Progress,first:number,last:number):JournalGoal[]{return TOWER_ZONES.slice(first-1,last).map((z,i)=>{const es=encountersFor(z);return goal(`Дозорные · этаж ${first+i}`,won(es.map(e=>e.id),p),es.length,'tower');});}
+export function contractGoals(id:QuestId,bag:Bag,p:Progress):JournalGoal[]{switch(id){
+ case 'initiation':return beastGoals(['moss','ember'],p,'clearing');
+ case 'supplies':return resourceGoals(bag,'clearing');
+ case 'forge':return [goal('Изготовленное снаряжение',bag.crafted.length,1,'city')];
+ case 'forest':return beastGoals(['fern','moon'],p,'forest');
+ case 'seals':return floorGoals(p,1,2);
+ case 'elements':return beastGoals(['spark','stone','gale'],p,'clearing');
+ case 'arsenal':return [goal('Разные изготовленные предметы',bag.crafted.length,4,'city')];
+ case 'forestSupplies':return resourceGoals(bag,'forest');
+ case 'middleSeals':return floorGoals(p,3,6);
+ case 'upperSeals':return floorGoals(p,7,9);
+ case 'echoSurvey':return [goal('Эховый тростник · две точки',questProgress(id,bag,p)-Number(!!bag.exploration?.treasures.includes('echo-survey-seal')),2,'valley'),goal('Печать кристального эха',Number(!!bag.exploration?.treasures.includes('echo-survey-seal')),1,'valley')];
+ case 'echoWatch':return [goal('Разные победы в долине',questProgress(id,bag,p),2,'valley')];
+ case 'guardian':return [goal('Аэрион · этаж 10',won(['aether'],p),1,'tower')];
+ }}
+export function storyGoals(step:number,bag:Bag,p:Progress):JournalGoal[]{switch(step){
+ case 1:return [...contractGoals('initiation',bag,p),...contractGoals('forge',bag,p)];
+ case 2:return floorGoals(p,1,1);
+ case 3:return contractGoals('forest',bag,p);
+ case 4:return [goal('Последовательно раскрытые печати',clearedTowerFloors(p.defeated),10,'tower')];
+ default:return [];
+ }}
+export function storyOverview(bag:Bag,p:Progress){const step=storyStep(bag),entry=STORY_STEPS[step];return {step,total:STORY_STEPS.length,entry,ready:storyReady(step,bag,p),goals:storyGoals(step,bag,p),reward:STORY_STEPS.slice(step).reduce((n,s)=>n+s.gold,0)};}
+const norm=(s:string)=>s.toLowerCase().replace(/ё/g,'е').trim();
+const order:Record<QuestState,number>={ready:0,active:1,available:2,locked:3,claimed:4};
+export function contractList(bag:Bag,p:Progress,atGuild:boolean,guild:Guild,filter:JournalFilter,query=''){
+ return QUEST_IDS.filter(id=>!atGuild||guildAllows(id,guild)).map(id=>({id,status:questStatus(id,bag,p)})).filter(({id,status})=>(filter==='all'||(filter==='current'?atGuild?status!=='claimed':status==='ready'||status==='active':status===filter))&&norm(`${QUESTS[id].name} ${QUESTS[id].description} ${questGuildName(id)}`).includes(norm(query))).sort((a,b)=>order[a.status]-order[b.status]);
+}
+export function contractCounts(bag:Bag,p:Progress,atGuild:boolean,guild:Guild){const all=contractList(bag,p,atGuild,guild,'all');return {all:all.length,current:all.filter(v=>atGuild?v.status!=='claimed':v.status==='ready'||v.status==='active').length,ready:all.filter(v=>v.status==='ready').length,active:all.filter(v=>v.status==='active').length,available:all.filter(v=>v.status==='available').length,locked:all.filter(v=>v.status==='locked').length,claimed:all.filter(v=>v.status==='claimed').length};}
+export function contractDestination(id:QuestId,bag:Bag,p:Progress,zone:Zone):{region:Region;label:string}|null{
+ const status=questStatus(id,bag,p);if(status==='claimed'||status==='locked')return null;
+ if(status==='active'){const next=contractGoals(id,bag,p).find(g=>g.done<g.total);if(next)return {region:next.region,label:next.label};}
+ const local=regionFor(zone);const guild:Guild=guildAllows(id,'city')&&guildAllows(id,'city2')?(atlasRoute(local,'city').length<=atlasRoute(local,'city2').length?'city':'city2'):guildAllows(id,'city')?'city':'city2';
+ return {region:guild,label:`${status==='ready'?'Сдать поручение':'Принять поручение'} · ${guild==='city'?'Лира':'Рен'}`};
+}
+export function routeText(zone:Zone,dest:Region){return atlasRoute(regionFor(zone),dest).map(r=>REGION_NAMES[r]).join(' → ');}
+export function contractSummary(bag:Bag,p:Progress){return {claimed:completedContracts(bag),total:QUEST_IDS.length,readyGold:QUEST_IDS.filter(id=>questStatus(id,bag,p)==='ready').reduce((n,id)=>n+QUESTS[id].gold,0)};}
+export {questProgress,requiredContracts};

@@ -25,6 +25,8 @@ jobs:
           else
             npm install --no-audit --no-fund
           fi
+      - name: Check code quality
+        run: npm run check:quality
       - name: Run game tests
         run: npm test
       - name: Type-check and build

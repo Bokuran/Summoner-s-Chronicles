@@ -1,3 +1,6 @@
+import noctyl from '../assets/trials/noctyl.webp';
+import cordis from '../assets/trials/cordis.webp';
+import type {TowerTrialDefinition} from '../game/towerTrials';
 import {useId,useState} from 'react';
 import { BEASTS, type Element, type BeastId } from '../game/battle';
 import type { Loadout } from '../game/equipment';
@@ -9,13 +12,15 @@ import {gearPlacements} from './gearLayout';
 import type {GearId} from '../game/equipment';
 // The shared SVG preserves the original animation geometry and equipment layers.
 // Pilot species embed a transparent illustration; legacy silhouettes remain as fallback.
+const trialSprites:Record<NonNullable<TowerTrialDefinition['art']>,string>={cordis,noctyl};
 type Palette = [string,string,string,string];
-const colors:Record<BeastId,Palette>={aqua:['#4c91c5','#c9f5ff','#223c67','#78dff8'],moss:['#668d69','#d4eaa3','#344e43','#a3d873'],ember:['#be5844','#ffd293','#552b3a','#ff8c43'],wisp:['#7969bc','#f5d9ff','#382957','#c5a0ff'],sentinel:['#477e91','#c3fcf4','#24495b','#53e4cd'],spark:['#c79a39','#fff3b1','#574121','#ffdf5f'],stone:['#98765b','#e6c6a0','#463a35','#d8a173'],gale:['#789da9','#e4faff','#324e62','#b3e8fa'],fern:['#457b51','#d7f0a7','#264f43','#97df91'],moon:['#8885bf','#f0edff','#39365d','#c7b6ff'],obsidian:['#5d4858','#ffc7a6','#302637','#f29268'],storm:['#7961af','#f1e9ff','#35294d','#d5a5ff'],frost:['#629abb','#e4fbff','#263d66','#9fe8ff'],glacier:['#b2c4df','#ffffff','#435a7a','#b9efff'],cinder:['#963b31','#ffe1a0','#442431','#ffb04e'],thorn:['#527c43','#e4e9b4','#2e4933','#c1dc72'],ray:['#65779f','#fff2c4','#303952','#f5d477'],tide:['#397e83','#c1efe7','#254653','#6cded5'],phoenix:['#ba5434','#ffe5b1','#5d2830','#ffab48'],quartz:['#9f827a','#ffe8d1','#51434e','#e6bca8'],harpy:['#729eb8','#e6f4ff','#34435b','#9ed9ef'],scarab:['#aa923a','#fff3ad','#4c452a','#f7de60'],leviathan:['#376b98','#b4ecff','#23374e','#64c7e9'],eclipse:['#6d548f','#eadbff','#342944','#d2a4f6'],iron:['#7b6f66','#f3d9b2','#39373d','#d5a570'],aether:['#465b8c','#fff0bc','#202a47','#f7d991'],basalt:['#594c50','#f8c5a5','#282531','#da8264']};
-export default function BeastArt({element: _element,gear={},id,forceLegacy=false}:{element:Element;gear?:Loadout;id?:BeastId|string;forceLegacy?:boolean}) {
+const colors:Record<BeastId,Palette>={veilram:['#51756d','#e2f4ab','#344344','#9be99b'],glintnewt:['#388e99','#c9fff1','#284951','#92e8ee'],chimeowl:['#605797','#f4dbfa','#453661','#e0a9ff'],faultmole:['#4b4e72','#dce8ed','#302b3c','#b5a2ee'],aqua:['#4c91c5','#c9f5ff','#223c67','#78dff8'],moss:['#668d69','#d4eaa3','#344e43','#a3d873'],ember:['#be5844','#ffd293','#552b3a','#ff8c43'],wisp:['#7969bc','#f5d9ff','#382957','#c5a0ff'],sentinel:['#477e91','#c3fcf4','#24495b','#53e4cd'],spark:['#c79a39','#fff3b1','#574121','#ffdf5f'],stone:['#98765b','#e6c6a0','#463a35','#d8a173'],gale:['#789da9','#e4faff','#324e62','#b3e8fa'],fern:['#457b51','#d7f0a7','#264f43','#97df91'],moon:['#8885bf','#f0edff','#39365d','#c7b6ff'],obsidian:['#5d4858','#ffc7a6','#302637','#f29268'],storm:['#7961af','#f1e9ff','#35294d','#d5a5ff'],frost:['#629abb','#e4fbff','#263d66','#9fe8ff'],glacier:['#b2c4df','#ffffff','#435a7a','#b9efff'],cinder:['#963b31','#ffe1a0','#442431','#ffb04e'],thorn:['#527c43','#e4e9b4','#2e4933','#c1dc72'],ray:['#65779f','#fff2c4','#303952','#f5d477'],tide:['#397e83','#c1efe7','#254653','#6cded5'],phoenix:['#ba5434','#ffe5b1','#5d2830','#ffab48'],quartz:['#9f827a','#ffe8d1','#51434e','#e6bca8'],harpy:['#729eb8','#e6f4ff','#34435b','#9ed9ef'],scarab:['#aa923a','#fff3ad','#4c452a','#f7de60'],leviathan:['#376b98','#b4ecff','#23374e','#64c7e9'],eclipse:['#6d548f','#eadbff','#342944','#d2a4f6'],iron:['#7b6f66','#f3d9b2','#39373d','#d5a570'],aether:['#465b8c','#fff0bc','#202a47','#f7d991'],basalt:['#594c50','#f8c5a5','#282531','#da8264']};
+export default function BeastArt({element: _element,gear={},id,forceLegacy=false,trial}:{element:Element;gear?:Loadout;id?:BeastId|string;forceLegacy?:boolean;trial?:TowerTrialDefinition}) {
  const species:BeastId=id&&Object.hasOwn(colors,id)?id as BeastId:'aqua'; const [main,light,dark,accent]=colors[species];
  const uid=useId().replace(/:/g,'');const url=(k:string)=>`url(#${uid}-${k})`;const fur=url('fur'),fin=url('fin');
  const [failedSpecies,setFailedSpecies]=useState<BeastId|null>(null);
  const raster=forceLegacy||failedSpecies===species?undefined:beastSprite(species);
+ const trialSprite=!forceLegacy&&trial?.art&&trialSprites[trial.art];
  const layout=raster?spriteAnchors(species):undefined;
  const {head,body,front,back,accessory,weapon}=layout??gearVisualAnchors(species);
  const eye=(x:number,y:number)=> <g><path d={`M${x-10} ${y-4}q10 -6 21 0l-9 10h-8Z`} fill="#fff7de"/><path d={`M${x+2} ${y-4}v8`} stroke={dark} strokeWidth="3"/><circle cx={x+5} cy={y-3} r="1.7" fill="white" stroke="none"/></g>;
@@ -54,6 +59,10 @@ export default function BeastArt({element: _element,gear={},id,forceLegacy=false
  const illustratedGear=(id:GearId|undefined)=>!!(raster&&layout&&id&&!failedGear[id]);
  const gearLayer=(id:GearId|undefined)=>id?gearPlacements(species,id).map((b,i)=><image key={i} href={gearArt(id)} x={b.x} y={b.y} width={b.size} height={b.size} preserveAspectRatio="xMidYMid meet" onError={()=>setFailedGear(old=>({...old,[id]:true}))}/>):null;
  const place=(point:ArtPoint)=>`translate(${point[0]} ${point[1]})`;
+ if(trialSprite)return <svg xmlns="http://www.w3.org/2000/svg" className="beast-art" viewBox="0 0 300 240" role="img" aria-label={trial?.name} data-beast={species} data-trial={trial?.id} data-sprite="illustrated">
+  <ellipse cx="150" cy="222" rx="105" ry="9" fill="#07141d" opacity=".5"/>
+  <image href={trialSprite} width="300" height="240" preserveAspectRatio="xMidYMid meet"/>
+ </svg>;
  return <svg xmlns="http://www.w3.org/2000/svg" className="beast-art" viewBox="0 0 300 240" role="img" aria-label={BEASTS[species].name} data-beast={species} data-sprite={raster&&layout?"illustrated":"legacy"}>
  <defs><linearGradient id={`${uid}-fur`} x1="0" y1="0" x2=".5" y2="1"><stop stopColor={light}/><stop offset=".38" stopColor={main}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={`${uid}-fin`} x1="0" y1="0" x2=".8" y2="1"><stop stopColor={light}/><stop offset=".55" stopColor={accent}/><stop offset="1" stopColor={main}/></linearGradient></defs>
  <ellipse cx="150" cy="222" rx="105" ry="9" fill="#07141d" opacity=".5"/><g stroke={dark} strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">{raster&&layout?<image href={raster} x="0" y="0" width="300" height="240" preserveAspectRatio="xMidYMid meet" onError={()=>setFailedSpecies(species)}/>:shape}</g>

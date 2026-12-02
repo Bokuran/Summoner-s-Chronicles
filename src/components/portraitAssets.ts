@@ -5,6 +5,11 @@ export const PORTRAIT_HEIGHT=1024;
 
 // Static relative URLs are rewritten by Vite, including GitHub Pages builds.
 const PORTRAITS: Readonly<Partial<Record<BeastId,string>>> = Object.freeze({
+ veilram:new URL('../assets/portraits/veilram.webp',import.meta.url).href,
+ glintnewt:new URL('../assets/portraits/glintnewt.webp',import.meta.url).href,
+ chimeowl:new URL('../assets/portraits/chimeowl.webp',import.meta.url).href,
+ faultmole:new URL('../assets/portraits/faultmole.webp',import.meta.url).href,
+
  aqua:new URL('../assets/portraits/aqua.webp',import.meta.url).href,
  moss:new URL('../assets/portraits/moss.webp',import.meta.url).href,
  ember:new URL('../assets/portraits/ember.webp',import.meta.url).href,

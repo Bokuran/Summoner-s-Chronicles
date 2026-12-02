@@ -5,6 +5,10 @@ import type { ArtPoint } from '../game/gearVisual.ts';
 // These anchors are measured from the new silhouettes, not the legacy SVGs.
 type SpriteAnchors = Readonly<Record<'head'|'body'|'front'|'back'|'accessory'|'weapon',ArtPoint>>;
 const PILOT_ANCHORS:Readonly<Partial<Record<BeastId,SpriteAnchors>>> = Object.freeze({
+ veilram:{head:[76,79],body:[154,140],front:[109,206],back:[196,206],accessory:[107,117],weapon:[205,140]},
+ glintnewt:{head:[68,142],body:[144,158],front:[94,196],back:[204,201],accessory:[102,146],weapon:[198,158]},
+ chimeowl:{head:[93,100],body:[150,150],front:[119,207],back:[176,207],accessory:[114,122],weapon:[200,150]},
+ faultmole:{head:[67,129],body:[145,147],front:[93,204],back:[194,202],accessory:[101,141],weapon:[199,147]},
  aqua:{head:[78,47],body:[124,125],front:[88,201],back:[190,201],accessory:[65,99],weapon:[179,125]},
  moss:{head:[79,47],body:[126,125],front:[94,200],back:[188,200],accessory:[66,99],weapon:[181,125]},
  ember:{head:[78,48],body:[130,120],front:[96,199],back:[200,199],accessory:[70,92],weapon:[185,120]},

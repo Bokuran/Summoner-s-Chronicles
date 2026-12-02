@@ -1,0 +1,52 @@
+/* One motion vocabulary; individual translate/scale preserve existing transforms. */
+:root {
+  --ui-motion-panel: 240ms;
+  --ui-motion-popup: 200ms;
+  --ui-motion-exit: 180ms;
+  --ui-motion-tooltip: 120ms;
+  --ui-motion-notice: 250ms;
+  --ui-motion-tab: 150ms;
+  --ui-motion-press: 90ms;
+  --ui-motion-shade: 220ms;
+  --ui-motion-ease: cubic-bezier(.2,.8,.2,1);
+}
+.ui-presence { display: contents; }
+.ui-presence[data-ui-phase='closing'] > * { pointer-events: none !important; }
+.ui-presence[data-ui-phase='open'] > .overlay-panel { animation: ui-panel-in var(--ui-motion-panel) var(--ui-motion-ease) both; }
+.ui-presence[data-ui-phase='open'] > .overlay-panel:not(.fullscreen-menu),
+.ui-presence[data-ui-phase='open'] > .nav-popover { animation: ui-popup-in var(--ui-motion-popup) var(--ui-motion-ease) both; }
+.ui-presence[data-ui-phase='closing'] > .overlay-panel,
+.ui-presence[data-ui-phase='closing'] > .nav-popover { animation: ui-popup-out var(--ui-motion-exit) ease-in both; }
+.ui-presence[data-ui-phase='closing'] > .fullscreen-menu { animation: ui-fade-out var(--ui-motion-exit) ease-in both; }
+.skill-tooltip[data-ui-phase='open'] { animation: ui-popup-in var(--ui-motion-tooltip) var(--ui-motion-ease) both; }
+.skill-tooltip[data-ui-phase='closing'] { animation: ui-fade-out var(--ui-motion-tooltip) ease-in both; pointer-events: none; }
+.ui-presence[data-ui-phase='open'] > .gather-notice { animation: ui-notice-in var(--ui-motion-notice) var(--ui-motion-ease) both; }
+.ui-presence[data-ui-phase='closing'] > .gather-notice { animation: ui-popup-out var(--ui-motion-exit) ease-in both; }
+.card-reveal[open][data-ui-phase='closing'] { animation: ui-fade-out var(--ui-motion-exit) ease-in both; pointer-events: none; }
+.card-reveal[open][data-ui-phase='closing']::backdrop { animation: ui-fade-out var(--ui-motion-exit) ease-in both; }
+.ui-tab-enter { animation: ui-panel-in var(--ui-motion-tab) var(--ui-motion-ease) both; }
+.game-shell :is(.primary,.subtle):not(:disabled) { transition: background-color var(--ui-motion-tab), border-color var(--ui-motion-tab), box-shadow var(--ui-motion-tab), scale var(--ui-motion-press); }
+.game-shell :is(.primary,.subtle):not(:disabled):active { scale: .98; }
+.game-shell :is(.summon-card-compact,.bestiary-tile):not(.unknown) { transition: translate var(--ui-motion-tab), box-shadow var(--ui-motion-tab); }
+@media (hover: hover) { .game-shell :is(.summon-card-compact,.bestiary-tile):not(.unknown):hover { translate: 0 -2px; } }
+@keyframes ui-panel-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ui-popup-in { from { opacity: 0; translate: 0 8px; scale: .98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes ui-popup-out { from { opacity: 1; } to { opacity: 0; translate: 0 6px; scale: .98; } }
+@keyframes ui-fade-out { to { opacity: 0; } }
+@keyframes ui-notice-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.ui-presence[data-ui-reduced='true'] > *,
+.skill-tooltip[data-ui-reduced='true'], .card-reveal[data-ui-reduced='true'],
+.reduce-motion .ui-tab-enter, .reduce-motion :is(.primary,.subtle,.summon-card-compact,.bestiary-tile) { animation: none !important; transition: none !important; scale: none !important; translate: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-presence > *, .skill-tooltip, .card-reveal, .ui-tab-enter,
+  .game-shell :is(.primary,.subtle,.summon-card-compact,.bestiary-tile) { animation: none !important; transition: none !important; scale: none !important; translate: none !important; }
+}
+/* The overlay remains independent of the world canvas and header controls. */
+.ui-modal-shade { position: fixed; inset: 0; z-index: 4; background: #070e1940; pointer-events: none; }
+.ui-presence[data-ui-phase='open'] > .ui-modal-shade { animation: ui-panel-in var(--ui-motion-shade) ease both; }
+.ui-presence[data-ui-phase='closing'] > .ui-modal-shade { animation: ui-fade-out var(--ui-motion-exit) ease-in both; }
+.card-reveal[open][data-ui-phase='open'], .card-reveal[open][data-ui-phase='open']::backdrop { animation: ui-panel-in var(--ui-motion-panel) var(--ui-motion-ease) both; }
+.card-reveal[data-ui-reduced='true']::backdrop { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .card-reveal::backdrop { animation: none !important; } }
+.ui-presence[data-ui-phase='open'] > :is(.settings-confirm,.transfer-confirm) { animation: ui-popup-in var(--ui-motion-popup) var(--ui-motion-ease) both; }
+.ui-presence[data-ui-phase='closing'] > :is(.settings-confirm,.transfer-confirm) { animation: ui-fade-out var(--ui-motion-exit) ease-in both; }

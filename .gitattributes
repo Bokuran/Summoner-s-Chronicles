@@ -1,0 +1,6 @@
+# Deterministic format checks on Windows and Linux.
+/src/game/*.ts text eol=lf
+/src/audio/*.ts text eol=lf
+/scripts/*.mjs text eol=lf
+/.editorconfig text eol=lf
+/.gitattributes text eol=lf

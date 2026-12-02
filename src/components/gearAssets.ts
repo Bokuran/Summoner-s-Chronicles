@@ -15,5 +15,8 @@ import charm from "../assets/gear/charm.webp?inline";
 import pendant from "../assets/gear/pendant.webp?inline";
 import oathring from "../assets/gear/oathring.webp?inline";
 
-const ASSETS:Readonly<Record<GearId,string>>=Object.freeze({claws,fang,hammer,runeblade,armor,mail,runeguard,crystal,prism,starcore,charm,pendant,oathring});
+import facetTalon from '../assets/gear/facetTalon.webp?inline';
+import echoLamellar from '../assets/gear/echoLamellar.webp?inline';
+import lensPrism from '../assets/gear/lensPrism.webp?inline';
+const ASSETS:Readonly<Record<GearId,string>>=Object.freeze({facetTalon,echoLamellar,lensPrism,claws,fang,hammer,runeblade,armor,mail,runeguard,crystal,prism,starcore,charm,pendant,oathring});
 export function gearArt(id:GearId):string {return ASSETS[id];}

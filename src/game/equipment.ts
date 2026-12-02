@@ -1,54 +1,137 @@
+import { armorMastery } from './beastTalents.ts';
 import type { Bag, ItemId } from './inventory.ts';
 import type { BeastId, Beast } from './battle.ts';
 import { CITY_FORGE, type Point, type Zone } from './world.ts';
 export const FORGE = CITY_FORGE;
 export const FORGE_RANGE = 2.8;
-export const SLOT_NAMES = {weapon:'Оружие',armor:'Броня',crystal:'Кристалл',accessory:'Аксессуар'} as const;
+export const SLOT_NAMES = { weapon: 'Оружие', armor: 'Броня', crystal: 'Кристалл', accessory: 'Аксессуар' } as const;
 export type Slot = keyof typeof SLOT_NAMES;
 export const RECIPES = {
-  claws:{name:'Медные когти',slot:'weapon',cost:{wood:2,ore:1},attack:4,defense:0,icon:'⚔'},
-  armor:{name:'Медный панцирь',slot:'armor',cost:{wood:2,ore:2},attack:0,defense:3,icon:'⛨'},
-  crystal:{name:'Лесной кристалл',slot:'crystal',cost:{ore:1,mossEssence:1},attack:3,defense:0,icon:'◆'},
-  charm:{name:'Огненный оберег',slot:'accessory',cost:{wood:2,herb:2,fireEssence:1},attack:1,defense:2,icon:'✦'},
-  fang:{name:'Серебряные клыки',slot:'weapon',cost:{wood:2,ore:3},attack:6,defense:0,icon:'⚔'},
-  hammer:{name:'Рунный молот',slot:'weapon',cost:{wood:3,ore:5},attack:9,defense:0,icon:'⚒'},
-  mail:{name:'Усиленная кольчуга',slot:'armor',cost:{wood:2,ore:4},attack:0,defense:6,icon:'⛨'},
-  prism:{name:'Лунная призма',slot:'crystal',cost:{ore:2,herb:3},attack:5,defense:1,icon:'◆'},
-  pendant:{name:'Серебряный амулет',slot:'accessory',cost:{wood:2,ore:2,herb:2},attack:2,defense:4,icon:'✦'},
-  runeblade:{name:'Руническое лезвие',slot:'weapon',cost:{silver:3,rune:2,wood:2},attack:11,defense:0,icon:'⚔'},
-  runeguard:{name:'Рунный доспех',slot:'armor',cost:{silver:4,rune:1,ore:2},attack:0,defense:9,icon:'⛨'},
-  starcore:{name:'Звёздное ядро',slot:'crystal',cost:{rune:3,ore:2},attack:6,defense:2,icon:'◆'},
-  oathring:{name:'Печать странника',slot:'accessory',cost:{silver:2,rune:1,herb:2},attack:3,defense:5,icon:'✦'},
-} as const satisfies Record<string,{name:string;slot:Slot;cost:Partial<Record<ItemId,number>>;attack:number;defense:number;icon:string}>;
+    claws: { name: 'Медные когти', slot: 'weapon', cost: { wood: 2, ore: 1 }, attack: 4, defense: 0, icon: '⚔' },
+    armor: { name: 'Медный панцирь', slot: 'armor', cost: { wood: 2, ore: 2 }, attack: 0, defense: 3, icon: '⛨' },
+    crystal: { name: 'Лесной кристалл', slot: 'crystal', cost: { ore: 1, mossEssence: 1 }, attack: 3, defense: 0, icon: '◆' },
+    charm: { name: 'Огненный оберег', slot: 'accessory', cost: { wood: 2, herb: 2, fireEssence: 1 }, attack: 1, defense: 2, icon: '✦' },
+    fang: { name: 'Серебряные клыки', slot: 'weapon', cost: { wood: 2, ore: 3 }, attack: 6, defense: 0, icon: '⚔' },
+    hammer: { name: 'Рунный молот', slot: 'weapon', cost: { wood: 3, ore: 5 }, attack: 9, defense: 0, icon: '⚒' },
+    mail: { name: 'Усиленная кольчуга', slot: 'armor', cost: { wood: 2, ore: 4 }, attack: 0, defense: 6, icon: '⛨' },
+    prism: { name: 'Лунная призма', slot: 'crystal', cost: { ore: 2, herb: 3 }, attack: 5, defense: 1, icon: '◆' },
+    pendant: { name: 'Серебряный амулет', slot: 'accessory', cost: { wood: 2, ore: 2, herb: 2 }, attack: 2, defense: 4, icon: '✦' },
+    runeblade: { name: 'Руническое лезвие', slot: 'weapon', cost: { silver: 3, rune: 2, wood: 2 }, attack: 11, defense: 0, icon: '⚔' },
+    runeguard: { name: 'Рунный доспех', slot: 'armor', cost: { silver: 4, rune: 1, ore: 2 }, attack: 0, defense: 9, icon: '⛨' },
+    starcore: { name: 'Звёздное ядро', slot: 'crystal', cost: { rune: 3, ore: 2 }, attack: 6, defense: 2, icon: '◆' },
+    oathring: { name: 'Печать странника', slot: 'accessory', cost: { silver: 2, rune: 1, herb: 2 }, attack: 3, defense: 5, icon: '✦' },
+    facetTalon: { name: 'Гранёные когти', slot: 'weapon', cost: { prismChip: 3, veinOre: 2, echoAmber: 1 }, attack: 8, defense: 0, icon: '⚔' },
+    echoLamellar: { name: 'Сланцевый ламелляр', slot: 'armor', cost: { veinOre: 3, echoReed: 2, echoAmber: 1 }, attack: 0, defense: 7, icon: '⛨' },
+    lensPrism: { name: 'Призма ручья', slot: 'crystal', cost: { prismChip: 2, echoReed: 2, riverPearl: 1 }, attack: 5, defense: 2, icon: '◆' },
+} as const satisfies Record<string, {
+    name: string;
+    slot: Slot;
+    cost: Partial<Record<ItemId, number>>;
+    attack: number;
+    defense: number;
+    icon: string;
+}>;
 export type GearId = keyof typeof RECIPES;
-export const GEAR_CATEGORIES = ['weapon','armor','crystal','accessory'] as const satisfies readonly Slot[];
+export const GEAR_CATEGORIES = ['weapon', 'armor', 'crystal', 'accessory'] as const satisfies readonly Slot[];
 export type GearCategory = 'all' | Slot;
-export const GEAR_CATEGORY_NAMES: Record<GearCategory,string> = {all:'Все',weapon:'Оружие',armor:'Броня',crystal:'Кристаллы',accessory:'Аксессуары'};
-export function gearByCategory(ids:readonly GearId[],category:GearCategory):GearId[]{return ids.filter(id=>category==='all'||RECIPES[id].slot===category);}
-
+export const GEAR_CATEGORY_NAMES: Record<GearCategory, string> = { all: 'Все', weapon: 'Оружие', armor: 'Броня', crystal: 'Кристаллы', accessory: 'Аксессуары' };
+export function gearByCategory(ids: readonly GearId[], category: GearCategory): GearId[] { return ids.filter(id => category === 'all' || RECIPES[id].slot === category); }
 export const WEAPON_SKILLS = {
-  claws:{name:'Медный рассекатель',cost:2,cd:2,power:1.8,guard:false},
-  fang:{name:'Серебряный выпад',cost:1,cd:1,power:1.35,guard:false},
-  hammer:{name:'Рунное сокрушение',cost:3,cd:3,power:2.3,guard:false},
-  runeblade:{name:'Рунный разрез',cost:2,cd:2,power:2.0,guard:false},
+    claws: { name: 'Медный рассекатель', cost: 2, cd: 2, power: 1.8, guard: false },
+    fang: { name: 'Серебряный выпад', cost: 1, cd: 1, power: 1.35, guard: false },
+    hammer: { name: 'Рунное сокрушение', cost: 3, cd: 3, power: 2.3, guard: false },
+    runeblade: { name: 'Рунный разрез', cost: 2, cd: 2, power: 2.0, guard: false },
+    facetTalon: { name: 'Каскад граней', cost: 2, cd: 1, power: 1.65, guard: false },
 } as const;
-export function weaponSkill(loadout?:Loadout){const id=loadout?.weapon;return id&&Object.prototype.hasOwnProperty.call(WEAPON_SKILLS,id)?WEAPON_SKILLS[id as keyof typeof WEAPON_SKILLS]:undefined;}
-export type GearUpgrades = Partial<Record<GearId,number>>;
-export const MAX_GEAR_UPGRADE=2;
-export const GEAR_RARITIES=['Обычный','Необычный','Редкий','Эпический','Легендарный','Мифический'] as const;
-const gearTier:Record<GearId,number>={claws:0,armor:0,crystal:1,charm:1,fang:1,hammer:2,mail:2,prism:2,pendant:2,runeblade:3,runeguard:3,starcore:3,oathring:3};
-export function gearRarity(id:GearId,upgrades:GearUpgrades={}) {return GEAR_RARITIES[Math.min(5,gearTier[id]+(upgrades[id]??0))];}
-export function gearStats(id:GearId,upgrades:GearUpgrades={}) {const r=RECIPES[id],n=upgrades[id]??0;return {attack:r.attack+(r.attack?2*n:0),defense:r.defense+(r.defense?2*n:0)};}
-export function gearUpgradeCost(id:GearId,level:number):Partial<Record<ItemId,number>> {const trophy=RECIPES[id].slot==='weapon'||RECIPES[id].slot==='accessory'?'fireEssence':'mossEssence';return level===1?{ore:2,[trophy]:1}:{silver:2,rune:1,[trophy]:2};}
-export function canUpgrade(bag:Bag,id:GearId):boolean {const level=(bag.gearUpgrades?.[id]??0)+1;return bag.crafted.includes(id)&&level<=MAX_GEAR_UPGRADE&&Object.entries(gearUpgradeCost(id,level)).every(([k,n])=>(bag.items[k as ItemId]??0)>=n);}
-export function upgradeGear(bag:Bag,id:GearId,pos:Point,zone:Zone='city'):Bag {if(!atForge(pos,zone)||!canUpgrade(bag,id))return bag;const level=(bag.gearUpgrades?.[id]??0)+1,items={...bag.items};for(const [k,n] of Object.entries(gearUpgradeCost(id,level))){const key=k as ItemId;const remaining=(items[key]??0)-n;if(remaining)items[key]=remaining;else delete items[key];}return {...bag,items,gearUpgrades:{...bag.gearUpgrades,[id]:level}};}
-export function gearName(id:GearId,upgrades:GearUpgrades={}) {return RECIPES[id].name+((upgrades[id]??0)>0?` +${upgrades[id]}`:'');}
-export type Loadout = Partial<Record<Slot,GearId>>;
-export type Equipment = Partial<Record<BeastId,Loadout>>;
-export function atForge(pos:Point,zone:Zone='city'):boolean {return zone==='city'&&Math.hypot(pos.x-FORGE.x,pos.z-FORGE.z)<=FORGE_RANGE;}
-export function canCraft(bag:Bag,id:GearId):boolean {const recipe=RECIPES[id];return !!recipe&&!bag.crafted.includes(id)&&Object.entries(recipe.cost).every(([key,count])=>(bag.items[key as ItemId]??0)>=count);}
-export function craft(bag:Bag,id:GearId,pos:Point,zone:Zone='city'):Bag {if(!atForge(pos,zone)||!canCraft(bag,id))return bag;const items={...bag.items};for(const [key,count] of Object.entries(RECIPES[id].cost)){const k=key as ItemId;const remaining=(items[k]??0)-count;if(remaining)items[k]=remaining;else delete items[k];}return {...bag,items,crafted:[...bag.crafted,id]};}
-export function wearer(equipment:Equipment,id:GearId):BeastId|undefined {return (Object.keys(equipment) as BeastId[]).find(beast=>Object.values(equipment[beast]??{}).includes(id));}
-export function equip(bag:Bag,beast:BeastId,id:GearId,cards:readonly string[]):Bag {if(!cards.includes(beast)||!bag.crafted.includes(id)||wearer(bag.equipment,id))return bag;const slot=RECIPES[id].slot;return {...bag,equipment:{...bag.equipment,[beast]:{...bag.equipment[beast],[slot]:id}}};}
-export function unequip(bag:Bag,beast:BeastId,slot:Slot):Bag {if(!bag.equipment[beast]?.[slot])return bag;const next={...bag.equipment[beast]};delete next[slot];return {...bag,equipment:{...bag.equipment,[beast]:next}};}
-export function withGear(beast:Beast,loadout:Loadout={},upgrades:GearUpgrades={}):Beast {let attack=beast.attack,defense=beast.defense;for(const id of Object.values(loadout)){const gear=gearStats(id,upgrades);attack+=gear.attack;defense+=gear.defense;}return {...beast,attack,defense};}
+export function weaponSkill(loadout?: Loadout) { const id = loadout?.weapon; return id && Object.prototype.hasOwnProperty.call(WEAPON_SKILLS, id) ? WEAPON_SKILLS[id as keyof typeof WEAPON_SKILLS] : undefined; }
+// Tactical effects are separate from physical base damage and stable equipment IDs.
+export type WeaponTactic = {
+    priority: number;
+    description: string;
+    bleed?: number;
+    pierce?: number;
+    execute?: number;
+    exploit?: number;
+    slow?: number;
+};
+const WEAPON_TACTICS: Record<keyof typeof WEAPON_SKILLS, WeaponTactic> = {
+    claws: { priority: 0, bleed: 2, description: 'Кровотечение на 2 действия цели.' },
+    fang: { priority: 1, execute: .25, description: '+25% урона при HP цели ≤30%.' },
+    hammer: { priority: -1, pierce: .40, description: 'Обходит 40% щита.' },
+    runeblade: { priority: 0, exploit: .20, description: '+20% урона по уязвимой цели.' },
+    facetTalon: { priority: 0, slow: 2, description: 'Замедляет цель на 25% на 2 следующих раунда.' },
+};
+export function weaponTactic(loadout?: Loadout): WeaponTactic | undefined { const id = loadout?.weapon; return id && Object.hasOwn(WEAPON_TACTICS, id) ? WEAPON_TACTICS[id as keyof typeof WEAPON_TACTICS] : undefined; }
+export type GearUpgrades = Partial<Record<GearId, number>>;
+export const MAX_GEAR_UPGRADE = 2;
+export const GEAR_RARITIES = ['Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный', 'Мифический'] as const;
+const gearTier: Record<GearId, number> = { claws: 0, armor: 0, crystal: 1, charm: 1, fang: 1, hammer: 2, mail: 2, prism: 2, pendant: 2, runeblade: 3, runeguard: 3, starcore: 3, oathring: 3, facetTalon: 3, echoLamellar: 3, lensPrism: 3 };
+export function gearRarity(id: GearId, upgrades: GearUpgrades = {}) { return GEAR_RARITIES[Math.min(5, gearTier[id] + (upgrades[id] ?? 0))]; }
+export function gearStats(id: GearId, upgrades: GearUpgrades = {}) { const r = RECIPES[id], n = upgrades[id] ?? 0; return { attack: r.attack + (r.attack ? 2 * n : 0), defense: r.defense + (r.defense ? 2 * n : 0) }; }
+export function gearUpgradeCost(id: GearId, level: number): Partial<Record<ItemId, number>> {
+    if (id === 'facetTalon')
+        return level === 1 ? { prismChip: 2, echoAmber: 1 } : { veinOre: 3, echoAmber: 2 };
+    if (id === 'echoLamellar')
+        return level === 1 ? { echoReed: 2, echoAmber: 1 } : { veinOre: 2, echoAmber: 2 };
+    if (id === 'lensPrism')
+        return level === 1 ? { prismChip: 2, riverPearl: 1 } : { echoReed: 3, riverPearl: 2 };
+    const trophy = RECIPES[id].slot === 'weapon' || RECIPES[id].slot === 'accessory' ? 'fireEssence' : 'mossEssence';
+    return level === 1 ? { ore: 2, [trophy]: 1 } : { silver: 2, rune: 1, [trophy]: 2 };
+}
+export function canUpgrade(bag: Bag, id: GearId): boolean { const level = (bag.gearUpgrades?.[id] ?? 0) + 1; return bag.crafted.includes(id) && level <= MAX_GEAR_UPGRADE && Object.entries(gearUpgradeCost(id, level)).every(([k, n]) => (bag.items[k as ItemId] ?? 0) >= n); }
+export function upgradeGear(bag: Bag, id: GearId, pos: Point, zone: Zone = 'city'): Bag {
+    if (!atForge(pos, zone) || !canUpgrade(bag, id))
+        return bag;
+    const level = (bag.gearUpgrades?.[id] ?? 0) + 1, items = { ...bag.items };
+    for (const [k, n] of Object.entries(gearUpgradeCost(id, level))) {
+        const key = k as ItemId;
+        const remaining = (items[key] ?? 0) - n;
+        if (remaining)
+            items[key] = remaining;
+        else
+            delete items[key];
+    }
+    return { ...bag, items, gearUpgrades: { ...bag.gearUpgrades, [id]: level } };
+}
+export function gearName(id: GearId, upgrades: GearUpgrades = {}) { return RECIPES[id].name + ((upgrades[id] ?? 0) > 0 ? ` +${upgrades[id]}` : ''); }
+export type Loadout = Partial<Record<Slot, GearId>>;
+export type Equipment = Partial<Record<BeastId, Loadout>>;
+export function atForge(pos: Point, zone: Zone = 'city'): boolean { return zone === 'city' && Math.hypot(pos.x - FORGE.x, pos.z - FORGE.z) <= FORGE_RANGE; }
+export function canCraft(bag: Bag, id: GearId): boolean { const recipe = RECIPES[id]; return !!recipe && !bag.crafted.includes(id) && Object.entries(recipe.cost).every(([key, count]) => (bag.items[key as ItemId] ?? 0) >= count); }
+export function craft(bag: Bag, id: GearId, pos: Point, zone: Zone = 'city'): Bag {
+    if (!atForge(pos, zone) || !canCraft(bag, id))
+        return bag;
+    const items = { ...bag.items };
+    for (const [key, count] of Object.entries(RECIPES[id].cost)) {
+        const k = key as ItemId;
+        const remaining = (items[k] ?? 0) - count;
+        if (remaining)
+            items[k] = remaining;
+        else
+            delete items[k];
+    }
+    return { ...bag, items, crafted: [...bag.crafted, id] };
+}
+export function wearer(equipment: Equipment, id: GearId): BeastId | undefined { return (Object.keys(equipment) as BeastId[]).find(beast => Object.values(equipment[beast] ?? {}).includes(id)); }
+export function equip(bag: Bag, beast: BeastId, id: GearId, cards: readonly string[]): Bag {
+    if (!cards.includes(beast) || !bag.crafted.includes(id) || wearer(bag.equipment, id))
+        return bag;
+    const slot = RECIPES[id].slot;
+    return { ...bag, equipment: { ...bag.equipment, [beast]: { ...bag.equipment[beast], [slot]: id } } };
+}
+export function unequip(bag: Bag, beast: BeastId, slot: Slot): Bag {
+    if (!bag.equipment[beast]?.[slot])
+        return bag;
+    const next = { ...bag.equipment[beast] };
+    delete next[slot];
+    return { ...bag, equipment: { ...bag.equipment, [beast]: next } };
+}
+export function withGear(beast: Beast, loadout: Loadout = {}, upgrades: GearUpgrades = {}): Beast {
+    let attack = beast.attack, defense = beast.defense;
+    for (const id of Object.values(loadout)) {
+        const gear = gearStats(id, upgrades);
+        attack += gear.attack;
+        defense += gear.defense;
+    }
+    return { ...beast, attack, defense: defense + armorMastery(beast, !!loadout.armor) };
+}

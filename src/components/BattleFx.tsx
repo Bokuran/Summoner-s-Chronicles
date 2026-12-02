@@ -1,48 +1,54 @@
 import {useLayoutEffect,type CSSProperties,type RefObject} from 'react';
-import {PASSIVES,type Beast,type VisualPhase} from '../game/battle';
+import {beastPassive,type Beast,type VisualPhase} from '../game/battle';
 import {describePassives} from './battleStatusModel.ts';
 import {describeFx,describeSkillMotion,FX_COLORS,type BattleSide} from './battleMotion';
 import {battleBeastScale} from './beastScale';
+import {battleStageGeometry,contactReach,meleeRoute} from './battleStage.ts';
 import {BeastFxGlyph} from './BeastFxGlyph';
 import {beastMoveFx,type FxMotif} from './beastBattleFx';
+import {fxTexture,impactPresentation,FX_PARTICLES,FX_PATHS,type FxTexture} from './elementalFx';
 export {phaseMs} from './battleMotion';
 
-export function useBattleGeometry(arenaRef:RefObject<HTMLDivElement>,allyId?:string,enemyId?:string){
+// Cache BOTH ally/enemy routes before any animation begins. Shared, phase-mutated
+// travel variables could be sampled by a new CSS animation while still describing
+// the previous ally, especially when confirming the round with slot two selected.
+export function useBattleGeometry(arenaRef:RefObject<HTMLDivElement>,allyId?:string,enemyId?:string,enemyTrial?:string,duoRoster?:string){
+ const roster=duoRoster??allyId;
  useLayoutEffect(()=>{
   const arena=arenaRef.current;
-  if(!arena||!allyId||!enemyId)return;
-  const ally=arena.querySelector<HTMLElement>('.fighter.ally .art-stage');
+  if(!arena||!roster||!enemyId)return;
+  const allyStages=Array.from(arena.querySelectorAll<HTMLElement>('.fighter.ally .art-stage'));
   const enemy=arena.querySelector<HTMLElement>('.fighter.enemy .art-stage');
-  if(!ally||!enemy)return;
-  const anchor=(stage:HTMLElement,id:string)=>{
+  if(!allyStages.length||!enemy)return;
+  const anchor=(stage:HTMLElement,id:string,trial?:string)=>{
    const box=stage.getBoundingClientRect();
-   const scale=battleBeastScale(id);
-   const art=stage.querySelector('.beast-art');
-   const width=Math.min(art?.clientWidth||box.width,(art?.clientHeight||box.height)*1.25);
-   return {x:box.left+box.width/2,y:box.top+box.height*(.9-.38*scale),reach:width*scale*.34};
+   const scale=battleBeastScale(id,trial);
+   const g=battleStageGeometry(stage.clientWidth,stage.clientHeight,scale,id,trial);
+   for(const [name,value] of Object.entries({'--art-width':g.artWidth,'--art-height':g.artHeight,'--ground-y':g.ground,'--body-width':g.bodyWidth,'--body-height':g.bodyHeight,'--body-center':g.center,'--shield-diameter':g.diameter,'--shield-center':g.shieldCenter,'--hp-anchor':g.hpTop}))stage.style.setProperty(name,`${value}px`);
+   return {x:box.left+box.width/2,y:box.top+g.center,floor:box.top+g.ground,reach:contactReach(g.bodyWidth,id,trial)};
   };
   const measure=()=>{
-   const bounds=arena.getBoundingClientRect(),a=anchor(ally,allyId),b=anchor(enemy,enemyId);
-   const dx=b.x-a.x,dy=b.y-a.y;
-   const approach=Math.sign(dx)*Math.max(0,Math.abs(dx)-a.reach-b.reach);
-   arena.style.setProperty('--ally-approach',`${approach}px`);
-   arena.style.setProperty('--enemy-approach',`${-approach}px`);
-   arena.style.setProperty('--ally-shot-x',`${a.x-bounds.left-arena.clientLeft}px`);
-   arena.style.setProperty('--ally-shot-y',`${a.y-bounds.top-arena.clientTop}px`);
-   arena.style.setProperty('--enemy-shot-x',`${b.x-bounds.left-arena.clientLeft}px`);
-   arena.style.setProperty('--enemy-shot-y',`${b.y-bounds.top-arena.clientTop}px`);
-   arena.style.setProperty('--shot-dx',`${dx}px`);
-   arena.style.setProperty('--shot-dy',`${dy}px`);
-   arena.style.setProperty('--shot-length',`${Math.hypot(dx,dy)}px`);
-   arena.style.setProperty('--shot-angle',`${Math.atan2(dy,dx)}rad`);
+   const bounds=arena.getBoundingClientRect();
+   const allies=allyStages.map(stage=>{const f=stage.closest<HTMLElement>('.fighter');return anchor(stage,f?.dataset.beast??roster.split(',')[0],f?.dataset.trial);});
+   const enemyAnchor=anchor(enemy,enemyId,enemyTrial);
+   allies.forEach((ally,index)=>{
+    const partner=allies.find((_,i)=>i!==index);
+    const forward=meleeRoute(ally,enemyAnchor,partner,arena.clientHeight),back=meleeRoute(enemyAnchor,ally,partner,arena.clientHeight);
+    const dx=enemyAnchor.x-ally.x,dy=enemyAnchor.y-ally.y;
+    // Each ally owns its own travel; enemy and fallback projectile use a render-time
+    // slot selector, never the active selection or a previously measured opponent.
+    for(const [name,value] of Object.entries({'--melee-travel':forward.x,'--melee-y':forward.y,'--melee-bypass':forward.bypass}))allyStages[index].style.setProperty(name,`${value}px`);
+    for(const [name,value] of Object.entries({'enemy-approach':back.x,'enemy-y':back.y,'enemy-bypass':back.bypass,'ally-shot-x':ally.x-bounds.left-arena.clientLeft,'ally-shot-y':ally.y-bounds.top-arena.clientTop,'enemy-shot-x':enemyAnchor.x-bounds.left-arena.clientLeft,'enemy-shot-y':enemyAnchor.y-bounds.top-arena.clientTop,'shot-dx':dx,'shot-dy':dy,'shot-length':Math.hypot(dx,dy)}))arena.style.setProperty(`--pair-${index}-${name}`,`${value}px`);
+    arena.style.setProperty(`--pair-${index}-shot-angle`,`${Math.atan2(dy,dx)}rad`);
+   });
   };
   measure();
   const observer=new ResizeObserver(measure);
   observer.observe(arena);
-  observer.observe(ally);
+  for(const stage of allyStages)observer.observe(stage);
   observer.observe(enemy);
   return ()=>observer.disconnect();
- },[arenaRef,allyId,enemyId]);
+ },[arenaRef,roster,enemyId,enemyTrial]);
 }
 
 // Each element has a distinct silhouette, not merely a different tint.
@@ -73,19 +79,33 @@ function StrikeGlyph({kind}:{kind:ReturnType<typeof describeFx>['visual']}){
  </svg>;
 }
 
+// Small vector bursts stay anchored to the target, independent of moving body art.
+function ElementBurst({texture,heavy=false}:{texture:FxTexture;heavy?:boolean}){
+ return <svg className="fx-element-burst" data-texture={texture} viewBox="0 0 120 120" aria-hidden="true">
+  <g className="fx-burst-wave" fill="none" stroke="currentColor" strokeWidth="1.7">
+   {texture==='splash'?<><ellipse cx="60" cy="72" rx="33" ry="13"/><ellipse cx="60" cy="72" rx="23" ry="8"/></>:texture==='gust'?<><path d="M17 69Q51 19 105 48 M25 85Q70 39 104 69"/></>:texture==='sparks'?<path d="M17 49L36 42 45 58 60 34 71 59 89 47 104 63 M24 82L42 73 55 88 77 69 96 81"/>:texture==='shards'||texture==='crystal'?<path d="M13 80L40 71 58 83 80 65 108 81 M58 83L49 105 M80 65L99 49"/>:texture==='leaves'?<path d="M22 96Q27 48 60 60T98 24 M60 60Q43 30 27 36 M79 51Q105 52 108 31"/>:texture==='frost'?<path d="M60 13V107 M19 36L101 84 M19 84L101 36 M50 24L60 34 70 24 M50 96L60 86 70 96"/>:texture==='embers'?<path d="M25 92Q10 66 40 45 M55 94Q35 62 62 27 M86 92Q106 66 82 43"/>:<><circle cx="60" cy="60" r="29" strokeDasharray="5 8"/><path d="M60 19V29 M60 91V101 M19 60H29 M91 60H101"/></>}
+  </g>
+  {FX_PARTICLES.slice(0,heavy?8:6).map(([x,y,angle],i)=><g key={i} className="fx-element-particle" style={{'--particle-x':`${x}px`,'--particle-y':`${y}px`,'--particle-angle':`${angle}deg`,'--particle-delay':`${i%3*16}ms`} as CSSProperties}><path d={FX_PATHS[texture]} fill="currentColor" fillOpacity=".48" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round"/></g>)}
+ </svg>;
+}
+function ShieldRipple(){return <svg className="fx-shield-ripple" viewBox="0 0 120 120" fill="none" stroke="currentColor" aria-hidden="true"><path d="M60 12L99 30V65Q98 88 60 109Q22 88 21 65V30Z" strokeWidth="2.5"/><path d="M60 24L87 38V62Q86 80 60 96Q34 80 33 62V38Z" strokeWidth="1.5" strokeDasharray="8 5"/><path d="M46 59L60 43 74 59 60 75Z" strokeWidth="2"/></svg>}
+function HealMotes(){return <svg className="fx-heal-motes" viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">{[[-26,4],[25,-10],[-12,-28],[14,20]].map(([x,y],i)=><path key={i} d={`M${60+x-4} ${60+y}h8 m-4 -4v8`} style={{'--particle-delay':`${i*35}ms`} as CSSProperties}/>)}</svg>}
 const STONES=[12,36,53,70,90];
 export function FighterFx({phase,side,beast,actingBeast,layer,impacted}:{phase:VisualPhase;side:BattleSide;beast:Beast;actingBeast:Beast;layer:'body'|'arena';impacted:boolean}){
- const {actor,delta,shield,melee,cast,struck,broken,mode,visual,move,targeted}=describeFx(phase,side,actingBeast);
+ const {actor,delta,shield,melee,cast,mode,visual,move,targeted}=describeFx(phase,side,actingBeast);
  const {family,hybrid,pierced,drained}=describeSkillMotion(phase,side);
  const ward=actor&&phase.action==='ward';
- const passive=Object.hasOwn(PASSIVES,beast.id)&&phase.passives.includes(`${beast.name}: ${PASSIVES[beast.id as keyof typeof PASSIVES].name}!`);
- const aura=ward||passive?beastMoveFx(beast.id,'guard'):undefined;
+ const passive=phase.passives.includes(`${beast.name}: ${beastPassive(beast)?.name}!`);
+ const aura=ward||passive?beastMoveFx(beast.id,'guard',beast.trial):undefined;
  const falling=targeted&&(move?.motif==='stone'||move?.motif==='ice')&&phase.action==='heavy';
  const groundImpact=falling||visual==='fist'||visual==='monolith';
  const signatureStrike=visual==='fang'||visual==='fist'||visual==='rockfall'||(melee&&!move);
  const color=move?.light??(visual==='monolith'?'#ffc476':visual==='silver'?'#a9d8ff':FX_COLORS[phase.element]);
+ const texture=fxTexture(phase.element,move?.motif);
+ const hit=impactPresentation(phase,side,impacted);
+ const broken=hit.broken;
  const body=layer==='body';
- return <div className={`fighter-fx fx-${phase.element} fx-family-${family} ${actor?'fx-actor':''}`} data-action={phase.action} data-visual={visual} data-motif={move?.motif} style={{color,'--fx-glow':move?.glow??color} as CSSProperties} aria-hidden="true">
+ return <div className={`fighter-fx fx-${phase.element} fx-family-${family} ${actor?'fx-actor':''}`} data-action={phase.action} data-visual={visual} data-motif={move?.motif} data-texture={texture} style={{color,'--fx-glow':move?.glow??color} as CSSProperties} aria-hidden="true">
  {body&&cast&&<span className={`fx-cast fx-${mode}`}>{phase.action==='guard'
   ?<svg viewBox="0 0 100 100" className="fx-shield-art" fill="none" stroke="currentColor" strokeWidth="4"><path d="M50 8 85 23 82 56Q77 79 50 92 23 79 18 56L15 23Z"/><path d="M36 51 46 62 65 37"/></svg>
   :<Glyph element={phase.element} motif={move?.motif} className="fx-glyph"/>}</span>}
@@ -102,8 +122,12 @@ export function FighterFx({phase,side,beast,actingBeast,layer,impacted}:{phase:V
  </>:<>
  {pierced>0&&<svg className="fx-pierce" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="3"><circle cx="50" cy="50" r="37" strokeDasharray="8 5"/><path d="M14 73L79 22 60 54 84 54 21 86 43 57Z" fill="#fff0c2" stroke="#ffcf80"/></svg>}
  {drained>0&&<span className="fx-drain"><i>ϟ</i><i>ϟ</i><i>ϟ</i></span>}
- {struck&&<span className={`fx-impact ${melee||falling?'fx-strike':''}`}>{signatureStrike?<StrikeGlyph kind={visual}/>:<Glyph element={phase.element} motif={move?.motif} className={melee?'fx-strike-glyph':'fx-glyph'}/>}{Array.from({length:6},(_,i)=><i key={i}/>)}</span>}
- {struck&&!actor&&groundImpact&&<span className="fx-ground-burst"/>}
+ {hit.attack&&<span className={`fx-impact ${melee||falling?'fx-strike':''}`}>{signatureStrike?<StrikeGlyph kind={visual}/>:<Glyph element={phase.element} motif={move?.motif} className={melee?'fx-strike-glyph':'fx-glyph'}/>}{melee&&!falling?Array.from({length:6},(_,i)=><i key={i}/>):null}</span>}
+ {hit.attack&&(!melee||falling)&&<ElementBurst texture={texture} heavy={family==='heavy'}/>}
+ {hit.shieldHit&&<ShieldRipple/>}
+ {hit.heal&&<HealMotes/>}
+ {(hit.status||hit.otherHit)&&<span className="fx-status-pulse" data-tick={hit.status??'self'}/>}
+ {hit.attack&&groundImpact&&<span className="fx-ground-burst"/>}
  {broken&&<svg className="fx-break" viewBox="0 0 100 100" fill="none" stroke="#b9efff" strokeWidth="3"><path d="M47 8L22 24 16 48 42 44 31 67 47 91 M55 8L80 25 87 48 61 44 70 66 54 91"/><path d="M50 12L43 34 57 43 47 62 54 78" stroke="#fff"/></svg>}
  {delta!==0&&<strong className={`fx-number ${delta>0?'fx-heal':'fx-damage'}`}>{delta>0?'+':'−'}{Math.abs(delta)} HP</strong>}
  {shield!==0&&<strong className="fx-shield-number">{shield>0?'+':'−'}{Math.abs(shield)} щит</strong>}
@@ -112,9 +136,9 @@ export function FighterFx({phase,side,beast,actingBeast,layer,impacted}:{phase:V
 }
 export function PhaseBanner({phase,actingBeast,impacted}:{phase:VisualPhase;actingBeast:Beast;impacted:boolean}){
  const {projectile,beam,visual,move}=describeFx(phase,phase.side,actingBeast);
- return <><div className="phase-banner" role="status"><b>{phase.title}</b>{impacted&&(phase.skillEvents?.pierced??0)>0&&<span className="skill-event-pierce">Пробитие щита · {phase.skillEvents?.pierced} HP</span>}{impacted&&(phase.skillEvents?.drained??0)>0&&<span className="skill-event-drain">Отнято энергии: {phase.skillEvents?.drained}</span>}{impacted&&phase.passives.length>0&&<div className="passive-events" aria-label="Срабатывания пассивных способностей">{describePassives(phase.passives).map((event,i)=><span className="passive-event" key={i} style={{color:event.color}}><i aria-hidden="true">{event.icon}</i> {event.text}</span>)}</div>}{phase.turnEffects?.includes('freeze')&&<span className="freeze-skip">❄ Пропуск: заморозка</span>}</div>
- {(projectile||beam)&&<div className={`phase-track from-${phase.side} fx-${phase.element} fx-family-${describeSkillMotion(phase,phase.side).family}`} data-visual={visual} data-motif={move?.motif} style={{color:move?.light??FX_COLORS[phase.element],'--fx-glow':move?.glow??'currentColor'} as CSSProperties} aria-hidden="true">
-  {beam?<span className="fx-beam"/>:<i><Glyph element={phase.element} motif={move?.motif} className="fx-projectile-glyph"/></i>}
+ return <><div className="phase-banner" role="status"><b>{phase.title}</b>{impacted&&phase.skillEvents?.reaction&&<span className="skill-event-combo">Комбинация: {phase.skillEvents.reaction}!</span>}{impacted&&(phase.skillEvents?.pierced??0)>0&&<span className="skill-event-pierce">Пробитие щита · {phase.skillEvents?.pierced} HP</span>}{impacted&&(phase.skillEvents?.drained??0)>0&&<span className="skill-event-drain">Отнято энергии: {phase.skillEvents?.drained}</span>}{impacted&&phase.passives.length>0&&<div className="passive-events" aria-label="Срабатывания пассивных способностей">{describePassives(phase.passives).map((event,i)=><span className="passive-event" key={i} style={{color:event.color}}><i aria-hidden="true">{event.icon}</i> {event.text}</span>)}</div>}{phase.turnEffects?.includes('freeze')&&<span className="freeze-skip">❄ Пропуск: заморозка</span>}</div>
+ {(projectile||beam)&&<div className={`phase-track from-${phase.side} fx-${phase.element} fx-family-${describeSkillMotion(phase,phase.side).family}`} data-visual={visual} data-motif={move?.motif} data-texture={fxTexture(phase.element,move?.motif)} style={{color:move?.light??FX_COLORS[phase.element],'--fx-glow':move?.glow??'currentColor'} as CSSProperties} aria-hidden="true">
+  {beam?<span className="fx-beam"/>:<i><span className="fx-flight-trail"/><Glyph element={phase.element} motif={move?.motif} className="fx-projectile-glyph"/></i>}
  </div>}
  </>;
 }

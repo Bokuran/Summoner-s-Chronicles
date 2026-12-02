@@ -1,0 +1,51 @@
+/* V0.5.1 — battle HUD polish, no changes to movement or phase geometry calculations. */
+.battle-screen .arena{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,4vw,64px);border-color:#a99772a6;}
+.battle-screen .fighter[data-element='lightning']{--accent:#eac96c;}
+.battle-screen .fighter[data-element='earth']{--accent:#d6b28d;}
+.battle-screen .fighter[data-element='air']{--accent:#c3d9ed;}
+.battle-screen .fighter-info{width:min(100%,310px);min-width:0;padding:7px 10px;border:1px solid #63748a;border-top:2px solid var(--accent);background:linear-gradient(150deg,#24374bef,#101c30f5);box-shadow:0 4px 13px #050a1570;}
+.battle-screen .fighter-info h2{line-height:1.1;overflow-wrap:anywhere;}
+.battle-screen .fighter .meter{height:8px;border-radius:4px;background:#0c1726;}
+.battle-screen .fighter .meter i{border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 60%,#50677d),var(--accent));}
+.battle-screen .fighter-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:4px 0;}
+.battle-screen .fighter-stats span{display:flex;justify-content:space-between;gap:2px;padding:3px 5px;background:#101d2d99;border-radius:4px;font-size:10px;white-space:nowrap;color:#b8cce2;}
+.battle-screen .fighter-stats b{font-variant-numeric:tabular-nums;color:#eef1f5;}
+.battle-screen .fighter-energy{display:flex;align-items:center;min-width:0;line-height:1.15;font-size:11px;}
+.battle-screen .fighter-energy .skill-hint{overflow-wrap:anywhere;}
+.battle-screen :is(.reserve,.action-panel,.log){background:linear-gradient(155deg,#1c2c43,#111e33);border-color:#536782;}
+.battle-screen .reserve-heading{padding:3px 2px 7px;border-bottom:1px solid #657d9250;}
+.battle-screen .intent{padding:8px;border:1px solid #b89a625c;border-radius:7px;background:#2e3544;min-width:0;}
+ .battle-screen .reserve-beast{grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto auto;padding:5px 7px;gap:2px 7px;background:#1a2b3e;}
+.battle-screen .reserve-beast.active-beast{background:linear-gradient(120deg,#33414d,#26304a);border-color:#d4b779;}
+.battle-screen .reserve-portrait{grid-column:1;grid-row:1 / 4;align-self:center;width:28px;height:56px;object-fit:contain;border-radius:3px;}
+.battle-screen .reserve-identity,.battle-screen .reserve-beast>.meter-wrap,.battle-screen .reserve-beast>small,.battle-screen .reserve-beast>span{grid-column:2;min-width:0;}
+.battle-screen .reserve-identity{display:grid;gap:1px;}
+.battle-screen .reserve-identity strong{overflow-wrap:anywhere;}
+.battle-screen .reserve-beast.active-beast .reserve-state{color:#e9ce95;}
+.battle-screen .reserve-beast>small{line-height:1.2;overflow-wrap:anywhere;}
+.battle-screen .actions button{grid-template-columns:42px minmax(0,1fr);column-gap:8px;padding:5px 8px;min-height:56px;background:linear-gradient(140deg,#283c54,#1a2b42);border-color:#617991;border-left:3px solid #8baec0;}
+.battle-screen .actions .basic-action button{background:linear-gradient(140deg,#2b3d4d,#202c40);border-left-color:#b9c6cb;}
+.battle-screen .actions .heavy-action{border-left-color:#d5a371;}
+.battle-screen .actions .ward-action{border-left-color:#8ecbc0;}
+.battle-screen .actions .weapon-action{border-left-color:#d4b17d;}
+.battle-screen .actions button:disabled{opacity:.58;filter:saturate(.68);}
+.battle-screen .actions button:focus-visible{outline-offset:-2px;}
+.battle-screen .actions strong{font-size:13px;font-weight:700;}
+.battle-screen .actions small{font-size:11px;line-height:1.22;}
+.battle-screen .passive-info{border-left:3px solid #ae95d0;background:#242d45;}
+.battle-screen .log p{display:flex;align-items:baseline;gap:7px;padding:5px 6px;border-bottom:1px solid #5d78912e;overflow-wrap:anywhere;}
+.battle-screen .log p:last-child{background:#bfa16b14;border-radius:4px;color:#f4dcae;}
+.battle-screen .log-dot{width:5px;height:5px;border-radius:50%;flex:none;background:#92b1c7;align-self:baseline;}
+.battle-screen .log p:last-child .log-dot{background:#e6c58a;}
+@media(max-width:700px){
+ .battle-screen .arena{gap:5px;}
+ .battle-screen .fighter-info{padding:5px;}
+ .battle-screen .fighter-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;}
+ .battle-screen .fighter-stats span{flex-direction:column;align-items:center;padding:2px 1px;gap:0;}
+ .battle-screen .actions button{grid-template-columns:34px minmax(0,1fr);min-height:60px;gap:3px 5px;padding:5px;}
+ .battle-screen .actions strong{font-size:12px;}
+ .battle-screen .reserve-heading{display:grid;}
+ .battle-screen .intent{text-align:left;}
+ .battle-screen .reserve-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));}
+}
+

@@ -1,4 +1,5 @@
 import type {Action, BeastId} from '../game/battle.ts';
+import {MOVES} from '../game/tactics.ts';
 
 export type FxMotif = 'wave'|'leaf'|'flame'|'rune'|'crystal'|'bolt'|'stone'|'wind'|'vine'|'moon'|'ice'|'snow'|'lava'|'shadow'|'metal'|'sun'|'claw'|'horn'|'fang'|'feather'|'void';
 type Delivery = 'contact'|'projectile'|'target'|'beam'|'aura';
@@ -6,6 +7,10 @@ type MoveFx = readonly [FxMotif, Delivery];
 type BeastFx = {light:string;glow:string;attack:FxMotif;skill:MoveFx;heavy:MoveFx;ward:MoveFx};
 
 export const BEAST_BATTLE_FX:Readonly<Record<BeastId,BeastFx>>={
+ veilram:{light:'#dbefa8',glow:'#567e58',attack:'horn',skill:['vine','contact'],heavy:['leaf','target'],ward:['vine','aura']},
+ glintnewt:{light:'#a1ffef',glow:'#3582a3',attack:'wave',skill:['crystal','projectile'],heavy:['wave','beam'],ward:['wave','projectile']},
+ chimeowl:{light:'#f7caff',glow:'#8464b8',attack:'feather',skill:['bolt','beam'],heavy:['rune','target'],ward:['bolt','aura']},
+ faultmole:{light:'#c8c5ff',glow:'#5966b2',attack:'claw',skill:['fang','contact'],heavy:['stone','target'],ward:['crystal','aura']},
  aqua:      {light:'#abf4ff',glow:'#278adb',attack:'wave',skill:['wave','projectile'],heavy:['wave','target'],ward:['wave','projectile']},
  moss:      {light:'#d4f998',glow:'#43944b',attack:'leaf',skill:['leaf','projectile'],heavy:['vine','target'],ward:['leaf','aura']},
  ember:     {light:'#ffc070',glow:'#fa4c35',attack:'claw',skill:['fang','contact'],heavy:['flame','target'],ward:['flame','projectile']},
@@ -35,11 +40,20 @@ export const BEAST_BATTLE_FX:Readonly<Record<BeastId,BeastFx>>={
  basalt:    {light:'#ffc2b5',glow:'#9b5259',attack:'stone',skill:['fang','contact'],heavy:['stone','target'],ward:['stone','aura']},
 };
 
-export function beastMoveFx(id:string,action:Action|'switch'|'skip'){
- if(!Object.hasOwn(BEAST_BATTLE_FX,id))return;
- const profile=BEAST_BATTLE_FX[id as BeastId];
+const TRIAL_BATTLE_FX:Readonly<Record<string,BeastFx>>={
+ 'echo-cordis':{light:'#ffe3a2',glow:'#b67845',attack:'crystal',skill:['rune','beam'],heavy:['wind','target'],ward:['crystal','aura']},
+ 'echo-noctyl':{light:'#e6c9ff',glow:'#7958c2',attack:'void',skill:['ice','projectile'],heavy:['void','beam'],ward:['rune','aura']},
+};
+export function beastMoveFx(id:string,action:Action|'switch'|'skip',trial?:string){
+ const profile=trial&&Object.hasOwn(TRIAL_BATTLE_FX,trial)?TRIAL_BATTLE_FX[trial]:
+  Object.hasOwn(BEAST_BATTLE_FX,id)?BEAST_BATTLE_FX[id as BeastId]:undefined;
+ if(!profile)return;
  if(action==='skip'||action==='switch'||action==='weapon')return;
- const [motif,delivery]=action==='attack'?[profile.attack,'contact'] as const:
+ let [motif,delivery]=action==='attack'?[profile.attack,'contact'] as const:
   action==='guard'?[profile.ward[0],'aura'] as const:profile[action];
+ if(action==='ward'&&!trial&&Object.hasOwn(MOVES,id)){
+  const move=MOVES[id as BeastId].ward;
+  delivery=move.power>0?(delivery==='aura'?'target':delivery):'aura';
+ }
  return {motif,delivery,light:profile.light,glow:profile.glow};
 }

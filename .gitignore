@@ -1,6 +1,9 @@
 # Root allowlist: only build, source, tests and public repository metadata.
 /*
 !/.gitignore
+!/.editorconfig
+!/.gitattributes
+!/scripts/
 !/.github/
 !/src/
 !/public/
@@ -12,6 +15,8 @@
 !/vite.config.ts
 !/README.md
 # Restrict test and workflow directories to their maintained entry points.
+/scripts/*
+!/scripts/quality.mjs
 /tests/*
 !/tests/game.test.mjs
 /.github/*

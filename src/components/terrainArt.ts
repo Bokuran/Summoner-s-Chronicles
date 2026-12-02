@@ -38,3 +38,18 @@ export function paintSurface(kind:SurfaceKind):HTMLCanvasElement {
   }
   return canvas;
 }
+
+// Original bark surface: longitudinal grain and narrow highlights.
+// Edge wrapping follows the same 512px contract as the established materials.
+export function paintBark():HTMLCanvasElement {
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=SURFACE_SIZE;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas 2D unavailable');
+  const s=SURFACE_SIZE,rng=sceneryRandom(5412026);ctx.fillStyle='#796048';ctx.fillRect(0,0,s,s);
+  for(let i=0;i<100;i++){
+    const x=rng()*s,w=1+rng()*5,phase=rng()*Math.PI*2,amplitude=1+rng()*6;
+    const color=['#3f302c70','#ac876055','#544031a0','#d2b08440'][i%4];
+    for(const dx of [-s,0,s]){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=w;for(let y=0;y<=s;y+=8){const px=x+dx+Math.sin(y/s*Math.PI*4+phase)*amplitude+Math.sin(y/s*Math.PI*10+phase)*1.2;if(y===0)ctx.moveTo(px,y);else ctx.lineTo(px,y);}ctx.stroke();}
+  }
+  for(let i=0;i<1400;i++){const x=rng()*s,y=rng()*s;ctx.fillStyle=i%2?'#dac09925':'#31251e30';ctx.fillRect(x,y,1+rng()*2,2+rng()*9);}
+  return canvas;
+}

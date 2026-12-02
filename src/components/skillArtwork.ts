@@ -47,6 +47,7 @@ export type ArtGlyph=keyof typeof ART_PATHS;
 type Quartet=readonly [ArtGlyph,ArtGlyph,ArtGlyph,ArtGlyph];
 // skill, heavy, ward, passive; selected by the actual names and behavior in tactics.ts.
 export const BEAST_SKILL_ART={
+ veilram:['roots','sprout','thorn','heart'],glintnewt:['shards','mirror','ripple','cleanse'],chimeowl:['arc','storm','charge','feathered'],faultmole:['slash','quake','plate','mirror'],
  aqua:['splash','tide','ripple','heart'], moss:['sprout','roots','thorn','sprout'], ember:['slash','firestorm','flare','flare'],
  wisp:['seal','burst','chain','chain'], sentinel:['beam','shards','plate','mirror'], spark:['arc','storm','charge','burst'],
  stone:['ram','quake','plate','shell'], gale:['slash','cyclone','ripple','feathered'], fern:['thorn','roots','sprout','roots'],
@@ -64,7 +65,10 @@ export function skillArtwork(beastId:string,action:SkillIconAction,weapon?:GearI
  const id=beastId as BeastId;
  const row=Object.hasOwn(BEAST_SKILL_ART,id)?BEAST_SKILL_ART[id]:undefined;
  const move=row&&(action==='skill'||action==='heavy'||action==='ward')?MOVES[id][action]:undefined;
- const art=row?(action==='skill'?row[0]:action==='heavy'?row[1]:action==='ward'?row[2]:action==='passive'?row[3]:undefined):undefined;
- const mark:ArtMark|undefined=move?(move.pierce?'pierce':move.drain?'drain':move.effect==='regen'?'heal':move.effect??(move.heal?'heal':move.shield||move.guard?'guard':action==='heavy'?'power':'strike')):undefined;
+ let art:ArtGlyph|undefined=row?(action==='skill'?row[0]:action==='heavy'?row[1]:action==='ward'?row[2]:action==='passive'?row[3]:undefined):undefined;
+ if(action==='ward'&&move&&!move.shield){
+  art=move.counter?'slash':move.cleanse?'cleanse':move.rage?'flare':move.haste?'cyclone':move.slow?'blizzard':move.drain?'charge':move.heal||move.effect==='regen'?'heart':move.execute?'slash':move.effect==='burn'?'firestorm':art;
+ }
+ const mark:ArtMark|undefined=move?(move.pierce?'pierce':move.drain?'drain':move.effect==='regen'?'heal':move.effect??(move.heal||move.cleanse?'heal':move.shield||move.guard?'guard':move.haste||move.slow?'control':move.rage||move.counter||move.execute||move.exploit?'power':action==='heavy'?'power':'strike')):undefined;
  return {...base,art,mark,role:action,affinity:base.motif};
 }

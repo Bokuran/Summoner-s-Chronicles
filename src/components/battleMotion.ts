@@ -18,7 +18,7 @@ function attackVisual(p:VisualPhase,actor?:Beast){
 
 export function describeFx(p:VisualPhase,side:BattleSide,beast?:Beast){
  const visual=attackVisual(p,beast);
- const move=beast&&beastMoveFx(beast.id,p.action);
+ const move=beast&&beastMoveFx(beast.id,p.action,beast.trial);
  const actor=p.side===side,delta=side==='ally'?p.allyDelta:p.enemyDelta,shield=side==='ally'?p.allyShieldDelta:p.enemyShieldDelta;
  const remaining=side==='ally'?p.allyCombat.shield:p.enemyCombat.shield;
  const melee=move?move.delivery==='contact':visual==='slash'||visual==='fang'||visual==='silver'||visual==='fist'||visual==='monolith';
@@ -39,4 +39,32 @@ export function describeSkillMotion(p:VisualPhase,side:BattleSide){
  const hybrid=active&&p.attack&&(ownShield>0||ownDelta>0||!!p.skillEvents?.guarded);
  return {family:!active?'none':p.action==='heavy'?'heavy':p.action==='ward'?'ward':p.action==='skill'?'skill':p.action==='weapon'?'weapon':p.action==='guard'?'guard':'basic',
   hybrid:actor&&hybrid,pierced:!actor&&active?(p.skillEvents?.pierced??0):0,drained:!actor&&active?(p.skillEvents?.drained??0):0} as const;
+}
+
+// Locomotion is a visual trait, independent from combat stats and elemental FX.
+const HEAVY_BEASTS=new Set(['stone','sentinel','obsidian','glacier','quartz','tide','iron','basalt','faultmole','scarab','leviathan']);
+const AIR_BEASTS=new Set(['wisp','ray','phoenix','harpy','chimeowl','storm','aether']);
+const AGILE_BEASTS=new Set(['aqua','moss','ember','spark','gale','moon','frost','cinder','thorn','eclipse','glintnewt','veilram']);
+export function motionProfile(beast:Beast){
+ if(beast.trial==='echo-noctyl')return 'air';
+ if(beast.trial==='echo-cordis')return 'heavy';
+ return HEAVY_BEASTS.has(beast.id)?'heavy':AIR_BEASTS.has(beast.id)?'air':AGILE_BEASTS.has(beast.id)?'agile':'ground';
+}
+
+// Impact is driven by the same playback clock as displayed HP and combat audio.
+// A switch can change shield totals without actually striking either fighter.
+export function fighterMotion(phase:VisualPhase|undefined,side:BattleSide,beast:Beast,actingBeast:Beast,hp:number,impacted:boolean){
+ const profile=motionProfile(beast);
+ const force=phase?.action==='heavy'?'heavy':'normal';
+ if(!phase)return {profile,force,motion:hp<=0?'motion-fallen':'motion-idle',reaction:'none'} as const;
+ const fx=describeFx(phase,side,actingBeast);
+ const nextHp=side==='ally'?phase.allyHp:phase.enemyHp;
+ const fatal=phase.action!=='switch'&&fx.delta<0&&nextHp===0;
+ if(impacted&&fatal)return {profile,force,motion:'motion-defeat',reaction:'defeat'} as const;
+ if(hp<=0)return {profile,force,motion:'motion-fallen',reaction:'none'} as const;
+ const reaction=impacted&&phase.action!=='switch'?(fx.delta<0?'hit':fx.shield<0?'block':'none'):'none';
+ if(!fx.actor)return {profile,force,motion:reaction==='hit'?'motion-hit':reaction==='block'?'motion-block':'motion-ready',reaction} as const;
+ if(phase.action==='switch')return {profile,force,motion:'motion-enter',reaction:'none'} as const;
+ if(phase.action==='skip')return {profile,force,motion:reaction==='hit'?'motion-hit':phase.endRound?'motion-ready':'motion-skip',reaction} as const;
+ return {profile,force,motion:phase.attack?(fx.melee?'motion-lunge':'motion-cast'):'motion-guard',reaction} as const;
 }

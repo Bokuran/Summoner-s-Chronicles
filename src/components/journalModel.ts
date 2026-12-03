@@ -27,6 +27,8 @@ export function contractGoals(id:QuestId,bag:Bag,p:Progress):JournalGoal[]{switc
  case 'upperSeals':return floorGoals(p,7,9);
  case 'echoSurvey':return [goal('Эховый тростник · две точки',questProgress(id,bag,p)-Number(!!bag.exploration?.treasures.includes('echo-survey-seal')),2,'valley'),goal('Печать кристального эха',Number(!!bag.exploration?.treasures.includes('echo-survey-seal')),1,'valley')];
  case 'echoWatch':return [goal('Разные победы в долине',questProgress(id,bag,p),2,'valley')];
+ case 'echoChorus':return [goal('Кордис · этаж 5',questProgress(id,bag,p),1,'echo')];
+ case 'echoSilence':return [goal('Ноктиль · этаж 10',questProgress(id,bag,p),1,'echo')];
  case 'guardian':return [goal('Аэрион · этаж 10',won(['aether'],p),1,'tower')];
  }}
 export function storyGoals(step:number,bag:Bag,p:Progress):JournalGoal[]{switch(step){
@@ -52,3 +54,13 @@ export function contractDestination(id:QuestId,bag:Bag,p:Progress,zone:Zone):{re
 export function routeText(zone:Zone,dest:Region){return atlasRoute(regionFor(zone),dest).map(r=>REGION_NAMES[r]).join(' → ');}
 export function contractSummary(bag:Bag,p:Progress){return {claimed:completedContracts(bag),total:QUEST_IDS.length,readyGold:QUEST_IDS.filter(id=>questStatus(id,bag,p)==='ready').reduce((n,id)=>n+QUESTS[id].gold,0)};}
 export {questProgress,requiredContracts};
+
+// Chapter II follows the existing Echo campaign and contracts; rewards stay in the quest ledger.
+const ECHO_CHAPTER_CONTRACTS=['echoSurvey','echoWatch','echoChorus','echoSilence'] as const;
+export function echoChapterOverview(bag:Bag,p:Progress){
+ const steps=ECHO_CHAPTER_CONTRACTS.map(id=>({id,title:QUESTS[id].name,status:questStatus(id,bag,p),goals:contractGoals(id,bag,p)}));
+ const done=steps.filter(s=>s.status==='claimed').length;
+ const next=steps.find(s=>s.status!=='claimed');
+ const objective=!next?'Башня Эха исследована. Рен передал результаты экспедиции.':next.status==='locked'?`Выполни ${Math.max(0,requiredContracts(next.id)-completedContracts(bag))} других поручений, чтобы открыть «${next.title}».`:next.status==='available'?`Возьми у Рена на Лунном берегу поручение «${next.title}».`:next.status==='ready'?`Вернись к Рену на Лунный берег и сдай «${next.title}».`:QUESTS[next.id].description;
+ return {steps,done,total:steps.length,next,objective};
+}

@@ -51,17 +51,31 @@ export function motionProfile(beast:Beast){
  return HEAVY_BEASTS.has(beast.id)?'heavy':AIR_BEASTS.has(beast.id)?'air':AGILE_BEASTS.has(beast.id)?'agile':'ground';
 }
 
+// HP is the canonical life state. Presentation transitions exist only during the
+// impact phase, so loading a defeated unit cannot replay its disappearance.
+export type FighterLife = 'alive' | 'dying' | 'defeated' | 'reviving';
+export const LIFE_FX_MS=400;
+export function fighterLife(phase:VisualPhase|undefined,side:BattleSide,hp:number,impacted:boolean):FighterLife{
+ if(phase&&impacted&&phase.action!=='switch'){
+  const next=side==='ally'?phase.allyHp:phase.enemyHp;
+  const delta=side==='ally'?phase.allyDelta:phase.enemyDelta;
+  if(hp===0&&next===0&&delta<0)return 'dying';
+  if(hp>0&&next===hp&&delta>0&&next-delta===0)return 'reviving';
+ }
+ return hp>0?'alive':'defeated';
+}
+
 // Impact is driven by the same playback clock as displayed HP and combat audio.
 // A switch can change shield totals without actually striking either fighter.
 export function fighterMotion(phase:VisualPhase|undefined,side:BattleSide,beast:Beast,actingBeast:Beast,hp:number,impacted:boolean){
  const profile=motionProfile(beast);
  const force=phase?.action==='heavy'?'heavy':'normal';
- if(!phase)return {profile,force,motion:hp<=0?'motion-fallen':'motion-idle',reaction:'none'} as const;
+ const life=fighterLife(phase,side,hp,impacted);
+ if(life==='dying')return {profile,force,motion:'motion-defeat',reaction:'defeat'} as const;
+ if(life==='reviving')return {profile,force,motion:'motion-revive',reaction:'none'} as const;
+ if(!phase)return {profile,force,motion:hp<=0?'motion-absent':'motion-idle',reaction:'none'} as const;
  const fx=describeFx(phase,side,actingBeast);
- const nextHp=side==='ally'?phase.allyHp:phase.enemyHp;
- const fatal=phase.action!=='switch'&&fx.delta<0&&nextHp===0;
- if(impacted&&fatal)return {profile,force,motion:'motion-defeat',reaction:'defeat'} as const;
- if(hp<=0)return {profile,force,motion:'motion-fallen',reaction:'none'} as const;
+ if(hp<=0)return {profile,force,motion:'motion-absent',reaction:'none'} as const;
  const reaction=impacted&&phase.action!=='switch'?(fx.delta<0?'hit':fx.shield<0?'block':'none'):'none';
  if(!fx.actor)return {profile,force,motion:reaction==='hit'?'motion-hit':reaction==='block'?'motion-block':'motion-ready',reaction} as const;
  if(phase.action==='switch')return {profile,force,motion:'motion-enter',reaction:'none'} as const;

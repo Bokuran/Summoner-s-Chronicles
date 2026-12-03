@@ -16,12 +16,12 @@ const paths:Record<HudDestination|'more'|'back'|'star',string>={
  reset:'M4 10a8 8 0 1 1 2 8M4 4v6h6',more:'M5 12h1m5 0h1m5 0h1',back:'M14 5l-7 7 7 7M7 12h14',star:'M12 1c1.7 6.7 4.3 9.3 11 11-6.7 1.7-9.3 4.3-11 11C10.3 16.3 7.7 13.7 1 12 7.7 10.3 10.3 7.7 12 1Z'
 };
 function Glyph({id}:{id:keyof typeof paths}){return <svg viewBox="0 0 24 24" aria-hidden="true" fill={id==='star'?'currentColor':'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[id]}/></svg>}
-type Props={open:boolean;onToggle:()=>void;onChoose:(id:HudDestination)=>void;available:boolean;audio:boolean;gold:number;cards:number;items:number;team:number;quests:number;hostRef:RefObject<HTMLDivElement>;buttonRef:RefObject<HTMLButtonElement>};
-export function RadialHud({open,onToggle,onChoose,available,audio,gold,cards,items,team,quests,hostRef,buttonRef}:Props){
+type Props={open:boolean;onToggle:()=>void;onChoose:(id:HudDestination)=>void;audio:boolean;gold:number;cards:number;items:number;team:number;quests:number;hostRef:RefObject<HTMLDivElement>;buttonRef:RefObject<HTMLButtonElement>};
+export function RadialHud({open,onToggle,onChoose,audio,gold,cards,items,team,quests,hostRef,buttonRef}:Props){
  const [more,setMore]=useState(false);
  useEffect(()=>{if(!open)setMore(false);},[open]);
  const counts:Partial<Record<HudDestination,string|number>>={squad:`${team}/2`,collection:cards,inventory:items,journal:quests||undefined};
- const entries=more?hudMore(available):HUD_MAIN;
+ const entries=more?hudMore():HUD_MAIN;
  return <div ref={hostRef} className="radial-hud" data-open={open}>
   <button type="button" className="radial-trigger" ref={buttonRef} aria-label={open?'Закрыть меню':'Открыть меню'} aria-expanded={open} aria-controls="world-radial-navigation" onClick={onToggle}><Glyph id="star"/><span>{open?'Закрыть':'Меню'}</span></button>
   <UiPresence open={open} kind="popover"><nav id="world-radial-navigation" className="radial-navigation" aria-label="Разделы игры">
@@ -31,4 +31,9 @@ export function RadialHud({open,onToggle,onChoose,available,audio,gold,cards,ite
    <button type="button" className="radial-secondary" onClick={()=>setMore(v=>!v)}><Glyph id={more?'back':'more'}/>{more?'Основные разделы':'Ещё разделы'}</button>
   </nav></UiPresence>
  </div>;
+}
+
+/** Quick access uses the same eligibility and modal handling as the original menu. */
+export function TowerTravelShortcut({disabled,onOpen}:{disabled:boolean;onOpen:(opener:HTMLButtonElement)=>void}){
+ return <button type="button" className="tower-travel-shortcut" disabled={disabled} aria-label="Перемещение по башне" title="Перемещение по башне" onClick={e=>onOpen(e.currentTarget)}><Glyph id="towerTravel"/><span>Этажи</span></button>;
 }

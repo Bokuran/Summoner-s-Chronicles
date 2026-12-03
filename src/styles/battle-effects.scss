@@ -15,7 +15,6 @@
 @keyframes beast-hit{0%,50%,100%{transform:none;filter:none}56%{transform:translateX(var(--recoil)) scale(.95,1.035);filter:brightness(1.38)}68%{transform:translateX(calc(var(--recoil)*.35));filter:brightness(1.08)}84%{transform:none;filter:none}}
 @keyframes beast-guard{0%,100%{transform:none}26%{transform:scale(1.035,.95)}58%{transform:scale(1.025,.97)}82%{transform:none}}
 .fighter[data-beast='ray'] .motion-idle,.fighter[data-beast='phoenix'] .motion-idle,.fighter[data-beast='harpy'] .motion-idle,.fighter[data-beast='leviathan'] .motion-idle{animation:beast-hover 3.2s ease-in-out infinite;}
-.battle-screen .motion-art.fallen .beast-art{opacity:.5;filter:grayscale(.7);}
 .fx-glyph,.fx-shield-art{position:absolute;inset:10%;width:80%;height:80%;filter:drop-shadow(0 0 4px currentColor);}
 .fx-cast{background:radial-gradient(circle,currentColor 0%,transparent 65%);background:radial-gradient(circle,color-mix(in srgb,currentColor 17%,transparent),transparent 70%);}
 .fx-impact .fx-glyph{inset:0;width:100%;height:100%;}
@@ -207,10 +206,18 @@
 .battle-screen .fighter .motion-enter{animation:creature-enter var(--battle-phase) ease-out both;}
 .battle-screen .fighter .motion-hit{animation:creature-hit var(--battle-feedback) cubic-bezier(.15,.55,.3,1) both;}
 .battle-screen .fighter .motion-block{animation:creature-block var(--battle-feedback) ease-out both;}
-.battle-screen .fighter .motion-defeat{animation:creature-defeat var(--battle-feedback) ease-out both;}
-.battle-screen .fighter .motion-fallen{animation:none;transform:translateY(7px) rotate(calc(-1 * var(--tilt))) scale(1.02,.86);}
-.battle-screen .fighter .motion-fallen .beast-art{opacity:.5;filter:grayscale(.7);}
-.battle-screen .fighter .motion-defeat .beast-art{animation:creature-fade var(--battle-feedback) ease-out both;}
+/* Life transitions preserve the original stage dimensions and floor anchor. */
+.battle-screen .fighter .motion-defeat{animation:creature-dissolve var(--life-duration,400ms) ease-out both;pointer-events:none;}
+.battle-screen .fighter .motion-absent{animation:none;visibility:hidden;opacity:0;pointer-events:none;}
+.battle-screen .fighter .motion-revive{animation:creature-return var(--life-duration,400ms) ease-out both;}
+.fighter-life-fx{position:absolute;left:50%;top:var(--body-center,55%);width:0;height:0;z-index:5;pointer-events:none;color:var(--life-color,#e4cb98);}
+.fighter-life-fx span{position:absolute;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,currentColor 0%,transparent 68%);animation:life-glow var(--life-duration,400ms) ease-out both;}
+.fighter-life-fx i{position:absolute;left:0;top:0;width:var(--particle-size);height:var(--particle-size);background:currentColor;border-radius:1px;box-shadow:0 0 7px currentColor;animation:life-mote calc(var(--life-duration,400ms) - var(--particle-delay)) var(--particle-delay) ease-out both;}
+.fighter-life-fx.reviving i{animation-direction:reverse;}
+@keyframes creature-dissolve{0%{opacity:1;transform:none;}25%{opacity:.85;filter:brightness(1.35);}100%{opacity:0;transform:translateY(-9px) scale(.96);}}
+@keyframes creature-return{0%{opacity:0;transform:translateY(-9px) scale(.96);}100%{opacity:1;transform:none;}}
+@keyframes life-glow{0%{opacity:0;transform:scale(.4);}22%{opacity:.4;}100%{opacity:0;transform:scale(1.8);}}
+@keyframes life-mote{0%{opacity:0;transform:translate(0,0) scale(.5);}20%{opacity:1;}100%{opacity:0;transform:translate(var(--particle-x),var(--particle-y)) rotate(120deg) scale(.15);}}
 /* The incoming fighter may take a status hit; keep actor choreography but indicate actual HP loss. */
 .battle-screen .motion-art:is(.motion-lunge,.motion-cast,.motion-guard)[data-reaction='hit'] .beast-art{animation:creature-self-hit var(--battle-feedback) ease-out both;}
 @keyframes creature-breathe{0%,100%{transform:none}50%{transform:scale(1,var(--idle-stretch))}}
@@ -242,15 +249,13 @@
 @keyframes creature-enter{0%{transform:translateX(calc(var(--recoil)*2)) translateY(-8px) scale(.88);opacity:0}55%{transform:scale(1.035,.97);opacity:1}100%{transform:none;opacity:1}}
 @keyframes creature-hit{0%{transform:none}20%{transform:translateX(calc(var(--recoil)*var(--recoil-factor))) rotate(calc(-1 * var(--tilt))) scale(.965,1.025)}47%{transform:translateX(calc(var(--recoil)*.35)) scale(1.015,.99)}100%{transform:none}}
 @keyframes creature-block{0%{transform:none}24%{transform:translateX(calc(var(--recoil)*.32)) scale(1.025,.965)}100%{transform:none}}
-@keyframes creature-defeat{0%{transform:none}22%{transform:translateX(calc(var(--recoil)*.6)) rotate(calc(-1 * var(--tilt)))}100%{transform:translateY(7px) rotate(calc(-1 * var(--tilt))) scale(1.02,.86)}}
-@keyframes creature-fade{0%{opacity:1;filter:grayscale(0)}100%{opacity:.5;filter:grayscale(.7)}}
 @keyframes creature-self-hit{0%,100%{opacity:1}25%{opacity:.74}}
-/* No bright flash or screen shake. Reduced motion keeps a static fallen pose and numerical feedback. */
+/* No bright flash or screen shake. Reduced motion hides defeated art instantly and retains numerical feedback. */
 .reduce-motion .battle-screen .fighter .motion-art,.reduce-motion .battle-screen .fighter .motion-art .beast-art{animation:none!important;}
-.reduce-motion .battle-screen .fighter :is(.motion-defeat,.motion-fallen){transform:none;}
+.reduce-motion .battle-screen .fighter .motion-defeat{transform:none;visibility:hidden;opacity:0;}
 @media(prefers-reduced-motion:reduce){
  .battle-screen .fighter .motion-art,.battle-screen .fighter .motion-art .beast-art{animation:none!important;}
- .battle-screen .fighter :is(.motion-defeat,.motion-fallen){transform:none;}
+ .battle-screen .fighter .motion-defeat{transform:none;visibility:hidden;opacity:0;}
 }
 
 /* V0.8.3 — vector elemental textures, bounded by the existing impact clock. */
@@ -327,3 +332,6 @@
 .reduce-motion .battle-screen .arena .motion-art{translate:none;}
 
 .phase-banner .skill-event-combo{color:#f5d894;font-weight:600;text-shadow:0 1px 5px #171126;}
+
+.reduce-motion .fighter-life-fx{display:none;}
+@media(prefers-reduced-motion:reduce){.fighter-life-fx{display:none;}}

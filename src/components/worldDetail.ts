@@ -1,3 +1,4 @@
+import {WORLD_VISUAL_BUDGET} from './worldVisualProfile.ts';
 import { obstaclesFor, encountersFor, type Point } from '../game/world.ts';
 import { resourcesFor } from '../game/inventory.ts';
 import { ALL_TREASURES } from '../game/exploration.ts';
@@ -26,11 +27,11 @@ export function clearForPlants(zone:NatureZone,p:Point){
 export type GroundDetail=Point & {kind:'grass'|'fern'|'flower';scale:number;angle:number;palette:number};
 export function groundDetails(zone:NatureZone,quality:'low'|'standard'):GroundDetail[]{
  const rng=sceneryRandom(zone==='valley'?47865:zone==='forest'?53821:53820),out:GroundDetail[]=[];
- const count=quality==='low'?270:700;
+ const count=WORLD_VISUAL_BUDGET[quality].plants;
  for(let attempt=0;attempt<count*8&&out.length<count;attempt++){
   const x=rng()*48-24,z=rng()*48-24,k=rng(),scale=.65+rng()*.65,angle=rng()*Math.PI*2,palette=Math.floor(rng()*3);
   if(!clearForPlants(zone,{x,z}))continue;
-  out.push({x,z,kind:k<.68?'grass':k<.89?'fern':'flower',scale,angle,palette});
+  out.push({x,z,kind:k<.78?'grass':k<.92?'fern':'flower',scale,angle,palette});
  }
  return out;
 }

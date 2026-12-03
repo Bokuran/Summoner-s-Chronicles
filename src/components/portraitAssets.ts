@@ -42,3 +42,13 @@ const PORTRAITS: Readonly<Partial<Record<BeastId,string>>> = Object.freeze({
 export function cardPortrait(id:BeastId,gearPreview=false):string|undefined {
  return gearPreview?undefined:PORTRAITS[id];
 }
+
+// Trial identity takes precedence over the underlying combat species.
+const TRIAL_PORTRAITS:Readonly<Record<string,string>>=Object.freeze({
+ 'echo-cordis':new URL('../assets/trial-portraits/cordis.webp',import.meta.url).href,
+ 'echo-noctyl':new URL('../assets/trial-portraits/noctyl.webp',import.meta.url).href,
+});
+export function encounterPortrait(id:string,trial?:string):string|undefined {
+ return (trial&&Object.hasOwn(TRIAL_PORTRAITS,trial)?TRIAL_PORTRAITS[trial]:undefined)
+  ?? (Object.hasOwn(PORTRAITS,id)?cardPortrait(id as BeastId):undefined);
+}

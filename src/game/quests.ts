@@ -13,6 +13,8 @@ export const QUESTS = {
     upperSeals: { name: 'На пороге вершины', description: 'Победи всех дозорных этажей 7–9.', goal: 6, gold: 120 },
     echoSurvey: { name: 'Разведка Кристальной долины', description: 'Собери эховый тростник в обеих точках и исследуй печать у резонатора.', goal: 3, gold: 35 },
     echoWatch: { name: 'Соседи резонатора', description: 'Победи любых двух разных зверей Кристальной долины.', goal: 2, gold: 55 },
+    echoChorus: { name: 'Разорванный хор', description: 'Победи Кордиса на пятом этаже Башни Эха.', goal: 1, gold: 90 },
+    echoSilence: { name: 'Последняя нота', description: 'Победи Ноктиля на десятом этаже Башни Эха.', goal: 1, gold: 160 },
     guardian: { name: 'Легенда о хранителе', description: 'Победи Аэриона на десятом этаже башни.', goal: 1, gold: 150 },
 } as const;
 export type QuestId = keyof typeof QUESTS;
@@ -27,7 +29,7 @@ export const GUILD_RANKS = [{ name: 'Новичок', min: 0 }, { name: 'Иск�
 const LOCAL_CONTRACTS: Partial<Record<QuestId, {
     guild: Guild;
     min: number;
-}>> = { echoSurvey: { guild: 'city2', min: 0 }, echoWatch: { guild: 'city2', min: 0 }, elements: { guild: 'city', min: 2 }, arsenal: { guild: 'city', min: 2 }, forestSupplies: { guild: 'city2', min: 0 }, middleSeals: { guild: 'city2', min: 5 }, upperSeals: { guild: 'city2', min: 8 }, guardian: { guild: 'city2', min: 8 } };
+}>> = { echoSurvey: { guild: 'city2', min: 0 }, echoWatch: { guild: 'city2', min: 0 }, elements: { guild: 'city', min: 2 }, arsenal: { guild: 'city', min: 2 }, forestSupplies: { guild: 'city2', min: 0 }, middleSeals: { guild: 'city2', min: 5 }, upperSeals: { guild: 'city2', min: 8 }, guardian: { guild: 'city2', min: 8 }, echoChorus: { guild: 'city2', min: 8 }, echoSilence: { guild: 'city2', min: 11 } };
 export const guildAllows = (id: QuestId, guild: Guild) => QUEST_IDS.includes(id) && (!LOCAL_CONTRACTS[id] || LOCAL_CONTRACTS[id]?.guild === guild);
 export const questGuildName = (id: QuestId) => LOCAL_CONTRACTS[id]?.guild === 'city2' ? 'Рен · Лунный берег' : LOCAL_CONTRACTS[id]?.guild === 'city' ? 'Лира · Рассветная гавань' : 'Любая гильдия';
 export const requiredContracts = (id: QuestId) => LOCAL_CONTRACTS[id]?.min ?? 0;
@@ -48,6 +50,8 @@ export function questProgress(id: QuestId, bag: Bag, progress: Progress): number
         case 'upperSeals': return wins(['quartz', 'harpy', 'scarab', 'leviathan', 'eclipse', 'iron']);
         case 'echoSurvey': return VALLEY_RESOURCES.filter(r => r.kind === 'echoReed' && bag.gathered.includes(r.id)).length + Number(!!bag.exploration?.treasures.includes('echo-survey-seal'));
         case 'echoWatch': return Math.min(2, wins(['veilram', 'glintnewt', 'chimeowl', 'faultmole']));
+        case 'echoChorus': return Number(!!bag.exploration?.treasures.includes('echo-cordis'));
+        case 'echoSilence': return Number(!!bag.exploration?.treasures.includes('echo-noctyl'));
         case 'guardian': return wins(['aether']);
     }
 }

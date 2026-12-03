@@ -22,6 +22,9 @@ export const RECIPES = {
     oathring: { name: 'Печать странника', slot: 'accessory', cost: { silver: 2, rune: 1, herb: 2 }, attack: 3, defense: 5, icon: '✦' },
     facetTalon: { name: 'Гранёные когти', slot: 'weapon', cost: { prismChip: 3, veinOre: 2, echoAmber: 1 }, attack: 8, defense: 0, icon: '⚔' },
     echoLamellar: { name: 'Сланцевый ламелляр', slot: 'armor', cost: { veinOre: 3, echoReed: 2, echoAmber: 1 }, attack: 0, defense: 7, icon: '⛨' },
+    sunFocus: { name: 'Фокус рассвета', slot: 'crystal', cost: { rune: 2, prismChip: 3, echoAmber: 1 }, attack: 5, defense: 1, icon: '◆' },
+    bastionPlate: { name: 'Панцирь бастиона', slot: 'armor', cost: { veinOre: 4, silver: 2, echoAmber: 1 }, attack: 0, defense: 7, icon: '⛨' },
+    windSignet: { name: 'Печать вольного ветра', slot: 'accessory', cost: { riverPearl: 2, echoReed: 3, rune: 1 }, attack: 2, defense: 3, icon: '✦' },
     lensPrism: { name: 'Призма ручья', slot: 'crystal', cost: { prismChip: 2, echoReed: 2, riverPearl: 1 }, attack: 5, defense: 2, icon: '◆' },
 } as const satisfies Record<string, {
     name: string;
@@ -65,10 +68,12 @@ export function weaponTactic(loadout?: Loadout): WeaponTactic | undefined { cons
 export type GearUpgrades = Partial<Record<GearId, number>>;
 export const MAX_GEAR_UPGRADE = 2;
 export const GEAR_RARITIES = ['Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный', 'Мифический'] as const;
-const gearTier: Record<GearId, number> = { claws: 0, armor: 0, crystal: 1, charm: 1, fang: 1, hammer: 2, mail: 2, prism: 2, pendant: 2, runeblade: 3, runeguard: 3, starcore: 3, oathring: 3, facetTalon: 3, echoLamellar: 3, lensPrism: 3 };
+const gearTier: Record<GearId, number> = { claws: 0, armor: 0, crystal: 1, charm: 1, fang: 1, hammer: 2, mail: 2, prism: 2, pendant: 2, runeblade: 3, runeguard: 3, starcore: 3, oathring: 3, facetTalon: 3, echoLamellar: 3, lensPrism: 3, sunFocus: 3, bastionPlate: 3, windSignet: 3 };
 export function gearRarity(id: GearId, upgrades: GearUpgrades = {}) { return GEAR_RARITIES[Math.min(5, gearTier[id] + (upgrades[id] ?? 0))]; }
 export function gearStats(id: GearId, upgrades: GearUpgrades = {}) { const r = RECIPES[id], n = upgrades[id] ?? 0; return { attack: r.attack + (r.attack ? 2 * n : 0), defense: r.defense + (r.defense ? 2 * n : 0) }; }
 export function gearUpgradeCost(id: GearId, level: number): Partial<Record<ItemId, number>> {
+    if (id === 'sunFocus' || id === 'bastionPlate' || id === 'windSignet')
+        return level === 1 ? { prismChip: 2, veinOre: 2 } : { rune: 2, echoAmber: 2 };
     if (id === 'facetTalon')
         return level === 1 ? { prismChip: 2, echoAmber: 1 } : { veinOre: 3, echoAmber: 2 };
     if (id === 'echoLamellar')
@@ -126,12 +131,29 @@ export function unequip(bag: Bag, beast: BeastId, slot: Slot): Bag {
     delete next[slot];
     return { ...bag, equipment: { ...bag.equipment, [beast]: next } };
 }
+// New items only: legacy loadouts keep exactly the same statistics.
+export const GEAR_AFFINITIES = {
+    sunFocus: { path: 'power', stat: 'attack', description: '+1 АТК за каждый ранг таланта «Мощь».' },
+    bastionPlate: { path: 'resilience', stat: 'defense', description: '+1 ЗАЩ за каждый ранг таланта «Стойкость».' },
+    windSignet: { path: 'tempo', stat: 'speed', description: '+1 SPD за каждый ранг таланта «Темп».' },
+} as const;
+export function gearAffinity(id: GearId) { return Object.hasOwn(GEAR_AFFINITIES, id) ? GEAR_AFFINITIES[id as keyof typeof GEAR_AFFINITIES] : undefined; }
 export function withGear(beast: Beast, loadout: Loadout = {}, upgrades: GearUpgrades = {}): Beast {
-    let attack = beast.attack, defense = beast.defense;
+    let attack = beast.attack, defense = beast.defense, speed = beast.speed;
     for (const id of Object.values(loadout)) {
         const gear = gearStats(id, upgrades);
         attack += gear.attack;
         defense += gear.defense;
+        const affinity = gearAffinity(id);
+        if (affinity) {
+            const n = beast.talentRanks?.[affinity.path] ?? 0;
+            if (affinity.stat === 'attack')
+                attack += n;
+            else if (affinity.stat === 'defense')
+                defense += n;
+            else
+                speed += n;
+        }
     }
-    return { ...beast, attack, defense: defense + armorMastery(beast, !!loadout.armor) };
+    return { ...beast, attack, speed, defense: defense + armorMastery(beast, !!loadout.armor) };
 }

@@ -11,7 +11,7 @@ export function hudLocation(zone:Zone):{name:string;subtitle:string}{
  }
 }
 export const HUD_MAIN=['squad','bestiary','collection','inventory','journal','settings'] as const;
-export const HUD_MORE=['worldMap','profile','towerTravel','audio','reset'] as const;
-export type HudDestination=typeof HUD_MAIN[number]|typeof HUD_MORE[number];
+export const HUD_MORE=['worldMap','profile','audio','reset'] as const;
+export type HudDestination=typeof HUD_MAIN[number]|typeof HUD_MORE[number]|'towerTravel';
 export const HUD_LABELS:Record<HudDestination,string>={squad:'Отряд',bestiary:'Бестиарий',collection:'Коллекция',inventory:'Рюкзак',journal:'Задания',settings:'Настройки',worldMap:'Карта мира',profile:'Призыватель',towerTravel:'Этажи башни',audio:'Звук',reset:'Сброс прогресса'};
-export function hudMore(towerTravelAvailable:boolean){return HUD_MORE.filter(id=>id!=='towerTravel'||towerTravelAvailable);}
+export function hudMore(){return HUD_MORE;}

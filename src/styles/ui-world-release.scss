@@ -1,0 +1,62 @@
+/* UI 2.2–2.5: adaptive workspaces; never scale the entire UI with CSS transforms. */
+.overlay-panel.fullscreen-menu {background:radial-gradient(ellipse at 18% 0%,#264b51 0,transparent 45%),radial-gradient(ellipse at 90% 25%,#263d4d 0,transparent 45%),#0c202a;padding-inline:clamp(12px,2vw,36px);}
+.fullscreen-menu .overlay-head{border-bottom:1px solid #b99d63;border-radius:0 0 16px 16px;box-shadow:0 5px 25px #0005;background:#0d2632f5;}
+.fullscreen-menu .overlay-head h2{color:#f5dc9e;letter-spacing:.025em;}
+.fullscreen-menu:not(.collection-panel):not(.bestiary-panel)>:not(.overlay-head){max-width:none;}
+.fullscreen-menu .collection-body,.fullscreen-menu .collection-detail,.fullscreen-menu .bestiary-grid{max-width:none;}
+.fullscreen-menu .collection-filters{padding:12px;border:1px solid #c1a56a55;background:#0f2834;border-radius:14px;grid-template-columns:minmax(180px,1.3fr) repeat(2,minmax(0,1fr));gap:10px;}
+.fullscreen-menu .collection-filters>input{grid-column:auto;align-self:end;}
+.fullscreen-menu .collection-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.fullscreen-menu .collection-filters>.collection-team-filter{grid-column:auto;}
+.fullscreen-menu .collection-count{grid-column:2/-1;}
+.fullscreen-menu .compact-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;}
+.fullscreen-menu .compact-cards .summon-card-portrait{height:clamp(190px,29vh,330px);aspect-ratio:auto;object-fit:contain;background:#0d2028;}
+.fullscreen-menu .compact-cards .summon-card-art .beast-art{height:clamp(190px,29vh,330px);aspect-ratio:auto;}
+.fullscreen-menu .compact-cards .summon-card-title strong{min-height:2.4em;font-size:clamp(14px,1vw,17px);}
+.fullscreen-menu .compact-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.fullscreen-menu .compact-card-actions button{white-space:normal;min-height:36px;font-size:12px;}
+.squad-workspace{display:grid;grid-template-columns:minmax(0,2fr) minmax(210px,1fr);gap:16px;align-items:center;margin-bottom:16px;}
+.squad-roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.squad-slot{display:grid;grid-template-columns:1fr auto;gap:8px;border:1px solid #b49b65;border-radius:14px;background:linear-gradient(145deg,#24474e,#0b2533);padding:10px;min-width:0;}
+.squad-slot-active{outline:2px solid #ffdc91;box-shadow:0 0 18px #e9c57955;}
+.squad-slot-head,.squad-card-open,.squad-empty{grid-column:1/-1;}
+.squad-slot-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;color:#f2d89e;font-size:12px;}
+.squad-card-open{padding:0;border:0;background:transparent;text-align:left;min-width:0;}
+.squad-card-open .summon-card{grid-template-columns:minmax(90px, .7fr) minmax(0,1fr);align-content:start;}
+.squad-card-open .summon-card-brand,.squad-card-open .summon-card-title{grid-column:2;}
+.squad-card-open .summon-card-art{grid-column:1;grid-row:1/4;}
+.squad-card-open .summon-card-portrait{height:clamp(110px,18vh,180px);object-fit:contain;aspect-ratio:auto;}
+.squad-card-open .summon-card-stats{grid-column:2;}
+.squad-empty{display:grid;place-content:center;min-height:140px;text-align:center;border:1px dashed #b49b65;color:#dcc795;}
+.squad-instruction{padding:16px;border-left:2px solid #b49b65;color:#e5d5ad;}
+.squad-instruction p{line-height:1.55;}
+.beast-workspace{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.5fr);gap:clamp(12px,2vw,28px);align-items:start;}
+.beast-workspace>.collection-featured-card,.fullscreen-menu .beast-workspace>.collection-featured-card:has(.summon-card-compact){width:100%;max-width:none;margin:0;}
+.fullscreen-menu .beast-workspace .summon-card-full{grid-template-columns:minmax(0,1fr);grid-template-areas:'brand' 'title' 'art' 'stats' 'details';}
+.beast-workspace .summon-card-portrait{height:clamp(240px,38vh,450px);aspect-ratio:auto;object-fit:contain;}
+.beast-workspace-content{min-width:0;display:grid;gap:10px;border:1px solid #b49b6550;border-radius:16px;padding:clamp(10px,1.3vw,20px);background:#102c38;}
+.beast-workspace-content .beast-talents{width:100%;max-width:none;margin:0;}
+.beast-workspace-content .gear-slots{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));}
+.fullscreen-menu .inventory-browser-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px;}
+.fullscreen-menu .inventory-browser-grid .item-card{border-color:#bca16a60;padding:14px;min-height:105px;background:linear-gradient(140deg,#1b3c48,#122b36);}
+.fullscreen-menu .item-toolbar{background:#102c38;border-color:#bca16a60;border-radius:14px;padding:14px;}
+.fullscreen-menu .forge-recipes,.merchant-workspace .shop-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;align-items:start;}
+.merchant-workspace .shop-list>.inventory-summary,.merchant-workspace .shop-list>.market-quantity,.merchant-workspace .shop-list>p{grid-column:1/-1;}
+.merchant-workspace .shop-item{display:grid;gap:10px;border:1px solid #bca16a60;border-radius:12px;padding:14px;}
+.fullscreen-menu .city-speaker,.fullscreen-menu .smith-dialog{max-height:none;}
+.fullscreen-menu .bestiary-detail{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;padding:20px;}
+.fullscreen-menu .bestiary-detail>.bestiary-art{grid-row:span 4;height:230px;}
+.fullscreen-menu .bestiary-detail h4{grid-column:1/-1;border-bottom:1px solid #bca16a60;padding-bottom:8px;}
+.fullscreen-menu .bestiary-detail .bestiary-line{min-width:0;}
+.fullscreen-menu .bestiary-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));}
+.fullscreen-menu.quest-journal>.journal-layout,.fullscreen-menu.world-map-panel>:not(.overlay-head){max-width:none;}
+.fullscreen-menu.tower-travel-panel .tower-floor-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;}
+.fullscreen-menu.tower-travel-panel .tower-floor-row{min-height:104px;padding:16px;border-color:#bca16a77;border-radius:12px;background:linear-gradient(140deg,#21424e,#102733);}
+.fullscreen-menu.tower-travel-panel .tower-exit-button{display:block;width:100%;margin-inline:auto;}
+.fullscreen-menu.settings-panel .settings-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.settings-section{display:flex;flex-direction:column;gap:12px;min-width:0;align-items:stretch;border:1px solid #bca16a60;padding:18px;border-radius:14px;background:#102d38;}
+.settings-section h3{margin:0;color:#f1d59b;font-family:Georgia,serif;font-size:22px;}
+.settings-section label{min-width:0;overflow-wrap:anywhere;}
+.settings-section input[type=file]{width:100%;max-width:100%;}
+@media(max-width:1050px){.fullscreen-menu .collection-filters{grid-template-columns:repeat(2,minmax(0,1fr));}.fullscreen-menu .collection-filters>input{grid-column:1/-1;}.squad-workspace{grid-template-columns:1fr;}.squad-instruction{padding:8px 12px;}.fullscreen-menu.settings-panel .settings-columns{grid-template-columns:repeat(2,minmax(0,1fr));}.settings-section:last-child{grid-column:1/-1;}}
+@media(max-width:680px){.fullscreen-menu .collection-filters,.beast-workspace,.fullscreen-menu .bestiary-detail,.fullscreen-menu.settings-panel .settings-columns{grid-template-columns:1fr;}.fullscreen-menu .collection-count{grid-column:1/-1;}.fullscreen-menu .compact-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:7px;}.squad-roster{grid-template-columns:1fr;}.fullscreen-menu .bestiary-detail>.bestiary-art{grid-row:auto;}.fullscreen-menu .compact-cards .summon-card-portrait{height:210px;}.settings-section:last-child{grid-column:auto;}}

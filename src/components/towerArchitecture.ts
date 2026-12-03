@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {TOWER_BACKDROP_SPAN,towerBackdropPlan} from './worldBackdrop.ts';
 import {towerWalkable,type TowerLayout,type TowerRoom} from '../game/towerLayout.ts';
 import type {Obstacle,Point} from '../game/world.ts';
 
@@ -163,8 +164,6 @@ export function makeTowerArchitecture(layout:TowerLayout,options:TowerArtOptions
 
  const gate=(p:Point,color:number,up:boolean)=>{
   const material=new THREE.MeshBasicMaterial({color});
-  const marker=new THREE.Mesh(new THREE.RingGeometry(1.03,1.17,36),material);
-  marker.position.set(p.x,.029,p.z);marker.rotation.x=-Math.PI/2;group.add(marker);
   const depth=up?-1:1;
   for(const side of [-1,1]){
    trimBoxes.push([.28,2.7,.34,p.x+side*1.28,1.35,p.z+depth*.45]);
@@ -186,5 +185,47 @@ export function makeTowerArchitecture(layout:TowerLayout,options:TowerArtOptions
  }
  boxBatch(group,floorBoxes,floor);boxBatch(group,passageBoxes,darkFloor);
  boxBatch(group,wallBoxes,stone,true);boxBatch(group,trimBoxes,trim);boxBatch(group,lightBoxes,bright);
+ return group;
+}
+
+// A lower architectural gallery gives the playable floor a physical setting.
+// Tall scenery is only behind the playable north boundary; no foreground roof or collision.
+export function makeTowerBackdrop(limit:number,stoneColor:number,glowColor:number,paving:THREE.Texture,masonry:THREE.Texture,quality:'low'|'standard'):THREE.Group{
+ const group=new THREE.Group(),plan=towerBackdropPlan(limit);
+ const floorMap=paving.clone();floorMap.repeat.set(TOWER_BACKDROP_SPAN/5,TOWER_BACKDROP_SPAN/5);floorMap.needsUpdate=true;
+ // The caller tracks original textures; cloned texture is registered on group for cleanup.
+ group.userData.backdropTextures=[floorMap];
+ const base=new THREE.Mesh(new THREE.PlaneGeometry(TOWER_BACKDROP_SPAN,TOWER_BACKDROP_SPAN),new THREE.MeshStandardMaterial({color:new THREE.Color(stoneColor).lerp(new THREE.Color(0x647078),.34),map:floorMap,roughness:.96}));
+ base.rotation.x=-Math.PI/2;base.position.y=plan.baseY;base.receiveShadow=true;group.add(base);
+ const stone=new THREE.MeshStandardMaterial({color:new THREE.Color(stoneColor).lerp(new THREE.Color(0x596573),.2),map:masonry,roughness:.94});
+ const trim=new THREE.MeshStandardMaterial({color:new THREE.Color(stoneColor).lerp(new THREE.Color(0xa6a19a),.35),roughness:.85});
+ const magic=new THREE.MeshStandardMaterial({color:glowColor,emissive:glowColor,emissiveIntensity:.42,roughness:.75});
+ const blocks:Box[]=[],edges:Box[]=[],runes:Box[]=[],recesses:Box[]=[];
+ const e=plan.edge,y=plan.baseY,z=plan.rear;
+ // A continuous foundation and low balustrades frame the cutaway without occluding actors.
+ const foundationSpan=2*e+3,foundationMap=paving.clone();foundationMap.repeat.set(foundationSpan/5,foundationSpan/5);foundationMap.needsUpdate=true;group.userData.backdropTextures.push(foundationMap);
+ const foundation=new THREE.Mesh(new THREE.BoxGeometry(foundationSpan,.65,foundationSpan),new THREE.MeshStandardMaterial({color:new THREE.Color(stoneColor).lerp(new THREE.Color(0x68737c),.46),map:foundationMap,roughness:.94}));foundation.position.y=y+.32;foundation.receiveShadow=true;group.add(foundation);
+ // Repeated wall bays maintain the stone texture scale instead of stretching it over the whole hall.
+ const wallSpan=2*e+5,bays=Math.ceil(wallSpan/6),bayWidth=wallSpan/bays;
+ for(let i=0;i<bays;i++)blocks.push([bayWidth+.015,4.6,.8,-wallSpan/2+(i+.5)*bayWidth,y+2.3,z-1.6]);
+ for(const x of [-e,e]){
+  blocks.push([.65,.85,2*e,x,y+.42,0]);edges.push([.90,.15,2*e,x,y+.87,0]);
+  for(let zz=-e+2;zz<e;zz+=5){blocks.push([.9,1.35,.9,x,y+.67,zz]);edges.push([1.13,.14,1.13,x,y+1.4,zz]);}
+ }
+ for(const x of plan.columns){
+  blocks.push([1.1,4.8,1.2,x,y+2.4,z]);edges.push([1.5,.32,1.5,x,y+.16,z],[1.55,.3,1.45,x,y+4.65,z]);
+  runes.push([.24,1.2,.09,x,y+2.9,z+.66]);
+ }
+ edges.push([2*e+5,.3,1.1,0,y+4.8,z]);
+ const archGeometry=new THREE.TorusGeometry(2.38,.13,5,quality==='low'?10:20,Math.PI);
+ for(let i=1;i<plan.columns.length;i++){
+  const x=(plan.columns[i]+plan.columns[i-1])/2;
+  const arch=new THREE.Mesh(archGeometry,trim);arch.position.set(x,y+2.25,z+.15);group.add(arch);
+  edges.push([.22,2.1,.3,x-2.38,y+1.15,z+.15],[.22,2.1,.3,x+2.38,y+1.15,z+.15]);
+  recesses.push([3.65,2.7,.12,x,y+1.85,z-1.08]);
+  runes.push([.20,.85,.10,x,y+2.65,z-.96]);
+ }
+ if(plan.columns.length<2)archGeometry.dispose();
+ boxBatch(group,blocks,stone);boxBatch(group,edges,trim);boxBatch(group,recesses,new THREE.MeshStandardMaterial({color:new THREE.Color(stoneColor).multiplyScalar(.42),roughness:1}));boxBatch(group,runes,magic);
  return group;
 }

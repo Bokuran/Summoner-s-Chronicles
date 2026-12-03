@@ -81,6 +81,15 @@ export function toggleSquad(team: BeastId[], id: BeastId, cards: readonly string
         return roster.length > 1 ? roster.filter(x => x !== id) : roster;
     return roster.length < SQUAD_LIMIT ? [...roster, id] : roster;
 }
+// Atomic roster replacement from the squad workspace. No intermediate empty team.
+export function replaceSquadMember(team: readonly BeastId[], slot: number, id: BeastId, cards: readonly string[]): BeastId[] {
+    const roster = normalizeSquad(team);
+    if (!Number.isInteger(slot) || slot < 0 || slot >= SQUAD_LIMIT || slot > roster.length || !cards.includes(id) || roster.includes(id))
+        return roster;
+    if (slot === roster.length)
+        return [...roster, id];
+    return roster.map((member, index) => index === slot ? id : member);
+}
 export function leadTeam(team: BeastId[], id: BeastId): BeastId[] { return team.includes(id) && team[0] !== id ? [id, ...team.filter(x => x !== id)] : team; }
 export const ELEMENT_NAMES: Record<Element, string> = { water: 'Вода', nature: 'Природа', fire: 'Огонь', lightning: 'Молния', earth: 'Земля', air: 'Воздух' };
 export const WINS: Record<Element, readonly Element[]> = { water: ['fire', 'earth'], fire: ['nature', 'air'], nature: ['water', 'lightning'], lightning: ['water', 'air'], earth: ['lightning', 'fire'], air: ['earth', 'nature'] };
@@ -273,6 +282,22 @@ function tick(team: FighterState[]): FighterState[] {
 function replace(team: FighterState[], f: FighterState): FighterState[] { return team.map(x => x.id === f.id ? f : x); }
 export function freshTactics(b: Battle): Tactics { return { allies: Object.fromEntries(b.team.map(f => [f.id, emptyCombat()])), enemy: emptyCombat(), enemyEnergy: START_ENERGY, enemyCd: {} }; }
 function copyTactics(b: Battle): Tactics { const t = b.tactics ?? freshTactics(b); return { allies: Object.fromEntries(b.team.map(f => [f.id, { ...(t.allies[f.id] ?? emptyCombat()) }])), enemy: { ...t.enemy }, enemyEnergy: t.enemyEnergy, enemyCd: { ...t.enemyCd } }; }
+// Future resurrection hook: only an explicit, paid resolver action may call this.
+// Not connected to any current move, UI command, consumable or enemy AI.
+export function reviveDuoAlly(b: Battle, casterId: BeastId, targetId: BeastId, fraction: number): Battle {
+    if (!b.duo || b.status !== 'active' || b.enemyHp <= 0 || casterId === targetId || !Number.isFinite(fraction) || fraction <= 0 || fraction > 1 || !b.team.some(f => f.id === casterId && f.hp > 0))
+        return b;
+    const target = b.team.find(f => f.id === targetId && f.hp === 0);
+    if (!target)
+        return b;
+    const t = copyTactics(b), prior = t.allies[targetId] ?? emptyCombat();
+    // Do not reset one-use passive or protection lockouts; no free energy/CD.
+    t.allies[targetId] = { ...emptyCombat(), used: prior.used, freezeLock: prior.freezeLock, ...(prior.shieldLock ? { shieldLock: prior.shieldLock } : {}) };
+    const hp = Math.max(1, Math.min(target.beast.hp, Math.round(target.beast.hp * fraction)));
+    const team = replace(b.team, { ...target, hp, energy: 0 });
+    const deployed = b.deployed.includes(targetId) ? b.deployed : [...b.deployed, targetId];
+    return sync({ ...b, tactics: t, deployed, log: [...b.log, `${target.beast.name}: воскрешение, ${hp} HP.`].slice(-100) }, team);
+}
 // Select once from the public pre-round state. No reading the player's chosen action.
 // First two encounters deliberately teach basics; later foes evaluate their own kit.
 export function plannedEnemyAction(b: Battle): PlayableAction {

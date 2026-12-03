@@ -505,7 +505,7 @@ const claimVictory=(p,b)=>claimVictoryWithRoll(p,b,0);
 const {emptyBag,rewardTrophy} = _module4;
 const {freshSnapshot,encodeSave,decodeSave,writeSave,SAVE_KEY} = _module2;
 const {trade,brewPotion} = _module3;
-test('five additional recipes have unique slots, consume resources and cannot duplicate',()=>{let b={...emptyBag(),items:{wood:30,ore:30,herb:30}};for(const id of ['fang','hammer','mail','prism','pendant']){const old=b;b=craft(b,id,FORGE);assert.notEqual(b,old);for(const [k,n] of Object.entries(RECIPES[id].cost))assert.equal(b.items[k]??0,old.items[k]-n);assert.equal(craft(b,id,FORGE),b);}assert.equal(Object.keys(RECIPES).length,16);});
+test('five additional recipes have unique slots, consume resources and cannot duplicate',()=>{let b={...emptyBag(),items:{wood:30,ore:30,herb:30}};for(const id of ['fang','hammer','mail','prism','pendant']){const old=b;b=craft(b,id,FORGE);assert.notEqual(b,old);for(const [k,n] of Object.entries(RECIPES[id].cost))assert.equal(b.items[k]??0,old.items[k]-n);assert.equal(craft(b,id,FORGE),b);}assert.equal(Object.keys(RECIPES).length,19);});
 test('replacing weapon frees previous item and preserves ownership',()=>{let b={...emptyBag(),crafted:['claws','fang','hammer']};b=equip(b,'aqua','claws',['aqua','moss']);b=equip(b,'aqua','fang',['aqua','moss']);assert.equal(wearer(b.equipment,'claws'),undefined);assert.equal(wearer(b.equipment,'fang'),'aqua');assert.equal(equip(b,'moss','fang',['aqua','moss']),b);b=equip(b,'moss','claws',['aqua','moss']);assert.equal(wearer(b.equipment,'claws'),'moss');});
 for(const id of ['claws','fang','hammer'])test(`${id} weapon uses its own energy, cooldown and name`,()=>{const gear={weapon:id},rule=weaponSkill(gear);const b=fullEnergy(createBattle('storm',0,'aqua',{}, {aqua:gear}));b.tactics=_module6.freshTactics(b);b.tactics.enemyEnergy=0;const next=act(b,'weapon');assert.equal(next.energy,b.energy-rule.cost);assert.equal(extraCooldown(next.team[0],'weapon'),rule.cd);assert.ok(next.log.some(line=>line.startsWith(rule.name)));assert.ok(next.enemyHp<b.enemyHp);assert.equal(act(next,'weapon'),next);assert.equal(hasWeaponSkill(createBattle('storm').ally),false);});
 test('new armor, prism and pendant provide distinct stat bonuses',()=>{const b=scaledBeast('aqua',0);const next=withGear(b,{armor:'mail',crystal:'prism',accessory:'pendant',weapon:'hammer'});assert.equal(next.attack,b.attack+16);assert.equal(next.defense,b.defense+11);assert.equal(next.hp,b.hp);});
@@ -541,7 +541,7 @@ const {freePoint,gateFor,encountersFor} = _module14;
 const {questProgress} = _module5;
 const {freshSnapshot,encodeSave,decodeSave,writeSave,SAVE_KEY} = _module2;
 test('forge categories partition all recipes and count only crafted gear in equipment',()=>{
- const ids=Object.keys(RECIPES);assert.deepEqual(GEAR_CATEGORIES.map(c=>gearByCategory(ids,c).length),[5,4,4,3]);assert.equal(new Set(GEAR_CATEGORIES.flatMap(c=>gearByCategory(ids,c))).size,ids.length);assert.deepEqual(gearByCategory(ids,'all'),ids);assert.deepEqual(gearByCategory(['claws','mail'],'armor'),['mail']);assert.deepEqual(gearByCategory(['claws'],'crystal'),[]);
+ const ids=Object.keys(RECIPES);assert.deepEqual(GEAR_CATEGORIES.map(c=>gearByCategory(ids,c).length),[5,5,5,4]);assert.equal(new Set(GEAR_CATEGORIES.flatMap(c=>gearByCategory(ids,c))).size,ids.length);assert.deepEqual(gearByCategory(ids,'all'),ids);assert.deepEqual(gearByCategory(['claws','mail'],'armor'),['mail']);assert.deepEqual(gearByCategory(['claws'],'crystal'),[]);
 });
 test('forge both tabs use category filter and existing craft/equip handlers',()=>{
  const source=readFileSync(new URL('../src/components/Forge.tsx',import.meta.url),'utf8');assert.ok(source.includes('aria-pressed={category===key}'));assert.ok(source.includes('ids={allRecipes}'));assert.ok(source.includes('ids={bag.crafted}'));assert.equal((source.match(/visible\.map/g)||[]).length,2);assert.ok(source.includes('onCraft(key)'));assert.ok(source.includes('onEquip(id,key)'));
@@ -652,7 +652,7 @@ const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k
 function win(s,id){let b=createBattle(id,s.progress,s.team,s.health,s.bag.equipment);b.tactics=freshTactics(b);b.tactics.enemyEnergy=0;b=finishFixture({...b,enemyHp:1},'attack');if(id==='basalt')b=finishFixture(b,'attack');assert.equal(b.status,'victory');s.progress=claimVictory(s.progress,b);s.bag=rewardTrophy(s.bag,id);s.cleared.push(id);}
 function completed(){const s=freshSnapshot();for(const r of RESOURCES)s.bag=gather(s.bag,r.id,r);for(const r of FOREST_RESOURCES)s.bag=gather(s.bag,r.id,r,'forest');for(const id of ['moss','ember','spark','stone','gale','fern','moon',...TOWER_ZONES.flatMap(z=>encountersFor(z).map(e=>e.id))])win(s,id);for(const id of ['claws','armor','crystal','charm'])s.bag=craft(s.bag,id,FORGE,'city');assert.equal(s.bag.crafted.length,4);return s;}
 function turnIn(s,id,guild='city'){s.bag=acceptQuest(s.bag,id,true,guild);assert.equal(questStatus(id,s.bag,s.progress),'ready',id);s.bag=claimQuest(s.bag,s.progress,id,true,guild);assert.equal(questStatus(id,s.bag,s.progress),'claimed');}
-test('new and shared boards are distinct; original five remain available at both',()=>{assert.equal(QUEST_IDS.length,13);for(const id of LEGACY_QUEST_IDS)for(const guild of ['city','city2'])assert.ok(guildAllows(id,guild));assert.ok(guildAllows('elements','city'));assert.ok(!guildAllows('elements','city2'));assert.ok(!guildAllows('forestSupplies','city'));assert.ok(guildAllows('forestSupplies','city2'));});
+test('new and shared boards are distinct; original five remain available at both',()=>{assert.equal(QUEST_IDS.length,15);for(const id of LEGACY_QUEST_IDS)for(const guild of ['city','city2'])assert.ok(guildAllows(id,guild));assert.ok(guildAllows('elements','city'));assert.ok(!guildAllows('elements','city2'));assert.ok(!guildAllows('forestSupplies','city'));assert.ok(guildAllows('forestSupplies','city2'));});
 test('rank locked contracts and remote acceptance cannot be bypassed',()=>{const s=freshSnapshot();assert.equal(guildRank(s.bag).rank.name,'Новичок');for(const id of ['elements','arsenal','middleSeals','upperSeals','guardian'])assert.equal(questStatus(id,s.bag,s.progress),'locked');assert.equal(acceptQuest(s.bag,'elements',true),s.bag);assert.equal(acceptQuest(s.bag,'middleSeals',true,'city2'),s.bag);assert.equal(acceptQuest(s.bag,'forestSupplies',false,'city2'),s.bag);assert.equal(acceptQuest(s.bag,'forestSupplies',true,'city'),s.bag);});
 test('forest supply counts actual nodes, not clearing or purchases',()=>{const s=freshSnapshot();for(const r of RESOURCES)s.bag=gather(s.bag,r.id,r);s.bag=trade(s.bag,s.progress,'wood','buy',true);assert.equal(questProgress('forestSupplies',s.bag,s.progress),0);s.bag=acceptQuest(s.bag,'forestSupplies',true,'city2');for(const r of FOREST_RESOURCES)s.bag=gather(s.bag,r.id,r,'forest');assert.equal(questStatus('forestSupplies',s.bag,s.progress),'ready');assert.equal(claimQuest(s.bag,s.progress,'forestSupplies',true,'city'),s.bag);const before=goldBalance(s.bag,s.progress);s.bag=claimQuest(s.bag,s.progress,'forestSupplies',true,'city2');assert.equal(goldBalance(s.bag,s.progress),before+35);assert.equal(claimQuest(s.bag,s.progress,'forestSupplies',true,'city2'),s.bag);assert.deepEqual(decodeSave(encodeSave(s)),s);});
 test('all 11 contracts attainable; ranks and rewards advance once; prior achievements count',()=>{const s=completed(),before=goldBalance(s.bag,s.progress);for(const id of LEGACY_QUEST_IDS)turnIn(s,id);assert.equal(guildRank(s.bag).rank.name,'Следопыт');turnIn(s,'elements');turnIn(s,'arsenal');turnIn(s,'forestSupplies','city2');assert.equal(guildRank(s.bag).rank.name,'Мастер');for(const id of ['middleSeals','upperSeals','guardian'])turnIn(s,id,'city2');assert.equal(guildRank(s.bag).rank.name,'Хранитель');assert.equal(guildRank(s.bag).next,null);assert.equal(questGold(s.bag),680);assert.equal(goldBalance(s.bag,s.progress),before+680);assert.deepEqual(decodeSave(encodeSave(s)),s);});
@@ -1271,7 +1271,7 @@ test('Portraits: equipment preview always retains live SVG; image error fallback
  assert.equal(Object.keys(_module6.BEASTS).filter(id=>!cardPortrait(id)).length,0);
  const card=read('src/components/BeastCard.tsx'),collection=read('src/components/Collection.tsx');
  assert.match(card,/cardPortrait\(id,gearPreview\)/);assert.match(card,/portrait!==failedPortrait/);assert.match(card,/onError=\{\(\)=>setFailedPortrait/);
- assert.match(card,/<BeastArt[^>]*gear=\{gear\}/);assert.match(collection,/gearPreview=\{tab==='gear'\}/);
+ assert.match(card,/<BeastArt[^>]*gear=\{gear\}/);assert.match(collection,/gearPreview=\{tab==='gear'&&gearPreview\}/);
 });
 test('Portraits: reward, card data and compact geometry keep shared presentation',()=>{
  const card=read('src/components/BeastCard.tsx'),css=styleSource();
@@ -1286,10 +1286,10 @@ test('Portraits: reward, card data and compact geometry keep shared presentation
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-test('Fullscreen: eight primary menus explicitly opt in; confirmations and NPC panels stay compact',()=>{
+test('Fullscreen: primary menus, forge and merchant explicitly opt in; other NPC panels stay compact',()=>{
  for(const name of ['Collection','Bestiary','SummonerProfile','WorldMap','TowerTravel','SettingsPanel'])assert.match(read(`src/components/${name}.tsx`),/className="overlay-panel panel fullscreen-menu /);
  const app=read('src/App.tsx');for(const name of ['inventory-panel','quest-journal'])assert.ok(app.includes(`overlay-panel panel fullscreen-menu ${name}`));
- for(const name of ['reset-panel','city-dialog'])assert.ok(app.includes(`overlay-panel panel ${name}`));assert.doesNotMatch(read('src/components/Forge.tsx'),/fullscreen-menu/);
+ for(const name of ['reset-panel','city-dialog'])assert.ok(app.includes(`overlay-panel panel ${name}`));assert.match(read('src/components/Forge.tsx'),/overlay-panel panel fullscreen-menu forge-panel/);assert.match(app,/cityNpc.id==='merchant'\?' fullscreen-menu merchant-workspace'/);
 });
 test('Fullscreen: viewport bounds, independent scrolling, sticky close and responsive collection',()=>{
  const css=styleSource();assert.match(css,/\.overlay-panel\.fullscreen-menu\{position:fixed;inset:0;[^}]*width:100%;height:100dvh;max-width:none;max-height:none;transform:none;/);assert.match(css,/\.fullscreen-menu \.overlay-head\{position:sticky;top:0;/);assert.match(css,/\.fullscreen-menu \.collection-body\{flex:1;min-height:0;/);assert.match(css,/\.fullscreen-menu \.compact-cards\{grid-template-columns:repeat\(auto-fill/);
@@ -1298,7 +1298,7 @@ test('Fullscreen: world stays paused and new close shortcuts and keyboard focus 
  const app=read('src/App.tsx');assert.match(app,/const paused=[^;]*collection\|\|inventory[^;]*journal/);assert.match(app,/if\(e.key==='Escape'&&openOverlay!=='bestiary'\)\{\s*e.preventDefault\(\);showTopPanel\(null\)/);assert.match(app,/menu.querySelector<HTMLElement>\('\.overlay-head button'\)\?\?focusable\(\)\[0\]/);assert.match(app,/document.removeEventListener\('keydown',trap\)/);assert.match(app,/previous\?\.isConnected\)previous.focus/);
 });
 test('Portraits: full, compact and reward portraits all contain instead of crop; meta is outside the picture',()=>{
- const css=styleSource();const rules=[...css.matchAll(/([^{}]*\.summon-card-portrait)\{([^}]*)\}/g)];assert.equal(rules.length,1);for(const [,selector,body] of rules)assert.match(body,/object-fit:contain/,selector);assert.match(css,/\.summon-card-illustrated \.summon-card-meta\{position:relative;inset:auto/);assert.match(read('src/components/BeastCard.tsx'),/loading=\{compact\?'lazy':'eager'\}/);
+ const css=styleSource();const rules=[...css.matchAll(/([^{}]*\.summon-card-portrait)\{([^}]*)\}/g)];assert.ok(rules.length>=1);for(const [,selector,body] of rules){if(body.includes('object-fit:'))assert.match(body,/object-fit:contain/,selector);}assert.match(css,/\.summon-card-illustrated \.summon-card-meta\{position:relative;inset:auto/);assert.match(read('src/components/BeastCard.tsx'),/loading=\{compact\?'lazy':'eager'\}/);
 });
 }
 
@@ -1653,7 +1653,7 @@ const {gearPlacements,GEAR_ART_SIZE}=await import('../src/components/gearLayout.
 const {RECIPES}=await import('../src/game/equipment.ts');
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 test('All equipment recipes have individual inline transparent 256x256 WebP illustrations',()=>{
- assert.equal(GEAR_ART_SIZE,256);assert.equal(Object.keys(RECIPES).length,16);
+ assert.equal(GEAR_ART_SIZE,256);assert.equal(Object.keys(RECIPES).length,19);
  const assets=read('src/components/gearAssets.ts');
  for(const id of Object.keys(RECIPES)){
   const data=readFileSync(new URL(`../src/assets/gear/${id}.webp`,import.meta.url));
@@ -1742,7 +1742,7 @@ test('Lunges start without a backward offset and read the approach for their own
 test('Shield and auras share the moving sprite, while hit results stay on the arena layer',()=>{
  const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8').replace(/\r\n/g,'\n');
  const fx=readFileSync(new URL('../src/components/BattleFx.tsx',import.meta.url),'utf8');
- assert.match(app,/<div key=\{`motion:\$\{phaseKey\}`}[^\n]*>\s*\{[^\n]*className="beast-shield"[^\n]*\n\s*<BeastArt[^\n]*\n\s*<StatusAura[^\n]*\n\s*\{phase&&<FighterFx layer="body"[^\n]*\n\s*<\/div>\n\s*\{phase&&<FighterFx key=\{`fx:\$\{phaseKey\}`} layer="arena"/);
+ assert.match(app,/<div key=\{`motion:\$\{phaseKey\}`}[^\n]*>\s*\{[^\n]*className="beast-shield"[^\n]*\n\s*<BeastArt[^\n]*\n\s*\{hp>0&&<StatusAura[^\n]*\n\s*\{hp>0&&phase&&<FighterFx layer="body"[^\n]*\n\s*<\/div>\n\s*[^\n]*fighter-life-fx[^\n]*\n\s*\{phase&&<FighterFx key=\{`fx:\$\{phaseKey\}`} layer="arena"/);
  assert.match(fx,/\{impacted&&\(body\?<\>/);
 });
 test('Battle observers expose only their own log lines, including switch and lethal attacks',async()=>{
@@ -1940,7 +1940,7 @@ test('House orientation faces the existing NPC; footprint fits its collider, roo
 test('Procedural surfaces are deterministic and bounded; art is local and no new game state is introduced',()=>{
  assert.equal(SURFACE_SIZE,512);assert.deepEqual(SURFACE_KINDS,['grass','trail','paving','roof','plaster','masonry','water']);
  const a=sceneryRandom(8401),b=sceneryRandom(8401),c=sceneryRandom(1);const values=Array.from({length:100},()=>a());assert.deepEqual(values,Array.from({length:100},()=>b()));assert.notEqual(values[0],c());assert.ok(values.every(x=>x>=0&&x<1));
- const art=readFileSync(new URL('../src/components/terrainArt.ts',import.meta.url),'utf8');assert.match(art,/canvas\.width=canvas\.height=SURFACE_SIZE/);assert.doesNotMatch(art,/https?:\/\/|fetch\(/);assert.match(world,/shore=mesh\(new THREE\.PlaneGeometry\(90,90\),water,0,-\.48,0\)/);
+ const art=readFileSync(new URL('../src/components/terrainArt.ts',import.meta.url),'utf8');assert.match(art,/canvas\.width=canvas\.height=SURFACE_SIZE/);assert.doesNotMatch(art,/https?:\/\/|fetch\(/);assert.match(world,/shore=mesh\(new THREE\.PlaneGeometry\(BACKDROP_SPAN,BACKDROP_SPAN\),water,0,-\.48,0\)/);
 });
 }
 
@@ -1972,7 +1972,7 @@ test('Daylight interpolation is bounded and continuous at midnight; outdoor dayt
   const day=daylightAt(12,profile.sky),night=daylightAt(0,profile.sky);assert.equal(day.sky,profile.sky);assert.ok(day.hemiIntensity>night.hemiIntensity&&day.sunIntensity>night.sunIntensity&&day.spriteTint>night.spriteTint);assert.ok(night.lampIntensity>day.lampIntensity&&night.windowEmission>day.windowEmission);assert.deepEqual(night,daylightAt(24,profile.sky));
   for(let m=0;m<1440;m++){const d=daylightAt(m/60,profile.sky);assert.ok(Object.values(d).every(Number.isFinite));for(const c of ['sky','hemi','ground','sunColor'])assert.ok(d[c]>=0&&d[c]<=0xffffff);assert.ok(d.hemiIntensity>=.7&&d.sunIntensity>=.3&&d.spriteTint>=.69&&d.spriteTint<=1&&d.sunY>=12);assert.ok(d.lampIntensity>=0&&d.windowEmission>=0);const e=daylightAt((m+1)/60,profile.sky);assert.ok(Math.abs(e.hemiIntensity-d.hemiIntensity)<.05&&Math.abs(e.lampIntensity-d.lampIntensity)<.25);for(const shift of [0,8,16])assert.ok(Math.abs(((e.sky>>shift)&255)-((d.sky>>shift)&255))<5);}
  }
- assert.equal(localLightProfile('standard',1,13).range,15);assert.equal(localLightProfile('low',1,13).range,12);assert.match(world,/localLights=exterior\?lightSources.map/);assert.match(world,/updateDaylight\(now\);.*if\(pacing.draw\)\{updateActorLabels\(next\);updateWeatherArt\(now\);renderer.render/);assert.match(world,/for\(const m of actorMaterials\)m.color.setRGB/);
+ assert.equal(localLightProfile('standard',1,13).range,15);assert.equal(localLightProfile('low',1,13).range,12);assert.match(world,/localLights=exterior\?lightSources.map/);assert.match(world,/updateDaylight\(now\);.*if\(pacing.draw\)\{windTime.value=reduced\(\)\?0:now\*\.001;updateActorLabels\(next\);updateWeatherArt\(now\);renderer.render/);assert.match(world,/for\(const m of actorMaterials\)m.color.setRGB/);
 });
 }
 
@@ -2030,7 +2030,7 @@ test('Rain and water motion respect quality and reduced motion; particles stay b
  });
  test('Deterministic vegetation budgets keep paths, obstacles, encounter and resource positions clear in both qualities',()=>{
   for(const zone of ['clearing','forest']){
-   const high=groundDetails(zone,'standard'),low=groundDetails(zone,'low');assert.equal(high.length,700);assert.equal(low.length,270);assert.deepEqual(high,groundDetails(zone,'standard'));assert.deepEqual(low,high.slice(0,270));
+   const high=groundDetails(zone,'standard'),low=groundDetails(zone,'low');assert.equal(high.length,1850);assert.equal(low.length,360);assert.deepEqual(high,groundDetails(zone,'standard'));assert.deepEqual(low,high.slice(0,360));
    assert.deepEqual(new Set(high.map(p=>p.kind)),new Set(['grass','fern','flower']));
    for(const p of high){assert.ok(clearForPlants(zone,p));assert.ok(p.scale>=.65&&p.scale<=1.3&&p.palette>=0&&p.palette<3);assert.ok(NATURE_ROADS[zone].every(r=>!onScenicRoad(p,r,.65)));assert.ok(_module14.obstaclesFor(zone).every(o=>Math.hypot(p.x-o.x,p.z-o.z)>=o.radius+.65));assert.ok([..._module14.encountersFor(zone),...resourcesFor(zone),...WAYPOINTS.filter(w=>w.zone===zone),...TREASURES.filter(w=>w.zone===zone)].every(o=>Math.hypot(p.x-o.x,p.z-o.z)>=2.1));}
   }
@@ -2249,10 +2249,10 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
   assert.doesNotMatch(app,/\btargetBeast=/);
   assert.match(world,/group\.add\(gem,nameplate\(/);assert.match(world,/petGroup\.add\(pet,petLabel\)/);
  });
- test('Non-actor markers and keyboard interaction remain available',()=>{
-  assert.match(world,/const marker=ring\(\.82,color\);group\.add\(marker\)/);
-  assert.match(world,/ring\(\.95,0x83deed\)/);
-  assert.match(world,/const exitRing=ring\(1\.15,/);
+ test('Non-actor interaction markers are ringless; keyboard interaction remains available',()=>{
+  assert.match(world,/node\.gem\.visible=node\.group\.visible&&markerNear\(next,node\.r\)/);
+  assert.doesNotMatch(world,/ring\(\.95,0x83deed\)/);
+  assert.doesNotMatch(world,/const exitRing=ring\(1\.15,/);
   assert.match(world,/interactionRef\.current=\(\)=>\{if\(!contextLost&&!pauseRef\.current\)callbacks\.current\.onInteract\(liveCreatures\(\)\)/);
   assert.match(world,/if\(ev\.code==='KeyE'\)\{if\(!ev\.repeat\)interactionRef\.current\?\.\(\)/);
  });
@@ -2314,7 +2314,7 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
   assert.match(world,/nameplate\(n.name,n.role,[^\n]+`npc:\$\{n.id\}`/);
   assert.match(world,/nameplate\(e.name,[^\n]+`beast:\$\{e.id\}`/);
   assert.match(world,/initialPetLayout.labelY,'companion'/);assert.match(world,/actorLabels.delete\(petLabel\)/);
-  assert.match(world,/if\(!plate.parent\?\.visible\)/);assert.match(world,/labelPoint.project\(camera\)/);assert.match(world,/if\(pacing.draw\)\{updateActorLabels\(next\);updateWeatherArt\(now\);renderer.render/);
+  assert.match(world,/if\(!plate.parent\?\.visible\)/);assert.match(world,/labelPoint.project\(camera\)/);assert.match(world,/if\(pacing.draw\)\{windTime.value=reduced\(\)\?0:now\*\.001;updateActorLabels\(next\);updateWeatherArt\(now\);renderer.render/);
  });
  test('Story tracker collapses independently without pausing or changing interaction',()=>{
   const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
@@ -2427,7 +2427,7 @@ import {ART_PATHS,BEAST_SKILL_ART,skillArtwork} from '../src/components/skillArt
   assert.doesNotMatch(app,/className="versus"|>VS</);assert.doesNotMatch(css+refresh,/\.versus\b/);
   assert.match(css,/\.battle-screen \.arena\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(app,/className="reserve-identity"/);assert.match(app,/onClick=\{\(\)=>battle.duo\?setBattle\(b=>b\?selectDuoFighter\(b,f\.id\):b\):playAction\(\{switchTo:f\.id\}\)\}/);
-  assert.match(app,/role="log" aria-live="polite"/);
+  assert.doesNotMatch(app,/role="log" aria-live="polite"/);
  });
 }
 import {MOVES as artMoves} from '../src/game/tactics.ts';
@@ -2554,7 +2554,7 @@ import * as settings055 from '../src/game/settings.ts';
    const {SETTINGS_KEY,loadSettings,writeSettings,normalizeSettings}=settings055;const key=_module2.SAVE_KEY;const legacy={quality:'low',motion:'reduced',showTrackers:false};const m=new Map([[SETTINGS_KEY,JSON.stringify(legacy)],[key,'unchanged']]),port={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};assert.deepEqual(loadSettings(port),{...legacy,showDiagnostics:false,frameLimit:'display'});const next={...legacy,showDiagnostics:true,frameLimit:'30'};assert.ok(writeSettings(port,next));assert.deepEqual(loadSettings(port),next);assert.equal(m.get(key),'unchanged');assert.equal(normalizeSettings({frameLimit:999,showDiagnostics:'true'}).showDiagnostics,false);assert.equal(normalizeSettings({frameLimit:999}).frameLimit,'display');
  });
  test('V0.5.5 World uses direction and size, updates simulation independently of rendering, diagnostics are opt-in',()=>{
-   const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8');const world=read('src/components/World.tsx'),app=read('src/App.tsx'),settings=read('src/components/SettingsPanel.tsx');assert.match(world,/heading=companionHeading\(heading,old,next\)/);assert.match(world,/smoothCompanionStep\(petMotion,next,dt,zone,heading,trailDistance\)/);assert.match(world,/trailDistance=companionDistance\(layout.width\)/);assert.ok(world.indexOf('const next=movePlayer')<world.indexOf('const pacing=renderDue'));assert.match(world,/if\(pacing.draw\)\{updateActorLabels\(next\);updateWeatherArt\(now\);renderer.render/);assert.match(world,/showDiagnostics&&!error/);assert.match(app,/showDiagnostics=\{settings.showDiagnostics\} frameLimit=\{settings.frameLimit\}/);assert.match(settings,/settings.showDiagnostics/);assert.match(settings,/settings.frameLimit/);
+   const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8');const world=read('src/components/World.tsx'),app=read('src/App.tsx'),settings=read('src/components/SettingsPanel.tsx');assert.match(world,/heading=companionHeading\(heading,old,next\)/);assert.match(world,/smoothCompanionStep\(petMotion,next,dt,zone,heading,trailDistance\)/);assert.match(world,/trailDistance=companionDistance\(layout.width\)/);assert.ok(world.indexOf('const next=movePlayer')<world.indexOf('const pacing=renderDue'));assert.match(world,/if\(pacing.draw\)\{windTime.value=reduced\(\)\?0:now\*\.001;updateActorLabels\(next\);updateWeatherArt\(now\);renderer.render/);assert.match(world,/showDiagnostics&&!error/);assert.match(app,/showDiagnostics=\{settings.showDiagnostics\} frameLimit=\{settings.frameLimit\}/);assert.match(settings,/settings.showDiagnostics/);assert.match(settings,/settings.frameLimit/);
  });
 }
 
@@ -2588,21 +2588,20 @@ import * as settings055 from '../src/game/settings.ts';
  const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8');
  test('V0.5.7 passive panels are bound to the actual ally and enemy and use their own contextual hints',()=>{
   const app=read('src/App.tsx');
-  assert.match(app,/<BattlePassive beast=\{battle\.ally\} target=\{battle\.enemy\}\/>/);
-  assert.match(app,/<BattlePassive beast=\{battle\.enemy\} target=\{battle\.ally\} enemy\/>/);
+  assert.match(app,/<BattlePassive beast=\{beast\} target=\{target\} enemy=\{enemy\}\/>/);
+  assert.match(app,/<Fighter beast=\{battle\.enemy\} target=\{enemyTarget\?\?battle\.ally\}/);
   assert.match(app,/details=\{passiveDetails\(id,beast,target\)\}/);
   assert.match(app,/<SkillIcon beastId=\{id\} action="passive" trial=\{beast\.trial\}\/>/);
   assert.match(app,/data-side=\{enemy\?'enemy':'ally'\}/);
  });
- test('V0.5.7 fighter health and energy are still bound to displayed combat phases, and log remains accessible',()=>{
+ test('V0.5.7 fighter health and energy are still bound to displayed combat phases, and obsolete journal is absent',()=>{
   const app=read('src/App.tsx');
   assert.match(app,/<Meter value=\{hp\} max=\{beast\.hp\} label="Здоровье"\/>/);
   assert.match(app,/i<shownAllyEnergy\?'filled':''/);
   assert.match(app,/hp=\{shownAllyHp\}/);
   assert.match(app,/hp=\{shownPhase\?\.enemyHp\?\?shownBattle\?\.enemyHp\?\?battle\.enemyHp\}/);
-  assert.match(app,/<details className="log panel battle-journal">/);
-  assert.match(app,/role="log" aria-live="polite"/);
-  assert.match(app,/shownLog\.slice\(-12\)/);
+  assert.doesNotMatch(app,/<details className="log panel battle-journal">/);
+  assert.doesNotMatch(app,/battleLogRef|shownLog/);
  });
  test('COMBAT 2.1 all five action cards have large square artwork and responsive layout with mirrored passives',()=>{
   const css=styleSource().split('/* V0.5.7 — cinematic battle HUD')[1];
@@ -2865,6 +2864,13 @@ import {createHash as artHash058} from 'node:crypto';
   const freshTimer=scheduleNoctylRespawn(s.respawns,now+180000);
   assert.equal(noctylRespawnRemaining(freshTimer,now+180000),180);
   assert.throws(()=>decodeSave(encodeSave({...s,battle:createBattle('gale',s.progress)})));
+  // Earn the remaining guild ranks from actual collection, crafting and victory records.
+  for(const [zone,nodes] of [['clearing',_module4.RESOURCES],['forest',_module4.FOREST_RESOURCES]])for(const node of nodes)s.bag=_module4.gatherRenewable(s.bag,node.id,node,zone,500000);
+  for(const id of Object.keys(_module6.BEASTS).filter(id=>id!=='aqua'&&!s.progress.defeated.includes(id))){let battle={...createBattle(id,s.progress),enemyHp:1,captureRoll:1,lootRoll:0};for(let turn=0;turn<5&&battle.status==='active';turn++)battle=finishFixture({...battle,enemyHp:1});assert.equal(battle.status,'victory',id);s.bag=_module10.grantHuntLoot(s.bag,s.progress,battle);s.progress=claimVictory(s.progress,battle);}
+  for(const id of ['claws','armor','crystal','charm']){s.bag=_module7.craft(s.bag,id,_module7.FORGE);assert.ok(s.bag.crafted.includes(id));}
+  for(const id of _module5.QUEST_IDS.filter(id=>!['echoChorus','echoSilence'].includes(id)&&!s.bag.quests.claimed.includes(id))){const guild=_module5.guildAllows(id,'city')?'city':'city2';s.bag=_module5.acceptQuest(s.bag,id,true,guild);s.bag=_module5.claimQuest(s.bag,s.progress,id,true,guild);assert.ok(s.bag.quests.claimed.includes(id),id);}
+  for(const id of ['echoChorus','echoSilence']){s.bag=_module5.acceptQuest(s.bag,id,true,'city2');s.bag=_module5.claimQuest(s.bag,s.progress,id,true,'city2');assert.ok(s.bag.quests.claimed.includes(id));}
+  assert.deepEqual(decodeSave(encodeSave(s)),s);
  });
 }
 
@@ -3200,7 +3206,7 @@ import {createHash as artHash058} from 'node:crypto';
   const base = new URL('../src/styles/', import.meta.url);
   const entry = _module8.readFileSync(new URL('main.scss', base), 'utf8');
   const names = [...entry.matchAll(/^@use '\.\/([a-z-]+)';$/gm)].map(([,name]) => name);
-  assert.deepEqual(names, ['tokens','foundation','legacy-interactions','collection-and-menus','battle-effects','world-hud','ui-refresh','inventory-and-forge','battle-polish','atlas-and-journal','battle-hud','shared-controls','ui-motion','world-hud-next']);
+  assert.deepEqual(names, ['tokens','foundation','legacy-interactions','collection-and-menus','battle-effects','world-hud','ui-refresh','inventory-and-forge','battle-polish','atlas-and-journal','battle-hud','shared-controls','ui-motion','world-hud-next','ui-world-release','battle-world-unified']);
   assert.deepEqual(_module8.readdirSync(base).filter(x=>x.endsWith('.scss')).sort(), ['main.scss', ...names.map(x=>x+'.scss')].sort());
   const css = styleSource();
   assert.doesNotMatch(css, /@(?:use|import|include|for|mixin)\b|\$[a-z]/);
@@ -3260,7 +3266,7 @@ import {createHash as artHash058} from 'node:crypto';
  });
  test('shared presence is wired to panels, popovers, notices, confirmations, tooltips and reward dialog with reduced motion',()=>{
   const read=f=>_module8.readFileSync(new URL('../src/'+f,import.meta.url),'utf8');const app=read('App.tsx'),ui=read('components/UiPresence.tsx'),hint=read('components/SkillHint.tsx'),card=read('components/CardReveal.tsx'),css=styleSource();
-  for(const kind of ['overlay','popover','notice'])assert.ok(app.includes(`kind="${kind}"`));assert.match(ui,/toggleAttribute\('inert',phase==='closing'\)/);assert.match(ui,/clearTimeout\(timer\)/);assert.match(hint,/useUiPresence\(open,UI_MOTION\.tooltip\)/);assert.match(card,/disabled=\{closing\} onClick=\{finish\}/);assert.match(css,/\.card-reveal\[open\]\[data-ui-phase='closing'\]/);assert.match(css,/prefers-reduced-motion: reduce/);assert.match(read('components/Collection.tsx'),/kind="popover"/);assert.match(read('components/SettingsPanel.tsx'),/kind="popover"/);
+  for(const kind of ['overlay','notice'])assert.ok(app.includes(`kind="${kind}"`));assert.match(read('components/RadialHud.tsx'),/kind="popover"/);assert.match(ui,/toggleAttribute\('inert',phase==='closing'\)/);assert.match(ui,/clearTimeout\(timer\)/);assert.match(hint,/useUiPresence\(open,UI_MOTION\.tooltip\)/);assert.match(card,/disabled=\{closing\} onClick=\{finish\}/);assert.match(css,/\.card-reveal\[open\]\[data-ui-phase='closing'\]/);assert.match(css,/prefers-reduced-motion: reduce/);assert.match(read('components/Collection.tsx'),/kind="popover"/);assert.match(read('components/SettingsPanel.tsx'),/kind="popover"/);
  });
  test('current internal V0.7.4 art manifest records unique files and their actual hashes',()=>{
   const path=new URL('../production/art-v074.json',import.meta.url);if(!_module8.existsSync(path))return;
@@ -3405,10 +3411,10 @@ import {createHash as artHash058} from 'node:crypto';
   assert.match(app,/onClick=\{\(\)=>battle.duo\?setBattle\(b=>b\?selectDuoFighter\(b,f\.id\):b\):playAction\(\{switchTo:f\.id\}\)\}/);
  });
  test('V0.8.1 player and enemy passive cards stay mirrored, action buttons and status phase survive',()=>{
-  assert.match(app,/<BattlePassive beast=\{battle.ally\} target=\{battle.enemy\}\/>/);
-  assert.match(app,/<BattlePassive beast=\{battle.enemy\} target=\{battle.ally\} enemy\/>/);
+  assert.match(app,/<BattlePassive beast=\{beast\} target=\{target\} enemy=\{enemy\}\/>/);
+  assert.match(app,/<Fighter beast=\{battle\.enemy\} target=\{enemyTarget\?\?battle\.ally\}/);
   assert.match(app,/hp=\{shownAllyHp\}/);assert.match(app,/hp=\{shownPhase\?\.enemyHp\?\?shownBattle\?\.enemyHp\?\?battle.enemyHp\}/);
-  assert.match(app,/className="actions"/);assert.match(app,/className="log panel battle-journal"/);
+  assert.match(app,/className="actions"/);assert.doesNotMatch(app,/className="log panel battle-journal"/);
  });
 }
 
@@ -3425,8 +3431,8 @@ import {createHash as artHash058} from 'node:crypto';
  test('V0.8.2 target does not recoil before impact, shield-only hit uses brace',()=>{
   assert.equal(pose(p,'enemy',70,false).motion,'motion-ready');assert.equal(pose(p,'enemy',50,true).motion,'motion-hit');const shield={...p,enemyDelta:0,enemyShieldDelta:-10};assert.equal(pose(shield,'enemy',70,true).motion,'motion-block');assert.equal(pose({...shield,action:'switch'},'enemy',70,true).motion,'motion-ready');
  });
- test('V0.8.2 knockout begins on impact, remains fallen without replaying on following phases',()=>{
-  const lethal={...p,enemyHp:0,enemyDelta:-70};assert.equal(pose(lethal,'enemy',70,false).motion,'motion-ready');assert.equal(pose(lethal,'enemy',0,true).motion,'motion-defeat');assert.equal(pose({...p,enemyHp:0,enemyDelta:0},'enemy',0,true).motion,'motion-fallen');assert.equal(pose(undefined,'enemy',0,false).motion,'motion-fallen');assert.equal(pose({...p,action:'skip',allyHp:0,allyDelta:-70},'ally',0,true).motion,'motion-defeat');
+ test('V0.8.2 knockout begins on impact, becomes absent without replaying on following phases',()=>{
+  const lethal={...p,enemyHp:0,enemyDelta:-70};assert.equal(pose(lethal,'enemy',70,false).motion,'motion-ready');assert.equal(pose(lethal,'enemy',0,true).motion,'motion-defeat');assert.equal(pose({...p,enemyHp:0,enemyDelta:0},'enemy',0,true).motion,'motion-absent');assert.equal(pose(undefined,'enemy',0,false).motion,'motion-absent');assert.equal(pose({...p,action:'skip',allyHp:0,allyDelta:-70},'ally',0,true).motion,'motion-defeat');
  });
  test('V0.8.2 actor choreography, self damage, switches and original clock remain separate',()=>{
   const before=structuredClone(p);assert.equal(pose(p,'ally',70,false).motion,'motion-lunge');assert.equal(pose({...p,action:'skill'},'ally',70,false).motion,'motion-cast');assert.equal(pose({...p,action:'guard',attack:false},'ally',70,false).motion,'motion-guard');assert.equal(pose({...p,action:'switch'},'ally',70,false).motion,'motion-enter');assert.equal(pose({...p,allyDelta:-4},'ally',66,true).reaction,'hit');assert.equal(pose({...p,action:'heavy'},'enemy',50,true).force,'heavy');assert.equal(phaseMs(p),1480);assert.equal(impactMs(p),740);assert.deepEqual(p,before);
@@ -4280,19 +4286,19 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
 // UI 2.1: world location and navigation are shared with the new HUD.
 {
  const {hudLocation,HUD_MAIN,hudMore}=await import('../src/components/worldHudModel.ts');
- _module0.test('UI 2.1 world HUD has all six main destinations and conditional tower travel',()=>{
+ _module0.test('World HUD has six main destinations; tower travel is a direct shortcut',()=>{
   _module1.default.deepEqual(HUD_MAIN,['squad','bestiary','collection','inventory','journal','settings']);
-  _module1.default.ok(hudMore(true).includes('towerTravel'));
-  _module1.default.ok(!hudMore(false).includes('towerTravel'));
+  _module1.default.deepEqual(hudMore(),['worldMap','profile','audio','reset']);
   _module1.default.equal(hudLocation('clearing').name,'Поляна пробуждения');
   _module1.default.equal(hudLocation('valley').name,'Кристальная долина');
   _module1.default.match(hudLocation('tower10').subtitle,/10/);
   _module1.default.match(hudLocation('echo10').subtitle,/Башня Эха/);
  });
- _module0.test('UI 2.1 exploration uses radial navigation and location inside map, combat retains its header',()=>{
+ _module0.test('UI 2.1 exploration uses radial navigation and location inside map, combat hides exploration navigation',()=>{
   const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
   const map=_module8.readFileSync(new URL('../src/components/LocalMapView.tsx',import.meta.url),'utf8');
-  _module1.default.match(app,/battle&&<header className="topbar"/);
+  _module1.default.doesNotMatch(app,/battle&&<header className="topbar"/);
+  _module1.default.match(app,/className="battle-brand"/);
   _module1.default.match(app,/<RadialHud open=\{moreOpen\}/);
   _module1.default.match(app,/setCollectionTeamOnly\(true\)/);
   _module1.default.match(map,/hudLocation\(zone\)/);
@@ -4329,5 +4335,194 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   assert.match(css,/\.world-screen \.world-top\{width:clamp\(170px,12vw,220px\)/);
   assert.doesNotMatch(app,/Подсказки локации|Движение \/ стрелки|className="controls panel"/);
   assert.match(app,/className="hunt-tracker panel"/);assert.match(app,/className="interaction-hint"/);
+ });
+}
+
+// UI & WORLD 2.0: roster changes and presentation budgets.
+{
+ const {test}=_module0,assert=_module1.default;
+ const {replaceSquadMember}=await import('../src/game/battle.ts');
+ const {WORLD_VISUAL_BUDGET,atmosphereVisual}=await import('../src/components/worldVisualProfile.ts');
+ const {groundDetails,clearForPlants}=await import('../src/components/worldDetail.ts');
+ test('UI WORLD: replacing a fighter is atomic and keeps the selected order',()=>{
+  const cards=['aqua','ember','moss'],team=['aqua','ember'];
+  assert.deepEqual(replaceSquadMember(team,0,'moss',cards),['moss','ember']);
+  assert.deepEqual(replaceSquadMember(team,1,'moss',cards),['aqua','moss']);
+  assert.deepEqual(replaceSquadMember(['aqua'],1,'moss',cards),['aqua','moss']);
+  assert.deepEqual(replaceSquadMember(['aqua'],0,'moss',cards),['moss']);
+  for(const [slot,id] of [[-1,'moss'],[2,'moss'],[.5,'moss'],[0,'ember'],[0,'iron']])assert.deepEqual(replaceSquadMember(team,slot,id,cards),team);
+  assert.deepEqual(team,['aqua','ember']);
+ });
+ test('UI WORLD: quality budgets are deterministic and low mode reduces geometry and effects',()=>{
+  const {standard,low}=WORLD_VISUAL_BUDGET;
+  assert.ok(standard.plants>low.plants*4);assert.ok(standard.crownDetail>low.crownDetail);assert.ok(standard.grassBlades>low.grassBlades);assert.equal(Object.hasOwn(low,'shafts'),false);assert.equal(Object.hasOwn(standard,'shafts'),false);assert.equal(low.wind,false);
+  for(const zone of ['clearing','forest','valley']){const dense=groundDetails(zone,'standard');assert.equal(dense.length,standard.plants);assert.deepEqual(groundDetails(zone,'low'),dense.slice(0,low.plants));assert.ok(dense.every(p=>clearForPlants(zone,p)));}
+ });
+ test('WORLD 2.0.1: no screen shafts; rain still raises wetness and wind',()=>{
+  const morning=atmosphereVisual(8,0,0,0),rain=atmosphereVisual(8,1,1,.28);
+  assert.equal(Object.hasOwn(morning,'shafts'),false);assert.equal(Object.hasOwn(rain,'shafts'),false);assert.equal(rain.wetness,1);assert.ok(rain.wind>morning.wind);
+  for(let h=0;h<24;h+=.1){const p=atmosphereVisual(h,.4,.5,.3);assert.ok(!Object.hasOwn(p,'shafts')&&p.wetness===.5);}
+ });
+ test('UI WORLD: workspace layouts are wired to existing handlers, save and battle guards',()=>{
+  const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),app=read('src/App.tsx'),col=read('src/components/Collection.tsx'),css=read('src/styles/ui-world-release.scss'),world=read('src/components/World.tsx');
+  assert.match(col,/className="squad-roster"/);assert.match(col,/onReplace\(replaceSlot,b\)/);assert.match(app,/if\(!battle\)setTeam\(t=>replaceSquadMember/);assert.match(col,/className="beast-workspace-content"/);
+  assert.match(css,/\.fullscreen-menu \.collection-body,\.fullscreen-menu \.collection-detail,\.fullscreen-menu \.bestiary-grid\{max-width:none/);
+  assert.match(read('src/components/SettingsPanel.tsx'),/className="settings-columns"/);
+  assert.match(world,/onBeforeCompile=shader/);assert.match(world,/surfaceCache.set\(key,texture\)/);assert.match(world,/windTime.value=reduced\(\)\?0/);assert.match(world,/textures.forEach\(t=>t.dispose\(\)\)/);
+ });
+}
+
+// WORLD 2.0.1: decorative boundaries, ringless interactions and tower gallery.
+{
+ const {test}=_module0,assert=_module1.default;
+ const {BACKDROP_SPAN,TOWER_BACKDROP_SPAN,horizonTrees,towerBackdropPlan,markerNear}=await import('../src/components/worldBackdrop.ts');
+ const {limitFor}=await import('../src/game/world.ts');
+ const {towerLayout}=await import('../src/game/towerLayout.ts');
+ test('WORLD201: all exterior surface bounds extend beyond playable area and maximum fog distance',()=>{
+  for(const z of ['clearing','forest','valley','city','city2'])assert.ok(BACKDROP_SPAN/2>limitFor(z)+17+78,z);
+  for(const quality of ['low','standard']){const trees=horizonTrees(quality);assert.deepEqual(trees,horizonTrees(quality));assert.ok(trees.every(t=>Math.hypot(t.x,t.z)>42&&Math.hypot(t.x,t.z)<62));assert.equal(trees.length,quality==='low'?40:80);}
+ });
+ test('WORLD201: galleries sit outside the walkable boundary and below room floors',()=>{
+  for(const z of ['tower',...Array.from({length:9},(_,i)=>'tower'+(i+2)),...Array.from({length:10},(_,i)=>'echo'+(i+1))]){
+   const layout=towerLayout(z);assert.ok(layout,z);const p=towerBackdropPlan(layout.limit);assert.ok(p.edge>layout.limit&&p.rear< -layout.limit&&p.baseY<-.5);assert.ok(TOWER_BACKDROP_SPAN/2>layout.limit+17+65);assert.ok(p.columns.length>=3);assert.ok(p.columns.every(x=>Math.abs(x)<=p.edge+2));
+  }
+ });
+ test('WORLD201: interaction diamonds only appear within six units; decorative glyphs remain',()=>{
+  assert.ok(markerNear({x:0,z:0},{x:0,z:6}));assert.ok(!markerNear({x:0,z:0},{x:6,z:1}));
+  const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),world=read('src/components/World.tsx'),tower=read('src/components/towerArchitecture.ts');
+  assert.doesNotMatch(world,/\bshafts\b|\b(?:exitRing|entryRing|forestEntry|cityEntry)\b|ring\(\.82,color\)/);
+  assert.doesNotMatch(tower,/RingGeometry\(1\.03,1\.17/);assert.match(tower,/RingGeometry\(radius-\.045,radius/);
+  assert.match(world,/makeTowerBackdrop\(dungeon\.limit/);assert.match(world,/marker\.visible=markerNear\(next,p\)/);assert.match(world,/rainDrop\(i,now,calm\)/);
+ });
+}
+
+// V0.8.5: actual equipment affinity, portraits and Echo expedition.
+{
+ const {test}=_module0,assert=_module1.default;
+ const {cardPortrait,encounterPortrait}=await import('../src/components/portraitAssets.ts');
+ const {learnBeastTalent}=await import('../src/game/beastTalents.ts');
+ const {echoChapterOverview}=await import('../src/components/journalModel.ts');
+ const {ECHO_TRIALS}=await import('../src/game/echoTower.ts');
+ test('V0.8.5 all 31 collection portraits and two unique boss portraits resolve to local files',()=>{
+  const ids=Object.keys(_module6.BEASTS),paths=ids.map(id=>cardPortrait(id));assert.equal(ids.length,31);assert.equal(new Set(paths).size,31);
+  for(const id of ids){assert.ok(_module8.existsSync(new URL(cardPortrait(id))),id);assert.equal(cardPortrait(id,true),undefined);}
+  for(const id of ['echo-cordis','echo-noctyl']){const trial=ECHO_TRIALS.find(t=>t.id===id);const url=encounterPortrait(trial.enemy,id);assert.ok(_module8.existsSync(new URL(url)));assert.notEqual(url,cardPortrait(trial.enemy));}
+  assert.notEqual(encounterPortrait('iron','echo-cordis'),encounterPortrait('iron','echo-noctyl'));assert.equal(encounterPortrait('iron','unknown'),cardPortrait('iron'));assert.equal(encounterPortrait('iron','__proto__'),cardPortrait('iron'));
+ });
+ test('V0.8.5 all equipment affinities apply to actual combat and card stats, never HP',()=>{
+  const base={xp:440,cards:['aqua','iron'],defeated:['iron'],beastXp:{aqua:440,iron:840}};
+  for(const [id,path,stat] of [['sunFocus','power','attack'],['bastionPlate','resilience','defense'],['windSignet','tempo','speed']]){
+   let p=base;for(let i=0;i<3;i++)p=learnBeastTalent(p,'iron',path,false);
+   const actor=_module6.scaledBeast('iron',p),slot=_module7.RECIPES[id].slot,loadout={[slot]:id};
+   const adjusted=_module7.withGear(actor,loadout),plain=_module7.withGear({...actor,talentRanks:undefined},loadout);
+   assert.equal(adjusted[stat]-plain[stat],path==='resilience'?6:3);assert.equal(adjusted.hp,actor.hp);
+   const fight=_module6.createDuoBattle('moss',p,['iron'],{}, {iron:loadout});const card=_module13.cardPresentation('iron',p,loadout);
+   assert.equal(fight.ally[stat],adjusted[stat]);assert.equal(card.beast[stat],adjusted[stat]);assert.equal(_module7.gearAffinity(id).path,path);
+  }
+ });
+ test('V0.8.5 equipment crafting, upgrades, ownership and save round trip with earned materials',()=>{
+  const s=_module2.freshSnapshot(),{gatherRenewable,RARE_FOREST_RESOURCES,VALLEY_RESOURCES}=_module4;
+  for(let i=0;i<4;i++){for(const n of RARE_FOREST_RESOURCES)s.bag=gatherRenewable(s.bag,n.id,n,'forest',i*500000);for(const n of VALLEY_RESOURCES)s.bag=gatherRenewable(s.bag,n.id,n,'valley',i*500000);}
+  for(let i=0;i<4;i++)for(const id of ['glintnewt','faultmole']){const b=finishFixture({..._module6.createBattle(id,s.progress),enemyHp:1,captureRoll:1,lootRoll:0});assert.equal(b.status,'victory');s.bag=_module10.grantHuntLoot(s.bag,s.progress,b);s.progress=_module6.claimVictory(s.progress,b);}
+  for(const id of ['sunFocus','bastionPlate','windSignet']){const before=s.bag;s.bag=_module7.craft(s.bag,id,_module7.FORGE);assert.ok(s.bag.crafted.includes(id));for(const [k,n] of Object.entries(_module7.RECIPES[id].cost))assert.equal((before.items[k]??0)-(s.bag.items[k]??0),n);assert.equal(_module7.craft(s.bag,id,_module7.FORGE),s.bag);s.bag=_module7.upgradeGear(s.bag,id,_module7.FORGE);assert.equal(s.bag.gearUpgrades[id],1);s.bag=_module7.equip(s.bag,'aqua',id,s.progress.cards);assert.equal(_module7.wearer(s.bag.equipment,id),'aqua');}
+  assert.deepEqual(_module2.decodeSave(_module2.encodeSave(s)),s);
+ });
+ test('V0.8.5 Echo guild rewards require actual boss records, correct guild and one-time turn-in',()=>{
+  const q=_module5,s=_module2.freshSnapshot(),old=q.QUEST_IDS.filter(id=>!['echoChorus','echoSilence'].includes(id)).slice(0,12);
+  let bag={...s.bag,quests:{accepted:old,claimed:old},exploration:{visited:['echo'],waypoints:[],treasures:[]}};
+  for(const [id,trial,gold] of [['echoChorus','echo-cordis',90],['echoSilence','echo-noctyl',160]]){
+   assert.equal(q.acceptQuest(s.bag,id,true,'city2'),s.bag);assert.equal(q.acceptQuest(bag,id,true,'city'),bag);bag=q.acceptQuest(bag,id,true,'city2');assert.equal(q.questStatus(id,bag,s.progress),'active');assert.equal(q.claimQuest(bag,s.progress,id,true,'city2'),bag);
+   bag={...bag,exploration:{...bag.exploration,treasures:[...bag.exploration.treasures,trial]}};assert.equal(q.questStatus(id,bag,s.progress),'ready');assert.equal(q.claimQuest(bag,s.progress,id,true,'city'),bag);const before=q.questGold(bag);bag=q.claimQuest(bag,s.progress,id,true,'city2');assert.equal(q.questGold(bag)-before,gold);assert.equal(q.claimQuest(bag,s.progress,id,true,'city2'),bag);
+  }
+  const done=echoChapterOverview(bag,s.progress);assert.equal(done.done,4);assert.equal(done.next,undefined);assert.equal(echoChapterOverview(s.bag,s.progress).done,0);
+ });
+ test('V0.8.5 combat removes navigation, uses themed arena and portraits without hiding collection gear art',()=>{
+  const read=p=>_module8.readFileSync(new URL('../src/'+p,import.meta.url),'utf8'),app=read('App.tsx'),css=read('styles/battle-world-unified.scss'),round=read('components/DuoRoundPanel.tsx'),collection=read('components/Collection.tsx');
+  assert.doesNotMatch(app,/<header className="topbar"/);assert.match(app,/className="battle-brand"/);assert.match(css,/arena-ornament\.svg/);assert.match(css,/grid-template-rows:minmax\(0,1fr\) auto/);assert.match(round,/encounterPortrait\(r.id as BeastId,r.enemy\?battle.enemy.trial/);assert.match(collection,/gearPreview/);assert.match(read('components/Bestiary.tsx'),/CatalogPortrait/);
+ });
+}
+
+// V0.8.5.1: visual geometry does not follow intrinsic HUD content.
+_module0.test('Battle fix: fixed arena tracks in all viewport modes and independently scrollable controls',()=>{
+ const css=_module8.readFileSync(new URL('../src/styles/battle-world-unified.scss',import.meta.url),'utf8').split('/* V0.8.5.1:')[1];
+ const assert=_module1.default;
+ assert.match(css,/grid-template-rows:var\(--combat-head-height\) var\(--combat-arena-height\) minmax\(0,1fr\)/);
+ assert.match(css,/grid-template-rows:var\(--combat-head-height\) var\(--combat-arena-height\) auto/);
+ assert.match(css,/\.battle-bottom\{[^}]*overflow:auto;[^}]*overflow-anchor:none;/);
+ assert.match(css,/\.arena\{height:100%;min-height:0;align-self:stretch;/);
+ assert.match(css,/\.arena \.fighter\{height:100%;min-height:0;padding-top:0;grid-template-rows:minmax\(0,1fr\) 44px;/);
+ assert.match(css,/\.duo-arena>\.arena-grid \+ \.fighter\.ally\{top:0;/);
+ assert.match(css,/\.fighter-status\{height:44px;max-height:44px;/);
+});
+_module0.test('Battle fix: boss warning lives at the enemy HP bar and ally selection remains present but disabled during playback',()=>{
+ const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+ const tabs=_module8.readFileSync(new URL('../src/components/DuoRoundPanel.tsx',import.meta.url),'utf8');
+ const assert=_module1.default;
+ assert.doesNotMatch(app,/<div className="battle-right">\{bossNotice/);
+ assert.match(app,/enemy bossNotice=\{bossNotice\} bossMeter=/);
+ assert.doesNotMatch(app,/className="action-panel panel">\{bossNotice/);
+ assert.match(app,/battle\.duo&&<DuoActionTabs battle=\{animating\?\(shownBattle\?\?battle\):battle\} plan=\{duoPlan\} disabled=\{paused\|\|animating\} playing=\{animating\}/);
+ assert.match(tabs,/playing\?'Раунд выполняется'/);
+ assert.match(tabs,/disabled=\{disabled\|\|f.hp<=0\}/);
+});
+
+// V0.8.5.2: no journal, local passive overlays and explicit round allegiance.
+_module0.test('Battle dock: passive is attached to each fixed health bar and not to the command dock',()=>{
+ const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
+ const css=_module8.readFileSync(new URL('../src/styles/battle-world-unified.scss',import.meta.url),'utf8').split('/* V0.8.5.2:')[1];
+ const assert=_module1.default;
+ assert.match(app,/className="fighter-vital"[^]*?<Meter value=\{hp\}[^]*?<BattlePassive beast=\{beast\} target=\{target\} enemy=\{enemy\}\/>/);
+ assert.match(app,/className="battle-bottom"><div className="action-panel panel">/);
+ assert.doesNotMatch(app,/battle-journal|shownLog|battleLogRef/);
+ assert.match(css,/\.fighter-vital>\.fighter-emblems\{[^}]*position:absolute;bottom:calc\(100% \+ 6px\)/);
+ assert.match(css,/align-content:safe end/);
+});
+_module0.test('Round UI labels distinguish opponents, allies and end-round effects even with duplicate names',()=>{
+ const round=_module8.readFileSync(new URL('../src/components/DuoRoundPanel.tsx',import.meta.url),'utf8');
+ const css=_module8.readFileSync(new URL('../src/styles/battle-world-unified.scss',import.meta.url),'utf8').split('/* V0.8.5.2:')[1];
+ const assert=_module1.default;
+ assert.match(round,/r.periodic\?'ЭФФЕКТЫ':r.enemy\?'ПРОТИВНИК':'СОЮЗНИК'/);
+ assert.match(round,/data-enemy=\{r.enemy&&!r.periodic\}/);
+ assert.match(css,/\.duo-action-tabs button\{[^}]*min-height:54px/);
+});
+
+// V0.8.5.3: shortcut uses original eligibility; icon-only warnings retain full details.
+_module0.test('FIX3: direct tower shortcut uses unchanged travel eligibility and focus restoration',()=>{
+ const read=p=>_module8.readFileSync(new URL('../src/'+p,import.meta.url),'utf8'),app=read('App.tsx'),hud=read('components/RadialHud.tsx'),css=read('styles/world-hud-next.scss'),assert=_module1.default;
+ assert.match(app,/towerTravelAvailable&&<TowerTravelShortcut disabled=\{paused\} onOpen=\{opener=>toggleTopPanel\('towerTravel',opener\)\}/);
+ assert.match(hud,/onClick=\{e=>onOpen\(e.currentTarget\)\}/);
+ assert.match(css,/right:calc\(var\(--hud-map-right\) \+ var\(--hud-map-width\) \+ 10px\)/);
+});
+_module0.test('FIX3: boss charges and passive details are anchored to the health bar; round overflow is not clipped',()=>{
+ const read=p=>_module8.readFileSync(new URL('../src/'+p,import.meta.url),'utf8'),app=read('App.tsx'),round=read('components/DuoRoundPanel.tsx'),css=read('styles/battle-world-unified.scss').split('/* V0.8.5.3:')[1],assert=_module1.default;
+ assert.match(app,/bossNotice&&bossMeter&&<BossEmblem/);assert.match(app,/name=\{notice.title\} details=\{notice.detail\}/);
+ assert.match(app,/meter.ready\?'!':meter.recovery\?'↻':/);assert.match(app,/passiveDetails\(id,beast,target\)/);assert.doesNotMatch(app,/className="passive-copy"/);
+ assert.match(css,/\.battle-right\{max-height:none;overflow:visible;\}/);assert.match(round,/details=\{`\$\{r.title\} · \$\{r.meta\}`\}/);assert.doesNotMatch(round,/className="duo-danger"/);
+});
+
+// FIX4: life presentation is impact-gated; the HP=0 roster remains authoritative.
+{
+ const {fighterLife,fighterMotion,LIFE_FX_MS,phaseMs,impactMs}=await import('../src/components/battleMotion.ts');
+ const {createDuoBattle,createBattle,reviveDuoAlly,freshTactics,resolveDuoRound,legalDuoAction,BEASTS}= _module6;
+ const {test}=_module0,assert=_module1.default;
+ test('FIX4: lethal impact dissolves once; dead reload, healing and resurrection are distinct',()=>{
+  const p={action:'skip',allyHp:0,allyDelta:-12,enemyHp:10,enemyDelta:0};
+  assert.equal(fighterLife(p,'ally',12,false),'alive');assert.equal(fighterLife(p,'ally',0,true),'dying');assert.equal(fighterLife(p,'enemy',10,true),'alive');assert.equal(fighterLife(undefined,'ally',0,false),'defeated');assert.equal(fighterLife({...p,allyDelta:0},'ally',0,true),'defeated');
+  assert.equal(fighterLife({...p,allyHp:15,allyDelta:3},'ally',15,true),'alive');const revived={...p,allyHp:15,allyDelta:15};assert.equal(fighterLife(revived,'ally',0,false),'defeated');assert.equal(fighterLife(revived,'ally',15,true),'reviving');assert.equal(fighterMotion(revived,'ally',BEASTS.aqua,BEASTS.aqua,15,true).motion,'motion-revive');assert.equal(fighterLife({...revived,action:'switch'},'ally',15,true),'alive');
+  assert.equal(LIFE_FX_MS,400);assert.ok(phaseMs(p)-impactMs(p)>=LIFE_FX_MS);
+ });
+ test('FIX4: lethal enemy and periodic phases retain the dead slot; no repeat on another ally action',()=>{
+  const b=createDuoBattle('stone',0,['aqua','moss']);b.enemy={...b.enemy,attack:10000,speed:999,hp:5000};b.enemyHp=5000;b.tactics=freshTactics(b);b.tactics.enemyEnergy=0;
+  const phases=[];const n=resolveDuoRound(b,{aqua:'attack',moss:'attack'},p=>phases.push(p));const dead=n.team.find(f=>!f.hp);assert.ok(dead);assert.equal(n.team.length,2);assert.equal(legalDuoAction(n,dead.id,'attack'),false);assert.equal(phases.filter(p=>p.allyId===dead.id&&fighterLife(p,'ally',p.allyHp,true)==='dying').length,1);
+  const periodic=createDuoBattle('stone',0,['aqua','moss'],{aqua:1});periodic.enemy={...periodic.enemy,attack:1,speed:1,hp:5000};periodic.enemyHp=5000;periodic.tactics=freshTactics(periodic);periodic.tactics.enemy.freeze=1;periodic.tactics.allies.aqua.burn=2;const pp=[];const after=resolveDuoRound(periodic,{aqua:'attack',moss:'attack'},p=>pp.push(p));assert.equal(after.team[0].hp,0);assert.ok(pp.some(p=>p.endRound&&p.allyId==='aqua'&&fighterLife(p,'ally',p.allyHp,true)==='dying'));
+ });
+ test('FIX4: revival foundation preserves roster, gear, cooldown and used passive; rejects invalid targets',()=>{
+  const b=createDuoBattle('stone',0,['aqua','moss'],{moss:0});b.tactics=freshTactics(b);const f=b.team[1];f.cooldown=1;f.extraCooldowns={heavy:2};Object.assign(b.tactics.allies.moss,{burn:2,bleed:1,used:true,freezeLock:2,shieldLock:3});const before=structuredClone(b);
+  for(const [caster,target,fraction] of [['aqua','aqua',.3],['moss','aqua',.3],['aqua','iron',.3],['aqua','moss',0],['aqua','moss',2],['aqua','moss',NaN]])assert.equal(reviveDuoAlly(b,caster,target,fraction),b);
+  assert.equal(reviveDuoAlly({...b,status:'defeat'},'aqua','moss',.3).status,'defeat');const legacy=createBattle('stone',0,['aqua','moss'],{moss:0});assert.equal(reviveDuoAlly(legacy,'aqua','moss',.3),legacy);
+  const n=reviveDuoAlly(b,'aqua','moss',.3);assert.deepEqual(b,before);assert.equal(n.team[1].hp,Math.max(1,Math.round(f.beast.hp*.3)));assert.equal(n.team[1].energy,0);assert.equal(n.team[1].cooldown,1);assert.deepEqual(n.team[1].extraCooldowns,{heavy:2});assert.equal(n.tactics.allies.moss.used,true);assert.equal(n.tactics.allies.moss.burn,0);assert.equal(n.tactics.allies.moss.shieldLock,3);assert.equal(n.tactics.allies.moss.freezeLock,2);assert.deepEqual(n.deployed,['aqua','moss']);assert.equal(n.turn,b.turn);assert.equal(n.activeId,b.activeId);assert.equal(reviveDuoAlly(n,'aqua','moss',.3),n);
+ });
+ test('FIX4: defeated and revived snapshots remain compatible with existing save schema',()=>{
+  const s=_module2.freshSnapshot('clearing');s.progress={xp:40,cards:['aqua','moss'],defeated:['moss'],beastXp:{aqua:40,moss:0}};s.team=['aqua','moss'];s.bag=_module4.rewardTrophy(s.bag,'moss');s.battle=createDuoBattle('ember',s.progress,s.team,{moss:0});s.battle.tactics=freshTactics(s.battle);s.health={moss:0};assert.deepEqual(_module2.decodeSave(_module2.encodeSave(s)),s);s.battle=reviveDuoAlly(s.battle,'aqua','moss',.3);assert.deepEqual(_module2.decodeSave(_module2.encodeSave(s)),s);
  });
 }

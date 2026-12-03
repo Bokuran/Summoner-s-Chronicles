@@ -115,7 +115,7 @@
 .motion-art .beast-art{display:block;width:100%;height:auto;max-height:100%;}
 .ally .motion-art{--advance:32px;--recoil:-12px}.enemy .motion-art{--advance:-32px;--recoil:12px}
 .motion-idle{animation:beast-breathe 2.8s ease-in-out infinite;}
-.motion-idle.fallen{animation:none;}
+
 .motion-lunge{animation:beast-lunge var(--battle-phase) linear both;}
 .motion-cast{animation:beast-cast var(--battle-phase) ease-in-out both;}
 .motion-guard{animation:beast-guard var(--battle-phase) ease-in-out both;}

@@ -1,0 +1,288 @@
+/* V0.8.5 battle shell: real controls, no exploration navigation. */
+@media(min-width:701px){.game-shell.in-battle{height:100dvh;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;}.game-shell.in-battle>.battle-screen{min-height:0;overflow-y:auto;}.game-shell.in-battle>footer{min-width:0;}}
+@media(max-width:700px){.game-shell.in-battle{height:auto;min-height:100dvh;display:flex;overflow:visible;}}
+.in-battle .battle-screen{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'head' 'arena' 'bottom';grid-template-rows:max-content minmax(290px,1fr) max-content;
+ min-height:calc(100dvh - 24px);padding:clamp(10px,1.3vw,24px);gap:clamp(6px,1vh,12px);
+ --battle-frame:#c6a363;--battle-surface:linear-gradient(145deg,#204653f5,#0b2531f5 65%,#0a1c26fa);
+ background:linear-gradient(180deg,#071d2788,transparent 35%,transparent 62%,#091e29ee 100%),url('../assets/arena-ornament.svg') center/100% 100% no-repeat,var(--arena-art) center/cover no-repeat;
+ background-color:#102c35;
+}
+.in-battle .battle-screen .battle-head{grid-area:head;display:grid;grid-template-columns:minmax(220px,310px) minmax(0,540px);justify-content:space-between;align-items:start;gap:12px;}
+.battle-screen .battle-left{min-width:0;display:grid;gap:9px;}
+.battle-screen .battle-brand{display:flex;align-items:center;gap:9px;min-width:0;color:#f6dfa6;text-shadow:0 2px 6px #051b25;}
+.battle-screen .battle-brand>span{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #dcb771;transform:rotate(45deg);background:#143744;border-radius:6px;box-shadow:0 0 12px #ddb56a45;font-size:21px;}
+.battle-screen .battle-brand h1{font:600 clamp(17px,1.45vw,24px)/1.1 var(--ui-title-font);}
+.battle-screen .battle-head .reserve{width:100%;}
+.battle-screen :is(.reserve,.duo-round,.battle-intel,.action-panel,.battle-passive,.battle-journal){background:var(--battle-surface);border:1px solid var(--battle-frame);box-shadow:inset 0 0 0 3px #102b378f,inset 0 0 0 4px #c5a36333,0 5px 16px #04101980;border-radius:10px;}
+.battle-screen .battle-head .reserve{padding:9px 10px;}
+.battle-screen .reserve-grid{gap:6px;}
+.battle-screen .reserve-beast{background:linear-gradient(145deg,#264651,#122e3a);border-color:#b69b6b85;}
+.battle-screen .reserve-beast.active-beast,.battle-screen .duo-action-tabs button[aria-pressed='true']{background:linear-gradient(145deg,#3b4e46,#173746);border-color:#ffe0a2;box-shadow:inset 0 0 0 1px #e8c07e75,0 0 10px #d6ad6338;}
+.battle-screen .reserve-beast .reserve-identity strong{white-space:normal;overflow-wrap:anywhere;}
+.battle-screen .duo-round{width:100%;padding:10px;}
+.battle-screen .duo-round-heading{font-family:var(--ui-title-font);font-size:13px;border-bottom:1px solid #c6a36355;padding-bottom:5px;}
+.battle-screen .duo-order{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));}
+.battle-screen .duo-order li,.battle-screen .duo-action-tabs button{background:#102e3b;border-color:#b69b6b80;}
+.battle-screen .duo-order li[data-state='current']{background:#3a514d;border-color:#ffe0a2;}
+.battle-screen .arena{grid-area:arena;min-height:290px;}
+.battle-screen .battle-bottom{grid-area:bottom;align-self:start;}
+.battle-screen .action-panel{width:min(100%,1380px);padding:8px clamp(8px,1.3vw,18px) 10px;}
+.battle-screen .action-title{grid-template-columns:minmax(0,1fr) auto;align-items:center;text-align:left;}
+.battle-screen .action-title>div:first-child{grid-column:1;justify-self:start;}
+.battle-screen .action-title .energy{grid-column:2;justify-self:end;}
+.battle-screen .action-title h3{font-family:var(--ui-title-font);color:#ffe1a5;}
+.battle-screen .actions .skill-cell button,.battle-screen .actions .basic-action button{background:linear-gradient(155deg,#2c4b55,#132d3a 75%);border:1px solid #bd9e64;box-shadow:inset 0 0 0 3px #0f283499;}
+.battle-screen .actions .skill-cell button:not(:disabled):hover,.battle-screen .actions .skill-cell button[data-planned='true']{background:linear-gradient(155deg,#405952,#1d3c47);border-color:#ffe0a0;box-shadow:inset 0 0 0 2px #cfa76355,0 0 12px #ddbd7445;}
+.battle-screen .actions .action-icon>.skill-icon{--skill-icon-size:clamp(48px,8.5vh,90px);border-color:#d6b97b;}
+.battle-screen .actions .skill-cell button:disabled{opacity:.55;}
+.battle-screen .battle-passives,.battle-screen .battle-journal{width:min(100%,1380px);}
+.battle-screen .battle-passive{padding:6px 9px;}
+.battle-screen .boss-warning{background:linear-gradient(100deg,#40352c,#22353d,#40352c);border-color:#d0aa66;color:#ffe4ad;}
+.battle-screen .duo-confirm .primary,.battle-screen .battle-outcome .primary,.card-reveal .primary{background:linear-gradient(145deg,#f6dfa5,#b58d4c);color:#172731;border:1px solid #f4d18c;box-shadow:inset 0 0 0 2px #fff3c42b,0 3px 9px #0005;font-weight:700;}
+.battle-screen .battle-outcome{padding:12px;display:grid;gap:10px;text-align:center;justify-items:center;border:1px solid #c8a66780;border-radius:8px;background:radial-gradient(ellipse at top,#2b574a70,transparent 75%);}
+.battle-screen .battle-outcome[data-outcome='defeat']{background:radial-gradient(ellipse at top,#75474077,transparent 75%);border-color:#b77966;}
+.card-reveal{background:radial-gradient(ellipse at 50% 20%,#2f5560,#102a37 65%,#0a202b);border:1px solid var(--ui-gold);box-shadow:inset 0 0 0 4px #1a3842,inset 0 0 0 5px #c6a36370,0 18px 70px #0009;}
+.card-reveal-content h2{color:#f4dfac;}
+.gear-art-toggle{white-space:normal;width:100%;margin-top:7px;}
+.bestiary-art .catalog-portrait{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center;}
+.bestiary-art:has(.catalog-portrait){height:clamp(150px,22vh,230px);background:#102b38;}
+.bestiary-detail .bestiary-art:has(.catalog-portrait){height:clamp(220px,36vh,340px);}
+.card-reveal .trial-victory-portrait{width:120px;height:190px;object-fit:contain;border:1px solid #c6a363;border-radius:8px;}
+@media (min-width:701px) and (max-height:820px){.in-battle .battle-screen{grid-template-rows:max-content minmax(250px,1fr) max-content;}.battle-screen .battle-left{gap:5px;}.battle-screen .battle-brand>span{width:24px;height:24px;font-size:16px;}.battle-screen .battle-brand h1{font-size:18px;}.battle-screen .arena{min-height:250px;}}
+@media(max-width:700px){.in-battle .battle-screen{grid-template-rows:max-content minmax(250px,1fr) max-content;min-height:100dvh;overflow:visible;padding:8px;}.in-battle .battle-screen .battle-head{grid-template-columns:minmax(0,1fr);gap:7px;}.battle-screen .arena{min-height:250px;}.battle-screen .duo-order{grid-template-columns:repeat(3,minmax(0,1fr));}.battle-screen .action-title{grid-template-columns:minmax(0,1fr);text-align:center;}.battle-screen .action-title>div:first-child,.battle-screen .action-title .energy{grid-column:1;justify-self:center;}.battle-screen .actions{grid-template-columns:repeat(3,minmax(0,1fr));}.battle-screen .actions .action-icon>.skill-icon{--skill-icon-size:clamp(48px,13vw,80px);}.battle-screen .duo-confirm{gap:5px;}}
+/* Keep the action dock within normal desktop windows. Shorter windows can scroll,
+   but the panels never overlap the fighters or cut off the confirm button. */
+@media(min-width:701px) and (max-height:960px){
+ .in-battle .battle-screen{padding:8px 12px;gap:5px;grid-template-rows:max-content minmax(240px,1fr) max-content;}
+ .battle-screen .battle-left{gap:4px;}.battle-screen .battle-brand>span{width:24px;height:24px;font-size:16px;}.battle-screen .battle-brand h1{font-size:18px;}
+ .battle-screen .battle-head .reserve{padding:5px 7px;gap:3px;}.battle-screen .reserve-grid{gap:4px;}
+ .battle-screen .reserve-beast{grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;gap:3px;padding:4px;text-align:left;}
+ .battle-screen .reserve-beast .reserve-portrait{grid-column:1;grid-row:1;width:28px;height:28px;}.battle-screen .reserve-beast .reserve-identity{grid-column:2;grid-row:1;}.battle-screen .reserve-beast>.meter-wrap{grid-column:1/-1;grid-row:2;margin:0;}
+ .battle-screen .reserve-beast .reserve-identity strong{font-size:10px;}.battle-screen .reserve-beast>small,.battle-screen .reserve-state{display:none;}
+ .battle-screen .duo-round{padding:6px;gap:3px;}.battle-screen .duo-round-heading{font-size:11px;padding-bottom:3px;}
+ .battle-screen .arena{min-height:240px;}.battle-screen .battle-bottom{gap:4px;}
+ .battle-screen .action-panel{padding:5px 9px;}.battle-screen .boss-warning{flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;padding:3px 6px;margin-bottom:3px;}
+ .battle-screen .action-title h3{font-size:17px;}.battle-screen .action-title .eyebrow{font-size:8px;}.battle-screen .battle-bottom .action-title{margin-bottom:3px;}
+ .battle-screen .duo-action-tabs{margin-bottom:4px;}.battle-screen .duo-action-tabs button{padding:3px 5px;}.battle-screen .duo-action-tabs img{width:25px;height:25px;}
+ .battle-screen .actions .skill-cell button{padding:3px;gap:2px;}.battle-screen .actions .action-icon>.skill-icon{--skill-icon-size:clamp(44px,6.6vh,60px);}.battle-screen .actions .skill-cell button strong{font-size:13px;min-height:17px;}.battle-screen .duo-confirm{margin-top:4px;}.battle-screen .duo-confirm button{padding:7px 12px;}
+ .battle-screen .battle-passive{padding:3px 6px;}.battle-screen .battle-passive-hint>.skill-icon{--skill-icon-size:29px;}.battle-screen .passive-copy strong{font-size:12px;}
+}
+
+/* V0.8.5.1: independent staging and HUD tracks. Content may change or scroll,
+   but never participates in the calculation of the arena's size or floor. */
+@media (min-width:701px){
+ .in-battle .battle-screen{
+  --combat-head-height:clamp(124px,17dvh,190px);
+  --combat-arena-height:clamp(240px,51dvh,620px);
+  height:100%;min-height:0;min-width:0;overflow:hidden;
+  grid-template-rows:var(--combat-head-height) var(--combat-arena-height) minmax(0,1fr);
+  align-content:start;
+ }
+ .in-battle .battle-screen .battle-head,.in-battle .battle-screen[data-duo='true'] .battle-head{
+  grid-template-columns:minmax(0,310px) minmax(0,540px);gap:8px;align-items:start;min-height:0;
+ }
+ .in-battle .battle-screen .duo-round{max-height:var(--combat-head-height);overflow:auto;scrollbar-width:thin;}
+ .in-battle .battle-screen .battle-bottom{
+  align-self:stretch;align-content:start;min-height:0;overflow:auto;scrollbar-width:thin;
+  scrollbar-gutter:stable both-edges;overscroll-behavior:contain;overflow-anchor:none;
+  grid-template-rows:max-content max-content max-content;
+ }
+ .in-battle .battle-screen .battle-journal[open] div[role='log']{position:static;max-height:130px;margin-top:4px;}
+}
+@media (min-width:701px) and (max-height:760px){
+ .in-battle .battle-screen{--combat-head-height:clamp(110px,17dvh,128px);--combat-arena-height:clamp(215px,47dvh,357px);}
+}
+@media (min-width:701px) and (max-height:540px){
+ /* Exception for extremely short windows: fixed geometry in a scrollable page. */
+ .game-shell.in-battle{height:auto;min-height:100dvh;overflow:visible;display:flex;}
+ .in-battle .battle-screen{height:auto;min-height:100dvh;overflow:visible;grid-template-rows:var(--combat-head-height) var(--combat-arena-height) auto;}
+ .in-battle .battle-screen .battle-bottom{overflow:visible;}
+}
+@media (max-width:700px){
+ .in-battle .battle-screen{--combat-head-height:clamp(150px,27dvh,224px);--combat-arena-height:clamp(245px,39dvh,350px);height:auto;min-height:100dvh;grid-template-rows:var(--combat-head-height) var(--combat-arena-height) auto;align-content:start;overflow-anchor:none;}
+ .in-battle .battle-screen .battle-head{height:100%;overflow:auto;scrollbar-width:thin;align-content:start;overscroll-behavior:contain;}
+ .in-battle .battle-screen .battle-bottom{grid-template-rows:max-content max-content max-content;align-content:start;}
+}
+.in-battle .battle-screen .arena{height:100%;min-height:0;align-self:stretch;}
+.in-battle .battle-screen .arena .fighter{height:100%;min-height:0;padding-top:0;grid-template-rows:minmax(0,1fr) 44px;}
+.in-battle .battle-screen .arena .art-stage{min-height:0;height:100%;width:min(100%,520px);}
+.in-battle .battle-screen .duo-arena>.arena-grid + .fighter.ally{top:0;}
+.in-battle .battle-screen .arena .fighter-status{height:44px;max-height:44px;align-self:start;align-content:start;overflow:auto;}
+/* Reserve the same two-line skill description space, even with no combo hint. */
+.in-battle .battle-screen .actions .skill-cell{display:grid;}
+.in-battle .battle-screen .actions .skill-cell button{height:100%;grid-template-rows:auto minmax(1.25em,auto) minmax(1.2em,auto) minmax(1.1em,auto);}
+.in-battle .battle-screen .actions .skill-cell button strong{min-height:1.25em;}
+.in-battle .battle-screen .boss-warning{min-height:3.1em;}
+.in-battle .battle-screen .duo-action-tabs button:disabled{opacity:.7;}
+@media(max-width:700px){.in-battle .battle-screen .arena .art-stage{width:100%;}}
+/* Boss information stays in the round HUD, not the skill dock. The skill dock
+   never changes its height allocation when a boss starts or ends preparation. */
+.in-battle .battle-screen .battle-right{min-width:0;display:grid;align-content:start;gap:4px;}
+.in-battle .battle-screen .battle-right .boss-warning{margin:0;min-height:0;padding:4px 7px;}
+.in-battle .battle-screen .battle-right .duo-round{max-height:none;overflow:visible;}
+.in-battle .battle-screen .battle-passive-hint>.skill-icon{display:grid;place-items:center;flex:none;width:var(--skill-icon-size);height:var(--skill-icon-size);}
+.in-battle .battle-screen .battle-passive-hint>.skill-icon>:is(img,svg){display:block;width:100%;height:100%;object-fit:contain;}
+@media (min-width:701px){
+ .in-battle .battle-screen .battle-right{max-height:var(--combat-head-height);overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;}
+ .in-battle .battle-screen .battle-right .boss-warning{font-size:11px;}
+ .in-battle .battle-screen .battle-right .boss-warning small{font-size:10px;}
+}
+@media (min-width:1181px){
+ .in-battle .battle-screen{--combat-arena-height:clamp(240px,47dvh,590px);}
+ .in-battle .battle-screen .battle-bottom{gap:4px;}
+ .in-battle .battle-screen .battle-passive{padding:3px 7px;}
+ .in-battle .battle-screen .battle-passive-hint>.skill-icon{--skill-icon-size:28px;}
+ .in-battle .battle-screen .passive-copy{gap:1px;}
+ .in-battle .battle-screen .passive-copy strong{font-size:clamp(11px,.9vw,15px);}
+ .in-battle .battle-screen .action-panel{padding:5px 8px;}
+ .in-battle .battle-screen .action-panel:has(>.duo-action-tabs){display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;column-gap:9px;row-gap:4px;}
+ .in-battle .battle-screen .action-panel:has(>.duo-action-tabs)>.action-title{grid-column:1;align-self:stretch;margin:0;}
+ .in-battle .battle-screen .action-title h3{font-size:clamp(14px,1.12vw,20px);}
+ .in-battle .battle-screen .action-title .eyebrow{font-size:8px;}
+ .in-battle .battle-screen .action-panel>.duo-action-tabs{grid-column:2;margin:0;}
+ .in-battle .battle-screen .duo-action-tabs button{padding:2px 5px;grid-template-columns:24px minmax(0,1fr) auto;gap:4px;}
+ .in-battle .battle-screen .duo-action-tabs img{width:24px;height:24px;}
+ .in-battle .battle-screen .duo-action-tabs b,.in-battle .battle-screen .duo-action-tabs small{font-size:10px;}
+ .in-battle .battle-screen .action-panel>:is(.actions,.duo-confirm){grid-column:1/-1;}
+ .in-battle .battle-screen .actions .skill-cell button{padding:3px;gap:1px;grid-template-rows:auto minmax(15px,auto) minmax(13px,auto) minmax(12px,auto);}
+ .in-battle .battle-screen .actions .skill-cell button strong{font-size:clamp(12px,1vw,16px);min-height:15px;}
+ .in-battle .battle-screen .actions .skill-cell button small{font-size:10px;}
+ .in-battle .battle-screen .actions .action-icon>.skill-icon{--skill-icon-size:clamp(43px,6.2vh,64px);}
+ .in-battle .battle-screen .duo-confirm{margin-top:0;}
+ .in-battle .battle-screen .duo-confirm button{padding:5px 12px;min-height:28px;}
+ .in-battle .battle-screen .battle-journal{padding:3px 9px;min-height:22px;}
+}
+@media (min-width:1181px) and (max-height:760px){.in-battle .battle-screen{--combat-arena-height:clamp(215px,45dvh,342px);}}
+/* The reference desktop viewport fits the full closed-journal dock. Only tall
+   logs, long text and short viewports require independent panel scrolling. */
+@media (min-width:1181px) and (min-height:761px) and (max-height:960px){
+ .in-battle .battle-screen{--combat-arena-height:clamp(240px,46dvh,442px);}
+ .in-battle .battle-screen .battle-bottom{gap:3px;}
+ .in-battle .battle-screen .battle-passive{padding:2px 6px;}
+ .in-battle .battle-screen .battle-passive-hint>.skill-icon{--skill-icon-size:26px;}
+ .in-battle .battle-screen .action-panel{padding:4px 8px;row-gap:3px;}
+ .in-battle .battle-screen .actions .skill-cell button{grid-template-rows:auto minmax(15px,auto) minmax(12px,auto) minmax(11px,auto);padding:2px 3px;}
+ .in-battle .battle-screen .actions .action-icon>.skill-icon{--skill-icon-size:clamp(43px,5.7vh,54px);}
+ .in-battle .battle-screen .duo-confirm button{padding:4px 12px;}
+}
+@media (min-width:1181px) and (min-height:761px) and (max-height:960px){
+ .in-battle .battle-screen .battle-bottom{gap:2px;}
+ .in-battle .battle-screen .battle-journal{padding:2px 9px;min-height:20px;}
+}
+
+/* V0.8.5.2: stable arena, bottom-aligned command dock, actor-local passives. */
+.in-battle .battle-screen .battle-bottom{
+ grid-template-rows:auto;align-content:safe end;gap:0;
+}
+.in-battle .battle-screen .battle-bottom>.action-panel{margin:0;}
+/* Absolute placement relative to the HP bar leaves the art and meter geometry unchanged. */
+.in-battle .battle-screen .fighter-vital>.battle-passive{
+ position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+ width:max-content;max-width:min(240px,calc(100% + 24px));padding:4px 7px;
+ pointer-events:auto;z-index:1;
+}
+.in-battle .battle-screen .fighter-vital .battle-passive-hint{gap:6px;flex-direction:row;text-align:left;}
+.in-battle .battle-screen .fighter-vital .battle-passive-hint>.skill-icon{--skill-icon-size:clamp(23px,2vw,34px);}
+.in-battle .battle-screen .fighter-vital .passive-copy{gap:1px;}
+.in-battle .battle-screen .fighter-vital .passive-copy small{font-size:8px;letter-spacing:.04em;}
+.in-battle .battle-screen .fighter-vital .passive-copy strong{font-size:clamp(11px,.9vw,15px);line-height:1.15;}
+.in-battle .battle-screen .fighter-vital .passive-more{font-size:12px;}
+/* Explicit side identity is always visible, even when both species are identical. */
+.battle-screen .duo-order li .duo-side-label{justify-self:start;padding:2px 5px;border-radius:4px;font-size:9px;line-height:1.15;font-weight:700;letter-spacing:.035em;color:#a8e8d0;background:#215347;border:1px solid #639e8a;}
+.battle-screen .duo-order li[data-enemy='true']{background:linear-gradient(145deg,#432c34,#202b37);border-color:#d58d7e;}
+.battle-screen .duo-order li[data-enemy='true'] .duo-side-label{color:#ffe0d5;background:#713c40;border-color:#e29b87;}
+.battle-screen .duo-order li[data-periodic='true'] .duo-side-label{color:#e5d7f6;background:#3d3555;border-color:#9381b7;}
+.battle-screen .duo-order li[data-state='current']{outline:1px solid #ffe0a2;outline-offset:-1px;}
+.in-battle .battle-screen .duo-action-tabs button{grid-template-columns:clamp(32px,3vw,46px) minmax(0,1fr) auto;gap:8px;padding:6px 9px;min-height:54px;}
+.in-battle .battle-screen .duo-action-tabs img{width:clamp(32px,3vw,46px);height:clamp(32px,3vw,46px);}
+.in-battle .battle-screen .duo-action-tabs b{font-size:clamp(12px,1vw,16px);line-height:1.2;}
+.in-battle .battle-screen .duo-action-tabs small,.in-battle .battle-screen .duo-action-tabs em{font-size:clamp(11px,.85vw,14px);line-height:1.2;}
+@media(min-width:1181px){
+ .in-battle .battle-screen .action-panel:has(>.duo-action-tabs){grid-template-columns:minmax(0,.66fr) minmax(0,1.34fr);}
+}
+@media(max-width:700px){
+ .in-battle .battle-screen .fighter-vital>.battle-passive{max-width:100%;padding:3px;}
+ .in-battle .battle-screen .fighter-vital .battle-passive-hint{gap:3px;}
+ .in-battle .battle-screen .fighter-vital .battle-passive-hint>.skill-icon{--skill-icon-size:20px;}
+ .in-battle .battle-screen .fighter-vital .passive-copy small,.in-battle .battle-screen .fighter-vital .passive-more{display:none;}
+ .in-battle .battle-screen .fighter-vital .passive-copy strong{font-size:10px;}
+ .in-battle .battle-screen .duo-action-tabs button{grid-template-columns:32px minmax(0,1fr) auto;gap:4px;padding:4px;}
+ .battle-screen .duo-order li .duo-side-label{font-size:8px;padding:1px 3px;letter-spacing:0;}
+}
+/* Keep health/passive anchors stable when a shield appears. The shield can
+   extend behind these labels; the actual sprite and its floor never move. */
+.in-battle .battle-screen .arena .art-stage:has(.beast-shield)>.fighter-vital{top:var(--hp-anchor,0%);}
+.in-battle .battle-screen .fighter-vital .passive-copy small{display:none;}
+@media(min-width:701px){
+ .in-battle .battle-screen{--combat-head-height:clamp(158px,22dvh,218px);}
+ .in-battle .battle-screen .battle-right{max-height:clamp(112px,calc(var(--combat-head-height) - 38px),160px);}
+ .in-battle .battle-screen .battle-head .reserve{gap:3px;padding:4px 7px;}
+ .in-battle .battle-screen .reserve-beast{grid-template-columns:26px minmax(0,1fr);grid-template-rows:auto auto;gap:2px;padding:3px;text-align:left;}
+ .in-battle .battle-screen .reserve-beast .reserve-portrait{grid-column:1;grid-row:1;width:25px;height:25px;}
+ .in-battle .battle-screen .reserve-beast .reserve-identity{grid-column:2;grid-row:1;}
+ .in-battle .battle-screen .reserve-beast>.meter-wrap{grid-column:1/-1;grid-row:2;margin:0;}
+ .in-battle .battle-screen .reserve-beast>small,.in-battle .battle-screen .reserve-state{display:none;}
+ .in-battle .battle-screen .reserve-heading>div>small{font-size:10px;}
+}
+@media(min-width:1181px) and (min-height:761px) and (max-height:960px){
+ .in-battle .battle-screen{--combat-arena-height:clamp(240px,calc(46dvh - 8px),442px);}
+}
+@media(min-width:701px) and (max-height:960px){
+ .in-battle .battle-screen .battle-right{max-height:116px;}
+ .in-battle .battle-screen .duo-order li{gap:3px;padding:3px;}
+ .in-battle .battle-screen .duo-order li>div{gap:1px;}
+ .in-battle .battle-screen .duo-order li .duo-side-label{padding:1px 4px;}
+}
+@media(min-width:701px) and (max-height:540px){
+ .in-battle .battle-screen .battle-right{max-height:104px;}
+ .in-battle .battle-screen .battle-left:not(:has(.battle-tactics[open])){max-height:132px;overflow:auto;scrollbar-width:thin;}
+}
+
+/* V0.8.5.3: icon-only actor emblems, round plan without boss banner or internal scroll. */
+.in-battle .battle-screen .fighter-vital>.fighter-emblems{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;pointer-events:auto;z-index:1;}
+.in-battle .battle-screen .fighter-emblems>.battle-passive,.in-battle .battle-screen .boss-emblem{display:grid;place-items:center;width:34px;height:34px;min-width:0;padding:2px;margin:0;border:1px solid #d0af73;border-radius:8px;background:#102732;box-shadow:0 2px 6px #06141cbb;}
+.in-battle .battle-screen .fighter-emblems .battle-passive-hint{display:grid;place-items:center;gap:0;}
+.in-battle .battle-screen .fighter-emblems .battle-passive-hint>.skill-icon{--skill-icon-size:28px;border:0;border-radius:5px;}
+.in-battle .battle-screen .boss-emblem{color:#f4cd83;position:relative;}
+.in-battle .battle-screen .boss-emblem-hint{display:grid;place-items:center;width:28px;height:28px;cursor:help;}
+.boss-emblem-hint svg{width:27px;height:27px;}
+.boss-emblem-count{position:absolute;right:-5px;bottom:-4px;min-width:16px;padding:1px 3px;text-align:center;border-radius:5px;border:1px solid #c5a363;background:#132731;color:#ffe1a5;font:700 10px/1.2 sans-serif;}
+.in-battle .battle-screen .boss-emblem[data-ready='true']{color:#ffb49b;border-color:#f6a177;box-shadow:0 0 10px #e7836270;}
+.boss-emblem[data-ready='true'] .boss-emblem-count{background:#852f30;color:#fff4d8;border-color:#f6a177;}
+.boss-emblem[data-recovery='true']{opacity:.8;}
+.boss-emblem-hint:focus-visible,.duo-order-hint:focus-visible,.duo-combo-icon:focus-visible{outline:2px solid #ffe1a5;outline-offset:2px;}
+.in-battle .battle-screen .battle-right{max-height:none;overflow:visible;}
+.in-battle .battle-screen .battle-right .duo-round{max-height:none;overflow:visible;gap:4px;padding:5px 7px;}
+.battle-screen .duo-order{grid-template-columns:repeat(3,minmax(0,1fr));}
+.battle-screen .duo-order:has(>li:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr));}
+.battle-screen .duo-order li{grid-template-columns:10px 24px minmax(0,1fr);padding:3px;gap:3px;}
+.battle-screen .duo-order img{width:24px;height:24px;}
+.battle-screen .duo-order li>div{gap:2px;}
+.battle-screen .duo-order-hint{min-width:0;display:grid;gap:1px;cursor:help;}
+.battle-screen .duo-order-hint>:is(b,span,small){min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;}
+.battle-screen .duo-combos{display:flex;flex-wrap:nowrap;min-width:0;gap:6px;}
+.battle-screen .duo-combo-icon{display:block;min-width:0;max-width:100%;padding:2px 5px;border:1px solid #639e8a;border-radius:4px;color:#a8e8d0;cursor:help;}
+.battle-screen .duo-combo-icon b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media(max-width:1050px){.battle-screen .duo-order li{grid-template-columns:10px minmax(0,1fr);}.battle-screen .duo-order img{display:none;}}
+@media(max-width:700px){.in-battle .battle-screen .fighter-emblems>.battle-passive,.in-battle .battle-screen .boss-emblem{width:26px;height:26px;}.in-battle .battle-screen .fighter-emblems .battle-passive-hint>.skill-icon{--skill-icon-size:20px;}.in-battle .battle-screen .boss-emblem-hint,.boss-emblem-hint svg{width:20px;height:20px;}.boss-emblem-count{font-size:9px;}.battle-screen .duo-order li .duo-side-label{font-size:8px;}.battle-screen .duo-order li>div{gap:1px;}}
+/* Extra width keeps names readable on desktop; narrow screens use the same
+   fixed staging tracks with a compact two-card roster. */
+@media(min-width:1181px){
+ .in-battle .battle-screen .battle-head,.in-battle .battle-screen[data-duo='true'] .battle-head{grid-template-columns:minmax(0,310px) minmax(0,680px);}
+}
+@media(max-width:700px){
+ .in-battle .battle-screen{--combat-head-height:310px;}
+ .in-battle .battle-screen .battle-head:not(:has(.battle-tactics[open])){overflow:visible;}
+ .in-battle .battle-screen .battle-left{gap:4px;}
+ .in-battle .battle-screen .battle-head .reserve{padding:5px 7px;gap:3px;}
+ .in-battle .battle-screen .reserve-beast{grid-template-columns:26px minmax(0,1fr);grid-template-rows:auto auto;gap:2px;padding:3px;text-align:left;}
+ .in-battle .battle-screen .reserve-beast .reserve-portrait{grid-column:1;grid-row:1;width:25px;height:25px;}
+ .in-battle .battle-screen .reserve-beast .reserve-identity{grid-column:2;grid-row:1;}
+ .in-battle .battle-screen .reserve-beast>.meter-wrap{grid-column:1/-1;grid-row:2;margin:0;}
+ .in-battle .battle-screen .reserve-beast>small,.in-battle .battle-screen .reserve-state{display:none;}
+}
+
+/* FIX4: keep the roster slot and explicit defeated label, even in compact mode. */
+.in-battle .battle-screen .reserve-beast.knocked .reserve-state{display:block;color:#e3c9b0;font-size:10px;line-height:1.15;}
+.in-battle .battle-screen .fighter[data-life="defeated"] :is(.fighter-vital,.fighter-status){visibility:hidden;pointer-events:none;}

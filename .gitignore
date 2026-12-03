@@ -17,6 +17,7 @@
 # Restrict test and workflow directories to their maintained entry points.
 /scripts/*
 !/scripts/quality.mjs
+!/scripts/simulate-combat.mjs
 /tests/*
 !/tests/game.test.mjs
 /.github/*

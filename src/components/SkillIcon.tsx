@@ -1,7 +1,7 @@
 import {useState,type CSSProperties} from 'react';
 import {MOVES} from '../game/tactics';
 import type {BeastId} from '../game/battle';
-import type {GearId} from '../game/equipment';
+import {gearBaseId,type GearId} from '../game/equipment';
 import {type SkillIconAction,type SkillIconMotif} from './skillIconModel';
 import {ART_PATHS,skillArtwork,type ArtMark} from './skillArtwork';
 import './skillIcon.scss';
@@ -46,7 +46,8 @@ const marks:Record<ArtMark,string>={
  drain:'M9 3h9v4h3v14H6V7h3Z M9 13h9',power:ART_PATHS.flare,strike:glyphPaths.sword,
  energy:glyphPaths.bolt,control:glyphPaths.eye,switch:glyphPaths.switch,survive:ART_PATHS.heart,core:glyphPaths.core,
 };
-export function SkillIcon({beastId,action,weapon,trial,className=''}:{beastId:string;action:SkillIconAction;weapon?:GearId;trial?:string;className?:string}){
+export function SkillIcon({beastId,action,weapon:rawWeapon,trial,className=''}:{beastId:string;action:SkillIconAction;weapon?:GearId;trial?:string;className?:string}){
+ const weapon=rawWeapon&&gearBaseId(rawWeapon);
  const {motif,ink,glow,art,mark}=skillArtwork(beastId,action,weapon);
  const baseKey=action==='weapon'&&weapon?`weapon-${weapon}`:`${beastId}-${action}`;
  const trialKey=trial?`${trial}-${action}`:'';

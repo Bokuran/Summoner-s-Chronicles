@@ -1,3 +1,4 @@
+import { gearBaseId } from './equipment.ts';
 import { chosenMastery, masteryOptions, MASTERY_NAMES } from './skillMastery.ts';
 import { talentPower } from './beastTalents.ts';
 import { MARK_NAMES, reactionHint } from './combatCombos.ts';
@@ -45,7 +46,7 @@ export function actionDetails(id: BeastId, a: Action, gear?: Loadout, remaining 
         return 'Базовая защита удалена в COMBAT 2.1.';
     if (a === 'weapon') {
         const w = weaponSkill(gear ?? actor.gear), tactic = weaponTactic(gear ?? actor.gear);
-        return w ? `${hit(w.power * talentPower(actor, a), false)} Физический удар. ${tactic?.description ?? ''} ${actor.gear?.weapon === 'hammer' || gear?.weapon === 'hammer' ? reactionHint('shatter') : actor.gear?.weapon === 'fang' || gear?.weapon === 'fang' ? reactionHint('rend') : ''} Приоритет: ${tactic?.priority ?? 0}. ${cooldown(w.cost, w.cd)}` : 'Надень оружие в коллекции вне боя или в кузнице Эйры, чтобы открыть этот навык.';
+        return w ? `${hit(w.power * talentPower(actor, a), false)} Физический удар. ${tactic?.description ?? ''} ${(actor.gear?.weapon && gearBaseId(actor.gear.weapon) === 'hammer') || (gear?.weapon && gearBaseId(gear.weapon) === 'hammer') ? reactionHint('shatter') : (actor.gear?.weapon && gearBaseId(actor.gear.weapon) === 'fang') || (gear?.weapon && gearBaseId(gear.weapon) === 'fang') ? reactionHint('rend') : ''} Приоритет: ${tactic?.priority ?? 0}. ${cooldown(w.cost, w.cd)}` : 'Надень оружие в коллекции вне боя или в кузнице Эйры, чтобы открыть этот навык.';
     }
     const m = beastMoves(actor)[a], cost = actionCost(actor, a), cd = innateCooldown(actor, a);
     const mastery = chosenMastery(actor, a);

@@ -1,3 +1,4 @@
+import {recipeCount} from '../game/equipment.ts';
 import {QUESTS,QUEST_IDS,questProgress,questStatus,guildAllows,questGuildName,requiredContracts,completedContracts,type QuestId,type Guild} from '../game/quests.ts';
 import {STORY_STEPS,storyStep,storyReady} from '../game/story.ts';
 import {RESOURCES,FOREST_RESOURCES,ITEMS,type Bag} from '../game/inventory.ts';
@@ -21,7 +22,7 @@ export function contractGoals(id:QuestId,bag:Bag,p:Progress):JournalGoal[]{switc
  case 'forest':return beastGoals(['fern','moon'],p,'forest');
  case 'seals':return floorGoals(p,1,2);
  case 'elements':return beastGoals(['spark','stone','gale'],p,'clearing');
- case 'arsenal':return [goal('Разные изготовленные предметы',bag.crafted.length,4,'city')];
+ case 'arsenal':return [goal('Разные изготовленные предметы',recipeCount(bag),4,'city')];
  case 'forestSupplies':return resourceGoals(bag,'forest');
  case 'middleSeals':return floorGoals(p,3,6);
  case 'upperSeals':return floorGoals(p,7,9);

@@ -9,13 +9,14 @@ import {beastSprite} from './spriteAssets';
 import {spriteAnchors} from './spriteLayout';
 import {gearArt} from './gearAssets';
 import {gearPlacements} from './gearLayout';
-import type {GearId} from '../game/equipment';
+import {baseLoadout,type GearId} from '../game/equipment';
 // The shared SVG preserves the original animation geometry and equipment layers.
 // Pilot species embed a transparent illustration; legacy silhouettes remain as fallback.
 const trialSprites:Record<NonNullable<TowerTrialDefinition['art']>,string>={cordis,noctyl};
 type Palette = [string,string,string,string];
 const colors:Record<BeastId,Palette>={veilram:['#51756d','#e2f4ab','#344344','#9be99b'],glintnewt:['#388e99','#c9fff1','#284951','#92e8ee'],chimeowl:['#605797','#f4dbfa','#453661','#e0a9ff'],faultmole:['#4b4e72','#dce8ed','#302b3c','#b5a2ee'],aqua:['#4c91c5','#c9f5ff','#223c67','#78dff8'],moss:['#668d69','#d4eaa3','#344e43','#a3d873'],ember:['#be5844','#ffd293','#552b3a','#ff8c43'],wisp:['#7969bc','#f5d9ff','#382957','#c5a0ff'],sentinel:['#477e91','#c3fcf4','#24495b','#53e4cd'],spark:['#c79a39','#fff3b1','#574121','#ffdf5f'],stone:['#98765b','#e6c6a0','#463a35','#d8a173'],gale:['#789da9','#e4faff','#324e62','#b3e8fa'],fern:['#457b51','#d7f0a7','#264f43','#97df91'],moon:['#8885bf','#f0edff','#39365d','#c7b6ff'],obsidian:['#5d4858','#ffc7a6','#302637','#f29268'],storm:['#7961af','#f1e9ff','#35294d','#d5a5ff'],frost:['#629abb','#e4fbff','#263d66','#9fe8ff'],glacier:['#b2c4df','#ffffff','#435a7a','#b9efff'],cinder:['#963b31','#ffe1a0','#442431','#ffb04e'],thorn:['#527c43','#e4e9b4','#2e4933','#c1dc72'],ray:['#65779f','#fff2c4','#303952','#f5d477'],tide:['#397e83','#c1efe7','#254653','#6cded5'],phoenix:['#ba5434','#ffe5b1','#5d2830','#ffab48'],quartz:['#9f827a','#ffe8d1','#51434e','#e6bca8'],harpy:['#729eb8','#e6f4ff','#34435b','#9ed9ef'],scarab:['#aa923a','#fff3ad','#4c452a','#f7de60'],leviathan:['#376b98','#b4ecff','#23374e','#64c7e9'],eclipse:['#6d548f','#eadbff','#342944','#d2a4f6'],iron:['#7b6f66','#f3d9b2','#39373d','#d5a570'],aether:['#465b8c','#fff0bc','#202a47','#f7d991'],basalt:['#594c50','#f8c5a5','#282531','#da8264']};
-export default function BeastArt({element: _element,gear={},id,forceLegacy=false,trial}:{element:Element;gear?:Loadout;id?:BeastId|string;forceLegacy?:boolean;trial?:TowerTrialDefinition}) {
+export default function BeastArt({element: _element,gear:rawGear={},id,forceLegacy=false,trial}:{element:Element;gear?:Loadout;id?:BeastId|string;forceLegacy?:boolean;trial?:TowerTrialDefinition}) {
+ const gear=baseLoadout(rawGear);
  const species:BeastId=id&&Object.hasOwn(colors,id)?id as BeastId:'aqua'; const [main,light,dark,accent]=colors[species];
  const uid=useId().replace(/:/g,'');const url=(k:string)=>`url(#${uid}-${k})`;const fur=url('fur'),fin=url('fin');
  const [failedSpecies,setFailedSpecies]=useState<BeastId|null>(null);

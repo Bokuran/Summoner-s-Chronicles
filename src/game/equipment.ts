@@ -34,11 +34,19 @@ export const RECIPES = {
     defense: number;
     icon: string;
 }>;
-export type GearId = keyof typeof RECIPES;
+export type RecipeId = keyof typeof RECIPES;
+// The first copy keeps its historical ID. Further copies are distinct inventory objects.
+export type GearId = RecipeId | `${RecipeId}:${number}`;
+export function gearBaseId(id: GearId): RecipeId { return id.split(':')[0] as RecipeId; }
+export function validGearId(id: unknown): id is GearId { return typeof id === 'string' && Object.hasOwn(RECIPES, id.split(':')[0]) && (/^[a-zA-Z]+$/.test(id) || /^[a-zA-Z]+:[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id.split(':')[1])) && Number(id.split(':')[1]) >= 2); }
+export function gearRecipe(id: GearId) { return RECIPES[gearBaseId(id)]; }
+export function gearCopies(bag: Bag, id: GearId): GearId[] { return bag.crafted.filter(g => gearBaseId(g) === gearBaseId(id)); }
+export function recipeCount(bag: Bag): number { return new Set(bag.crafted.map(gearBaseId)).size; }
+export function baseLoadout(loadout: Loadout): Loadout { return Object.fromEntries(Object.entries(loadout).map(([slot, id]) => [slot, gearBaseId(id)])); }
 export const GEAR_CATEGORIES = ['weapon', 'armor', 'crystal', 'accessory'] as const satisfies readonly Slot[];
 export type GearCategory = 'all' | Slot;
 export const GEAR_CATEGORY_NAMES: Record<GearCategory, string> = { all: 'Все', weapon: 'Оружие', armor: 'Броня', crystal: 'Кристаллы', accessory: 'Аксессуары' };
-export function gearByCategory(ids: readonly GearId[], category: GearCategory): GearId[] { return ids.filter(id => category === 'all' || RECIPES[id].slot === category); }
+export function gearByCategory(ids: readonly GearId[], category: GearCategory): GearId[] { return ids.filter(id => category === 'all' || gearRecipe(id).slot === category); }
 export const WEAPON_SKILLS = {
     claws: { name: 'Медный рассекатель', cost: 2, cd: 2, power: 1.8, guard: false },
     fang: { name: 'Серебряный выпад', cost: 1, cd: 1, power: 1.35, guard: false },
@@ -46,7 +54,7 @@ export const WEAPON_SKILLS = {
     runeblade: { name: 'Рунный разрез', cost: 2, cd: 2, power: 2.0, guard: false },
     facetTalon: { name: 'Каскад граней', cost: 2, cd: 1, power: 1.65, guard: false },
 } as const;
-export function weaponSkill(loadout?: Loadout) { const id = loadout?.weapon; return id && Object.prototype.hasOwnProperty.call(WEAPON_SKILLS, id) ? WEAPON_SKILLS[id as keyof typeof WEAPON_SKILLS] : undefined; }
+export function weaponSkill(loadout?: Loadout) { const id = loadout?.weapon && gearBaseId(loadout.weapon); return id && Object.prototype.hasOwnProperty.call(WEAPON_SKILLS, id) ? WEAPON_SKILLS[id as keyof typeof WEAPON_SKILLS] : undefined; }
 // Tactical effects are separate from physical base damage and stable equipment IDs.
 export type WeaponTactic = {
     priority: number;
@@ -64,14 +72,15 @@ const WEAPON_TACTICS: Record<keyof typeof WEAPON_SKILLS, WeaponTactic> = {
     runeblade: { priority: 0, exploit: .20, description: '+20% урона по уязвимой цели.' },
     facetTalon: { priority: 0, slow: 2, description: 'Замедляет цель на 25% на 2 следующих раунда.' },
 };
-export function weaponTactic(loadout?: Loadout): WeaponTactic | undefined { const id = loadout?.weapon; return id && Object.hasOwn(WEAPON_TACTICS, id) ? WEAPON_TACTICS[id as keyof typeof WEAPON_TACTICS] : undefined; }
+export function weaponTactic(loadout?: Loadout): WeaponTactic | undefined { const id = loadout?.weapon && gearBaseId(loadout.weapon); return id && Object.hasOwn(WEAPON_TACTICS, id) ? WEAPON_TACTICS[id as keyof typeof WEAPON_TACTICS] : undefined; }
 export type GearUpgrades = Partial<Record<GearId, number>>;
 export const MAX_GEAR_UPGRADE = 2;
 export const GEAR_RARITIES = ['Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный', 'Мифический'] as const;
-const gearTier: Record<GearId, number> = { claws: 0, armor: 0, crystal: 1, charm: 1, fang: 1, hammer: 2, mail: 2, prism: 2, pendant: 2, runeblade: 3, runeguard: 3, starcore: 3, oathring: 3, facetTalon: 3, echoLamellar: 3, lensPrism: 3, sunFocus: 3, bastionPlate: 3, windSignet: 3 };
-export function gearRarity(id: GearId, upgrades: GearUpgrades = {}) { return GEAR_RARITIES[Math.min(5, gearTier[id] + (upgrades[id] ?? 0))]; }
-export function gearStats(id: GearId, upgrades: GearUpgrades = {}) { const r = RECIPES[id], n = upgrades[id] ?? 0; return { attack: r.attack + (r.attack ? 2 * n : 0), defense: r.defense + (r.defense ? 2 * n : 0) }; }
+const gearTier: Record<RecipeId, number> = { claws: 0, armor: 0, crystal: 1, charm: 1, fang: 1, hammer: 2, mail: 2, prism: 2, pendant: 2, runeblade: 3, runeguard: 3, starcore: 3, oathring: 3, facetTalon: 3, echoLamellar: 3, lensPrism: 3, sunFocus: 3, bastionPlate: 3, windSignet: 3 };
+export function gearRarity(id: GearId, upgrades: GearUpgrades = {}) { return GEAR_RARITIES[Math.min(5, gearTier[gearBaseId(id)] + (upgrades[id] ?? 0))]; }
+export function gearStats(id: GearId, upgrades: GearUpgrades = {}) { const r = gearRecipe(id), n = upgrades[id] ?? 0; return { attack: r.attack + (r.attack ? 2 * n : 0), defense: r.defense + (r.defense ? 2 * n : 0) }; }
 export function gearUpgradeCost(id: GearId, level: number): Partial<Record<ItemId, number>> {
+    id = gearBaseId(id);
     if (id === 'sunFocus' || id === 'bastionPlate' || id === 'windSignet')
         return level === 1 ? { prismChip: 2, veinOre: 2 } : { rune: 2, echoAmber: 2 };
     if (id === 'facetTalon')
@@ -80,7 +89,7 @@ export function gearUpgradeCost(id: GearId, level: number): Partial<Record<ItemI
         return level === 1 ? { echoReed: 2, echoAmber: 1 } : { veinOre: 2, echoAmber: 2 };
     if (id === 'lensPrism')
         return level === 1 ? { prismChip: 2, riverPearl: 1 } : { echoReed: 3, riverPearl: 2 };
-    const trophy = RECIPES[id].slot === 'weapon' || RECIPES[id].slot === 'accessory' ? 'fireEssence' : 'mossEssence';
+    const trophy = gearRecipe(id).slot === 'weapon' || gearRecipe(id).slot === 'accessory' ? 'fireEssence' : 'mossEssence';
     return level === 1 ? { ore: 2, [trophy]: 1 } : { silver: 2, rune: 1, [trophy]: 2 };
 }
 export function canUpgrade(bag: Bag, id: GearId): boolean { const level = (bag.gearUpgrades?.[id] ?? 0) + 1; return bag.crafted.includes(id) && level <= MAX_GEAR_UPGRADE && Object.entries(gearUpgradeCost(id, level)).every(([k, n]) => (bag.items[k as ItemId] ?? 0) >= n); }
@@ -98,16 +107,16 @@ export function upgradeGear(bag: Bag, id: GearId, pos: Point, zone: Zone = 'city
     }
     return { ...bag, items, gearUpgrades: { ...bag.gearUpgrades, [id]: level } };
 }
-export function gearName(id: GearId, upgrades: GearUpgrades = {}) { return RECIPES[id].name + ((upgrades[id] ?? 0) > 0 ? ` +${upgrades[id]}` : ''); }
+export function gearName(id: GearId, upgrades: GearUpgrades = {}) { return gearRecipe(id).name + ((upgrades[id] ?? 0) > 0 ? ` +${upgrades[id]}` : '') + (id.includes(':') ? ` №${id.split(':')[1]}` : ''); }
 export type Loadout = Partial<Record<Slot, GearId>>;
 export type Equipment = Partial<Record<BeastId, Loadout>>;
 export function atForge(pos: Point, zone: Zone = 'city'): boolean { return zone === 'city' && Math.hypot(pos.x - FORGE.x, pos.z - FORGE.z) <= FORGE_RANGE; }
-export function canCraft(bag: Bag, id: GearId): boolean { const recipe = RECIPES[id]; return !!recipe && !bag.crafted.includes(id) && Object.entries(recipe.cost).every(([key, count]) => (bag.items[key as ItemId] ?? 0) >= count); }
+export function canCraft(bag: Bag, id: GearId): boolean { const recipe = RECIPES[gearBaseId(id)]; return validGearId(id) && id === gearBaseId(id) && !!recipe && Object.entries(recipe.cost).every(([key, count]) => (bag.items[key as ItemId] ?? 0) >= count); }
 export function craft(bag: Bag, id: GearId, pos: Point, zone: Zone = 'city'): Bag {
     if (!atForge(pos, zone) || !canCraft(bag, id))
         return bag;
     const items = { ...bag.items };
-    for (const [key, count] of Object.entries(RECIPES[id].cost)) {
+    for (const [key, count] of Object.entries(gearRecipe(id).cost)) {
         const k = key as ItemId;
         const remaining = (items[k] ?? 0) - count;
         if (remaining)
@@ -115,13 +124,15 @@ export function craft(bag: Bag, id: GearId, pos: Point, zone: Zone = 'city'): Ba
         else
             delete items[k];
     }
-    return { ...bag, items, crafted: [...bag.crafted, id] };
+    const base = gearBaseId(id), count = gearCopies(bag, base).length;
+    const instance: GearId = count === 0 ? base : `${base}:${count + 1}`;
+    return { ...bag, items, crafted: [...bag.crafted, instance] };
 }
 export function wearer(equipment: Equipment, id: GearId): BeastId | undefined { return (Object.keys(equipment) as BeastId[]).find(beast => Object.values(equipment[beast] ?? {}).includes(id)); }
 export function equip(bag: Bag, beast: BeastId, id: GearId, cards: readonly string[]): Bag {
     if (!cards.includes(beast) || !bag.crafted.includes(id) || wearer(bag.equipment, id))
         return bag;
-    const slot = RECIPES[id].slot;
+    const slot = gearRecipe(id).slot;
     return { ...bag, equipment: { ...bag.equipment, [beast]: { ...bag.equipment[beast], [slot]: id } } };
 }
 export function unequip(bag: Bag, beast: BeastId, slot: Slot): Bag {
@@ -137,7 +148,7 @@ export const GEAR_AFFINITIES = {
     bastionPlate: { path: 'resilience', stat: 'defense', description: '+1 ЗАЩ за каждый ранг таланта «Стойкость».' },
     windSignet: { path: 'tempo', stat: 'speed', description: '+1 SPD за каждый ранг таланта «Темп».' },
 } as const;
-export function gearAffinity(id: GearId) { return Object.hasOwn(GEAR_AFFINITIES, id) ? GEAR_AFFINITIES[id as keyof typeof GEAR_AFFINITIES] : undefined; }
+export function gearAffinity(id: GearId) { id = gearBaseId(id); return Object.hasOwn(GEAR_AFFINITIES, id) ? GEAR_AFFINITIES[id as keyof typeof GEAR_AFFINITIES] : undefined; }
 export function withGear(beast: Beast, loadout: Loadout = {}, upgrades: GearUpgrades = {}): Beast {
     let attack = beast.attack, defense = beast.defense, speed = beast.speed;
     for (const id of Object.values(loadout)) {

@@ -487,7 +487,7 @@ const {CITY_OBSTACLES,START,movePlayer} = _module14;
 function full(){let b=emptyBag();for(const r of RESOURCES)b=gather(b,r.id,r);return rewardTrophy(rewardTrophy(b,'moss'),'ember');}
 test('forge is accessible, distinct from clearing spawn, and anvil collides',()=>{assert.equal(atForge(FORGE),true);assert.equal(atForge(START),false);assert.equal(atForge({x:FORGE.x+FORGE_RANGE+.01,z:FORGE.z}),false);assert.ok(CITY_OBSTACLES.every(o=>Math.hypot(FORGE.x-o.x,FORGE.z-o.z)>o.radius+.42));const pos={x:7,z:7.8};assert.equal(movePlayer(pos,0,1,.05,5,'city').z,pos.z);});
 test('craft requires enough materials and forge proximity',()=>{const a=emptyBag(),b=full();assert.equal(canCraft(a,'claws'),false);assert.equal(craft(a,'claws',FORGE),a);assert.equal(craft(b,'claws',START),b);assert.equal(craft(b,'bad',FORGE),b);});
-test('craft consumes materials once atomically and never mutates old bag',()=>{const a=full(),b=craft(a,'claws',FORGE);assert.equal(itemCount(a),16);assert.equal(itemCount(b),13);assert.equal(b.items.wood,4);assert.equal(b.items.ore,3);assert.deepEqual(b.crafted,['claws']);assert.equal(craft(b,'claws',FORGE),b);assert.deepEqual(a.crafted,[]);});
+test('each craft consumes materials atomically and never mutates old bag',()=>{const a=full(),b=craft(a,'claws',FORGE);assert.equal(itemCount(a),16);assert.equal(itemCount(b),13);assert.equal(b.items.wood,4);assert.equal(b.items.ore,3);assert.deepEqual(b.crafted,['claws']);const c=craft(b,'claws',FORGE);assert.deepEqual(c.crafted,['claws','claws:2']);assert.equal(c.items.wood,2);assert.equal(c.items.ore,2);assert.deepEqual(b.crafted,['claws']);assert.deepEqual(a.crafted,[]);});
 test('all four recipes are possible with existing resources and preserve trophy history',()=>{let b=full();for(const id of ['claws','armor','crystal','charm']){assert.ok(canCraft(b,id));b=craft(b,id,FORGE);}assert.equal(b.crafted.length,4);assert.deepEqual(b.items,{herb:2});assert.equal(b.gathered.length,6);assert.equal(rewardTrophy(b,'moss'),b);});
 test('cannot equip uncrafted item, unknown card or same item twice',()=>{const a=full(),b=craft(a,'claws',FORGE);assert.equal(equip(a,'aqua','claws',['aqua']),a);assert.equal(equip(b,'moss','claws',['aqua']),b);const c=equip(b,'aqua','claws',['aqua','moss']);assert.equal(wearer(c.equipment,'claws'),'aqua');assert.equal(equip(c,'moss','claws',['aqua','moss']),c);assert.equal(equip(c,'aqua','claws',['aqua']),c);});
 test('unequip returns item for another beast without duplication or material refund',()=>{let b=craft(full(),'claws',FORGE);b=equip(b,'aqua','claws',['aqua','moss']);const next=unequip(b,'aqua','weapon');assert.equal(wearer(next.equipment,'claws'),undefined);assert.equal(wearer(b.equipment,'claws'),'aqua');const other=equip(next,'moss','claws',['aqua','moss']);assert.equal(wearer(other.equipment,'claws'),'moss');assert.equal(other.crafted.length,1);assert.deepEqual(other.items,b.items);});
@@ -505,7 +505,7 @@ const claimVictory=(p,b)=>claimVictoryWithRoll(p,b,0);
 const {emptyBag,rewardTrophy} = _module4;
 const {freshSnapshot,encodeSave,decodeSave,writeSave,SAVE_KEY} = _module2;
 const {trade,brewPotion} = _module3;
-test('five additional recipes have unique slots, consume resources and cannot duplicate',()=>{let b={...emptyBag(),items:{wood:30,ore:30,herb:30}};for(const id of ['fang','hammer','mail','prism','pendant']){const old=b;b=craft(b,id,FORGE);assert.notEqual(b,old);for(const [k,n] of Object.entries(RECIPES[id].cost))assert.equal(b.items[k]??0,old.items[k]-n);assert.equal(craft(b,id,FORGE),b);}assert.equal(Object.keys(RECIPES).length,19);});
+test('five additional recipes have unique slots and can create separate copies',()=>{let b={...emptyBag(),items:{wood:30,ore:30,herb:30}};for(const id of ['fang','hammer','mail','prism','pendant']){const old=b;b=craft(b,id,FORGE);assert.notEqual(b,old);for(const [k,n] of Object.entries(RECIPES[id].cost))assert.equal(b.items[k]??0,old.items[k]-n);const repeat=craft(b,id,FORGE);assert.notEqual(repeat,b);assert.ok(repeat.crafted.includes(`${id}:2`));}assert.equal(Object.keys(RECIPES).length,19);});
 test('replacing weapon frees previous item and preserves ownership',()=>{let b={...emptyBag(),crafted:['claws','fang','hammer']};b=equip(b,'aqua','claws',['aqua','moss']);b=equip(b,'aqua','fang',['aqua','moss']);assert.equal(wearer(b.equipment,'claws'),undefined);assert.equal(wearer(b.equipment,'fang'),'aqua');assert.equal(equip(b,'moss','fang',['aqua','moss']),b);b=equip(b,'moss','claws',['aqua','moss']);assert.equal(wearer(b.equipment,'claws'),'moss');});
 for(const id of ['claws','fang','hammer'])test(`${id} weapon uses its own energy, cooldown and name`,()=>{const gear={weapon:id},rule=weaponSkill(gear);const b=fullEnergy(createBattle('storm',0,'aqua',{}, {aqua:gear}));b.tactics=_module6.freshTactics(b);b.tactics.enemyEnergy=0;const next=act(b,'weapon');assert.equal(next.energy,b.energy-rule.cost);assert.equal(extraCooldown(next.team[0],'weapon'),rule.cd);assert.ok(next.log.some(line=>line.startsWith(rule.name)));assert.ok(next.enemyHp<b.enemyHp);assert.equal(act(next,'weapon'),next);assert.equal(hasWeaponSkill(createBattle('storm').ally),false);});
 test('new armor, prism and pendant provide distinct stat bonuses',()=>{const b=scaledBeast('aqua',0);const next=withGear(b,{armor:'mail',crystal:'prism',accessory:'pendant',weapon:'hammer'});assert.equal(next.attack,b.attack+16);assert.equal(next.defense,b.defense+11);assert.equal(next.hp,b.hp);});
@@ -751,7 +751,7 @@ test('E favors resource and available portal over battle; locked gate does not h
 test('E uses actual coordinates and rejects wrong zone and unavailable team',()=>{const beast=encountersFor('clearing')[0],moved={...beast,x:beast.x+8};const a=selectInteraction(moved,'clearing',[moved],resourcesFor('clearing').map(r=>r.id),false,true);assert.equal(a.kind,'beast');assert.equal(interactionKey(a),`beast:${beast.id}`);assert.equal(selectInteraction(moved,'forest',[moved],[],false,true),null);assert.equal(selectInteraction(moved,'clearing',[moved],resourcesFor('clearing').map(r=>r.id),false,false),null);});
 test('aggressive approaches and shy retreats when nearby',()=>{const es=encountersFor('clearing');for(const id of ['ember','gale']){const e=es.find(x=>x.id===id),hero={x:e.x-2,z:e.z},p=behaviorStep(startPatrol(e),e,'clearing',hero,.05,()=>.5);const d=Math.hypot(p.point.x-hero.x,p.point.z-hero.z);assert.ok(id==='ember'?d<2:d>2,id);}});
 test('all encounter temperaments stay in bounded collision-free territories during reactions',()=>{let seed=123;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};const kinds=new Set();for(const zone of ['clearing','forest',...TOWER_ZONES])for(const e of encountersFor(zone)){kinds.add(temperament(e.id));let p=startPatrol(e);const r=zone==='tower10'?2.4:zone==='clearing'||zone==='forest'?4.5:3;for(let i=0;i<1800;i++){const hero={x:e.x+5*Math.sin(i/120),z:e.z+5*Math.cos(i/120)};const next=behaviorStep(p,e,zone,hero,.05,rng);assert.ok(Math.hypot(next.point.x-e.x,next.point.z-e.z)<=r+.001,e.id);assert.ok(freePoint(next.point,zone),e.id);assert.ok(Math.hypot(next.point.x-p.point.x,next.point.z-p.point.z)<=.111,e.id);p=next;}}assert.equal(kinds.size,3);});
-test('world binds only E and renders names for NPC, encounters and companion',()=>{const world=readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8'),app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');assert.doesNotMatch(world,/Key[FGT]/);assert.match(world,/if\(!ev.repeat\)interactionRef.current/);assert.match(world,/nameplate\(n.name,n.role/);assert.match(world,/nameplate\(e.name/);assert.match(world,/petGroup\.add\(pet,petLabel\)/);assert.match(app,/interactionKey\(current\)!==interactionKey\(target\)/);assert.doesNotMatch(app,/<kbd>[FGT]<\/kbd>/);});
+test('world binds only E and renders NPC and encounter names but no companion label',()=>{const world=readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8'),app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');assert.doesNotMatch(world,/Key[FGT]/);assert.match(world,/if\(!ev.repeat\)interactionRef.current/);assert.match(world,/nameplate\(n.name,n.role/);assert.match(world,/nameplate\(e.name/);assert.match(world,/petGroup\.add\(pet\)/);assert.doesNotMatch(world,/petLabel/);assert.match(app,/interactionKey\(current\)!==interactionKey\(target\)/);assert.doesNotMatch(app,/<kbd>[FGT]<\/kbd>/);});
 }
 
 // ===== inventory =====
@@ -969,7 +969,7 @@ test('crafting requires actual first-city forge; access to tower remains unchang
 test('mentor starts shared first contract and story follows permanent victories',()=>{const s=freshSnapshot();assert.equal(mentorChapter(s.bag,s.progress).canBegin,true);s.bag=acceptQuest(s.bag,'initiation',true);assert.equal(mentorChapter(s.bag,s.progress).canBegin,false);assert.equal(questStatus('initiation',s.bag,s.progress),'active');for(const id of ['moss','ember']){s.progress=claimVictory(s.progress,finishFixture({...createBattle(id,s.progress),enemyHp:1},'attack'));s.bag=rewardTrophy(s.bag,id);s.cleared.push(id);}assert.equal(questStatus('initiation',s.bag,s.progress),'ready');assert.match(mentorChapter(s.bag,s.progress).text,/Эйру/);s.bag=claimQuest(s.bag,s.progress,'initiation',true);assert.equal(claimQuest(s.bag,s.progress,'initiation',true),s.bag);assert.deepEqual(decodeSave(encodeSave(s)),s);});
 test('new story slot preserves previous data; invalid snapshot cannot overwrite valid record',()=>{const storage=memory(),old='old or invalid data kept for rollback';storage.setItem(PREVIOUS_SAVE_KEY,old);assert.equal(loadSave(storage).status,'new');const s=freshSnapshot();assert.ok(writeSave(storage,s));const raw=storage.getItem(SAVE_KEY);s.team=['unknown'];assert.equal(writeSave(storage,s),false);assert.equal(storage.getItem(SAVE_KEY),raw);assert.equal(storage.getItem(PREVIOUS_SAVE_KEY),old);assert.equal(loadSave(storage).status,'loaded');});
 test('every innate and passive tooltip is sourced from the current move data; weapon details follow equipment',()=>{for(const id of Object.keys(BEASTS)){assert.match(passiveDetails(id),/Срабатывает автоматически/);for(const a of ['skill','heavy','ward']){const d=actionDetails(id,a,undefined,1);assert.match(d,/урон/);assert.match(d,/Расход: \d энергии/);assert.match(d,/Осталось: 1/);}}for(const [id,w] of Object.entries(WEAPON_SKILLS)){const d=actionDetails('aqua','weapon',{weapon:id},1);assert.match(d,/Базовый урон: \d+ ед\./);assert.ok(d.includes(`${w.cost} энергии`));}assert.match(actionDetails('aqua','weapon'),/кузнице/);assert.match(actionDetails('stone','guard'),/удалена/);});
-test('tooltip is portalled outside clipped battle and overlay panels; disabled actions remain inspectable',()=>{const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8'),tip=readFileSync(new URL('../src/components/SkillHint.tsx',import.meta.url),'utf8'),css=styleSource();assert.match(tip,/createPortal\(/);assert.match(tip,/document.body/);assert.match(tip,/role="tooltip"/);assert.match(tip,/onMouseEnter=/);assert.match(tip,/onMouseLeave=/);assert.match(tip,/focusable=\{disabled\}/);assert.match(css,/\.passive-hint\{[^}]*cursor:pointer/);assert.match(css,/\.skill-cell button:disabled\{pointer-events:none/);assert.match(readFileSync(new URL('../src/components/Collection.tsx',import.meta.url),'utf8'),/<BeastCard/);assert.match(readFileSync(new URL('../src/components/BeastCard.tsx',import.meta.url),'utf8'),/skills\.map/);assert.match(readFileSync(new URL('../src/game/cardPresentation.ts',import.meta.url),'utf8'),/MOVES\[id\]\[key\]/);assert.match(app,/const chapter=mentorChapter\(/);});
+test('tooltip is portalled outside clipped battle and overlay panels; disabled actions remain inspectable',()=>{const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8'),tip=readFileSync(new URL('../src/components/SkillHint.tsx',import.meta.url),'utf8'),css=styleSource();assert.match(tip,/createPortal\(/);assert.match(tip,/document.body/);assert.match(tip,/role="tooltip"/);assert.match(tip,/onPointerEnter=/);assert.match(tip,/onPointerLeave=/);assert.match(tip,/focusable=\{disabled\}/);assert.match(css,/\.passive-hint\{[^}]*cursor:pointer/);assert.match(css,/\.skill-cell button:disabled\{pointer-events:none/);assert.match(readFileSync(new URL('../src/components/Collection.tsx',import.meta.url),'utf8'),/<BeastCard/);assert.match(readFileSync(new URL('../src/components/BeastCard.tsx',import.meta.url),'utf8'),/skills\.map/);assert.match(readFileSync(new URL('../src/game/cardPresentation.ts',import.meta.url),'utf8'),/MOVES\[id\]\[key\]/);assert.match(app,/const chapter=mentorChapter\(/);});
 test('real first campaign route saves after every round, victory, craft and repeated battle',()=>{let s=freshSnapshot();const storage=memory();const check=()=>{assert.ok(writeSave(storage,s),`save failed ${s.zone} ${s.battle?.enemy.id??'world'} ${s.battle?.turn??''}`);assert.equal(loadSave(storage).status,'loaded');assert.deepEqual(loadSave(storage).snapshot,s);};s.bag=acceptQuest(s.bag,'initiation',true);check();let dest=travelDestination(CITY_EXIT,'city',false);s.zone=dest.zone;s.position=dest.position;check();for(const r of RESOURCES){s.bag=gather(s.bag,r.id,r);check();}const fight=id=>{s.health=restoreHealth(s.progress.cards,s.progress,s.health);s.battle=createBattle(id,s.progress,s.team,s.health,s.bag.equipment);check();for(let i=0;i<80&&s.battle.status==='active';i++){const b=s.battle;if(!b.allyHp){s.battle=switchBeast(b,b.team.find(f=>f.hp>0).id);check();continue;}const score=n=>(n.status==='victory'?10000:0)+(b.enemyHp-n.enemyHp)*1.5+(n.allyHp-b.allyHp)*.6+(n.energy-b.energy)*2;s.battle=['attack','skill','heavy','ward','weapon','guard'].map(a=>act(b,a)).filter(n=>n!==b).sort((a,c)=>score(c)-score(a))[0];check();}assert.equal(s.battle.status,'victory');s.health=saveHealth(s.health,s.battle);s.progress=claimVictory(s.progress,s.battle);s.bag=rewardTrophy(s.bag,id);s.cleared=[...new Set([...s.cleared,id])];s.battle=null;check();};fight('moss');s.team=['aqua','moss'];fight('ember');dest=travelDestination(CITY_GATE,'clearing',false);s.zone=dest.zone;s.position=FORGE;s.bag=craft(s.bag,'claws',FORGE,'city');s.bag=equip(s.bag,'aqua','claws',s.progress.cards);s.bag=claimQuest(s.bag,s.progress,'initiation',true);check();s.zone='clearing';s.position={x:0,z:8};s.cleared=s.cleared.filter(id=>id!=='moss');fight('moss');});
 }
 
@@ -1286,16 +1286,16 @@ test('Portraits: reward, card data and compact geometry keep shared presentation
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-test('Fullscreen: primary menus, forge and merchant explicitly opt in; other NPC panels stay compact',()=>{
+test('Fullscreen: primary menus remain fullscreen and NPC services dock beside dialogue',()=>{
  for(const name of ['Collection','Bestiary','SummonerProfile','WorldMap','TowerTravel','SettingsPanel'])assert.match(read(`src/components/${name}.tsx`),/className="overlay-panel panel fullscreen-menu /);
  const app=read('src/App.tsx');for(const name of ['inventory-panel','quest-journal'])assert.ok(app.includes(`overlay-panel panel fullscreen-menu ${name}`));
- for(const name of ['reset-panel','city-dialog'])assert.ok(app.includes(`overlay-panel panel ${name}`));assert.match(read('src/components/Forge.tsx'),/overlay-panel panel fullscreen-menu forge-panel/);assert.match(app,/cityNpc.id==='merchant'\?' fullscreen-menu merchant-workspace'/);
+ for(const name of ['reset-panel','city-dialog'])assert.ok(app.includes(`overlay-panel panel ${name}`));assert.match(read('src/components/Forge.tsx'),/docked\?"npc-service-panel":"fullscreen-menu"/);assert.match(app,/city-dialog npc-service-panel/);assert.match(app,/className="npc-session"/);
 });
 test('Fullscreen: viewport bounds, independent scrolling, sticky close and responsive collection',()=>{
  const css=styleSource();assert.match(css,/\.overlay-panel\.fullscreen-menu\{position:fixed;inset:0;[^}]*width:100%;height:100dvh;max-width:none;max-height:none;transform:none;/);assert.match(css,/\.fullscreen-menu \.overlay-head\{position:sticky;top:0;/);assert.match(css,/\.fullscreen-menu \.collection-body\{flex:1;min-height:0;/);assert.match(css,/\.fullscreen-menu \.compact-cards\{grid-template-columns:repeat\(auto-fill/);
 });
 test('Fullscreen: world stays paused and new close shortcuts and keyboard focus are wired',()=>{
- const app=read('src/App.tsx');assert.match(app,/const paused=[^;]*collection\|\|inventory[^;]*journal/);assert.match(app,/if\(e.key==='Escape'&&openOverlay!=='bestiary'\)\{\s*e.preventDefault\(\);showTopPanel\(null\)/);assert.match(app,/menu.querySelector<HTMLElement>\('\.overlay-head button'\)\?\?focusable\(\)\[0\]/);assert.match(app,/document.removeEventListener\('keydown',trap\)/);assert.match(app,/previous\?\.isConnected\)previous.focus/);
+ const app=read('src/App.tsx');assert.match(app,/const paused=[^;]*collection\|\|inventory[^;]*journal/);assert.match(app,/if\(e.key==='Escape'&&openOverlay!=='bestiary'\)\{\s*e.preventDefault\(\);if\(openOverlay==='intro'\)finishIntro\(\);else showTopPanel\(null\)/);assert.match(app,/menu.querySelector<HTMLElement>\('\.overlay-head button'\)\?\?focusable\(\)\[0\]/);assert.match(app,/document.removeEventListener\('keydown',trap\)/);assert.match(app,/previous\?\.isConnected\)previous.focus/);
 });
 test('Portraits: full, compact and reward portraits all contain instead of crop; meta is outside the picture',()=>{
  const css=styleSource();const rules=[...css.matchAll(/([^{}]*\.summon-card-portrait)\{([^}]*)\}/g)];assert.ok(rules.length>=1);for(const [,selector,body] of rules){if(body.includes('object-fit:'))assert.match(body,/object-fit:contain/,selector);}assert.match(css,/\.summon-card-illustrated \.summon-card-meta\{position:relative;inset:auto/);assert.match(read('src/components/BeastCard.tsx'),/loading=\{compact\?'lazy':'eager'\}/);
@@ -1495,8 +1495,8 @@ test('Species sizes cover every beast with ordered small and large silhouettes',
  }
  assert.equal(beastScale('unknown'),1);
 });
-test('World updates sprite size and label on companion change, wild gem follows species layout',()=>{
- const w=read('src/components/World.tsx');assert.match(w,/worldBeastLayout\(e.id\)/);assert.match(w,/worldBeastLayout\(currentPet.companion,true\);pet.scale.set\(layout.width,layout.height,1\)/);assert.match(w,/c.gem.position.y=c.layout.gemY/);assert.match(w,/initialPetLayout.labelY/);
+test('World updates sprite size on companion change without a nameplate, wild gem follows species layout',()=>{
+ const w=read('src/components/World.tsx');assert.match(w,/worldBeastLayout\(e.id\)/);assert.match(w,/worldBeastLayout\(currentPet.companion,true\);pet.scale.set\(layout.width,layout.height,1\)/);assert.match(w,/c.gem.position.y=c.layout.gemY/);assert.doesNotMatch(w,/initialPetLayout.labelY|petLabel/);
  const app=read('src/App.tsx'),css=styleSource();assert.match(app,/battleBeastScale\(beast.id,beast.trial\)/);assert.match(css,/transform-origin:50% 90%;transform:scale\(var\(--beast-scale,1\)\)/);assert.match(css,/scale\(calc\(-1 \* var\(--beast-scale,1\)\),var\(--beast-scale,1\)\)/);
 });
 test('SC 004–006 have inline assets and independent equipment anchors',()=>{
@@ -1676,7 +1676,7 @@ test('Equipment art is shared by world, battle and inventory UI with legacy fall
  const art=read('src/components/BeastArt.tsx'),icon=read('src/components/GearIcon.tsx');
  assert.match(art,/gearPlacements\(species,id\)/);assert.match(art,/href=\{gearArt\(id\)\}/);assert.match(art,/setFailedGear/);
  for(const slot of ['armor','crystal','accessory','weapon'])assert.ok(art.includes(`illustratedGear(gear.${slot})?gearLayer(gear.${slot})`));
- assert.match(icon,/src=\{gearArt\(id\)\}/);assert.match(icon,/RECIPES\[id\]\.icon/);
+ assert.match(icon,/src=\{gearArt\(id\)\}/);assert.match(icon,/gearRecipe\(id\)\.icon/);
  for(const f of ['src/components/Collection.tsx','src/components/Forge.tsx','src/App.tsx'])assert.match(read(f),/<GearIcon\b/);
 });
 }
@@ -1917,7 +1917,7 @@ test('Hero presentation flips only with horizontal movement, stops at rest and d
  assert.deepEqual(characterMotion(100,false,1,true,false),{flip:true,bob:0});assert.deepEqual(characterMotion(100,true,1,true,true),{flip:true,bob:0});
  for(let t=0;t<3000;t+=17){const {bob}=characterMotion(t,true,.1,false,false);assert.ok(bob>=0&&bob<=.07);}
  const world=read('src/components/World.tsx');assert.match(world,/fallback\.forEach\(o=>o\.visible=false\);model\.visible=true/);assert.match(world,/if\(disposed\)return;fallback/);assert.match(world,/attachCharacter\(player,'summoner',\[playerFallback\]\)/);assert.match(world,/const next=movePlayer\(old,dx,dz,dt,/);assert.match(world,/disposed=true;interactionRef.current=null/);
- for(const f of ['src/components/Forge.tsx','src/components/SummonerProfile.tsx','src/App.tsx'])assert.match(read(f),/CHARACTER_ART/);
+ for(const f of ['src/components/Forge.tsx','src/components/SummonerProfile.tsx','src/components/NpcDialogue.tsx'])assert.match(read(f),/CHARACTER_ART/);
 });
 }
 
@@ -2247,7 +2247,7 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
   }
   assert.doesNotMatch(world,/\b(?:targetRef|targetBeast|playerRing)\b|c\.marker/);
   assert.doesNotMatch(app,/\btargetBeast=/);
-  assert.match(world,/group\.add\(gem,nameplate\(/);assert.match(world,/petGroup\.add\(pet,petLabel\)/);
+  assert.match(world,/group\.add\(gem,nameplate\(/);assert.match(world,/petGroup\.add\(pet\)/);assert.doesNotMatch(world,/petLabel/);
  });
  test('Non-actor interaction markers are ringless; keyboard interaction remains available',()=>{
   assert.match(world,/node\.gem\.visible=node\.group\.visible&&markerNear\(next,node\.r\)/);
@@ -2309,11 +2309,11 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
   }
   assert.equal(visibleWorldLabels([box('a',0,0)],0,0).size,0);
  });
- test('All actor labels use screen-space decluttering and replaced companion labels are unregistered',()=>{
+ test('NPC and encounter labels use screen-space decluttering without companion labels',()=>{
   const world=_module8.readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');
   assert.match(world,/nameplate\(n.name,n.role,[^\n]+`npc:\$\{n.id\}`/);
   assert.match(world,/nameplate\(e.name,[^\n]+`beast:\$\{e.id\}`/);
-  assert.match(world,/initialPetLayout.labelY,'companion'/);assert.match(world,/actorLabels.delete\(petLabel\)/);
+  assert.doesNotMatch(world,/petLabel|initialPetLayout.labelY/);
   assert.match(world,/if\(!plate.parent\?\.visible\)/);assert.match(world,/labelPoint.project\(camera\)/);assert.match(world,/if\(pacing.draw\)\{windTime.value=reduced\(\)\?0:now\*\.001;updateActorLabels\(next\);updateWeatherArt\(now\);renderer.render/);
  });
  test('Story tracker collapses independently without pausing or changing interaction',()=>{
@@ -2383,8 +2383,8 @@ const {emptyBag}= _module4;
 const {RECIPES,canCraft}= _module7;
 const bag={...emptyBag(),items:{wood:7,ore:3},crafted:['claws'],gearUpgrades:{claws:1}};
 test('V0.5.0 inventory category, search, ownership and quantity are composable and immutable',()=>{const entries=inventoryEntries(bag,2),before=JSON.stringify(entries);assert.equal(matchesName('ЗЕЛЬЁ','зелье'),true);assert.deepEqual(filterInventory(entries,'Материалы','',true,'count').map(x=>x.id),['wood','ore']);assert.deepEqual(filterInventory(entries,'Снаряжение','когти',false,'rarity').map(x=>x.name),['Медные когти +1']);assert.equal(filterInventory(entries,'Расходники','зелье',true,'name')[0].count,2);assert.equal(filterInventory(entries,'all','не существует',false,'default').length,0);assert.equal(JSON.stringify(entries),before);});
-test('V0.5.0 recipe filters exactly match real crafting constraints',()=>{const ids=Object.keys(RECIPES),ready=filterRecipes(ids,bag,'','ready','default'),missing=filterRecipes(ids,bag,'','missing','default');assert.deepEqual(ready,ids.filter(id=>canCraft(bag,id)));assert.equal(ready.length+missing.length+bag.crafted.length,ids.length);assert.deepEqual(filterRecipes(ids,bag,'когти','crafted','name'),['claws']);assert.equal(recipeAvailability(bag,'claws'),'Изготовлено');assert.deepEqual(filterRecipes(ids,bag,'молот','all','power'),['hammer']);});
-test('V0.5.0 material usage distinguishes outstanding recipes and upgrade costs',()=>{assert.ok(materialUses('wood',bag).includes('armor'));assert.ok(!materialUses('wood',bag).includes('claws'));assert.ok(materialUses('silver',bag).includes('claws'));assert.ok(!materialUses('silver',{...bag,gearUpgrades:{claws:2}}).includes('claws'));});
+test('V0.5.0 recipe filters exactly match real crafting constraints',()=>{const ids=Object.keys(RECIPES),ready=filterRecipes(ids,bag,'','ready','default'),missing=filterRecipes(ids,bag,'','missing','default');assert.deepEqual(ready,ids.filter(id=>canCraft(bag,id)));assert.equal(ready.length+missing.length,ids.length);assert.deepEqual(filterRecipes(ids,bag,'когти','crafted','name'),['claws']);assert.equal(recipeAvailability(bag,'claws'),'Можно выковать');assert.deepEqual(filterRecipes(ids,bag,'молот','all','power'),['hammer']);});
+test('V0.5.0 material usage distinguishes outstanding recipes and upgrade costs',()=>{assert.ok(materialUses('wood',bag).includes('armor'));assert.ok(materialUses('wood',bag).includes('claws'));assert.ok(materialUses('silver',bag).includes('claws'));assert.ok(!materialUses('silver',{...bag,gearUpgrades:{claws:2}}).includes('claws'));});
 test('V0.5.0 arena art is local and removed foreign resource is not referenced',()=>{const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const css=styleSource();assert.ok(!css.includes('arena-moonlit'));assert.ok(!existsSync(new URL('../src/assets/arena-moonlit.webp',import.meta.url)));for(const name of ['arena-forest-glade.svg','arena-seal-hall.svg']){assert.ok(css.includes(`../assets/${name}`));assert.match(read('src/assets/'+name),/viewBox="0 170 1600 630"/);}});
 test('V0.5.0 tower decor uses existing obstacles and no character rings',()=>{const src=readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');assert.ok(src.includes('for(const o of obstaclesFor(zone))'));assert.ok(src.includes("map:surface('paving',1)"));assert.ok(src.includes("map:surface('masonry',1,2)"));for(let n=1;n<=10;n++){const zone=n===1?'tower':`tower${n}`;assert.ok(_module14.obstaclesFor(zone).length>0);assert.equal(_module14.floorNumber(zone),n);}});
 test('V0.5.0 inventory and forge retain actual operations and expose filtering',()=>{const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const app=read('src/App.tsx'),forge=read('src/components/Forge.tsx');for(const marker of ['filterInventory(inventoryEntries','onClick={drink}','materialUses(id,bag)'])assert.ok(app.includes(marker));for(const marker of ['filterRecipes(gearByCategory','onCraft(key)','onUpgrade(key)','onEquip(id,key)','onUnequip(id,slot)','recipe-comparison'])assert.ok(forge.includes(marker));});
@@ -3206,7 +3206,7 @@ import {createHash as artHash058} from 'node:crypto';
   const base = new URL('../src/styles/', import.meta.url);
   const entry = _module8.readFileSync(new URL('main.scss', base), 'utf8');
   const names = [...entry.matchAll(/^@use '\.\/([a-z-]+)';$/gm)].map(([,name]) => name);
-  assert.deepEqual(names, ['tokens','foundation','legacy-interactions','collection-and-menus','battle-effects','world-hud','ui-refresh','inventory-and-forge','battle-polish','atlas-and-journal','battle-hud','shared-controls','ui-motion','world-hud-next','ui-world-release','battle-world-unified']);
+  assert.deepEqual(names, ['tokens','foundation','legacy-interactions','collection-and-menus','battle-effects','world-hud','ui-refresh','inventory-and-forge','battle-polish','atlas-and-journal','battle-hud','shared-controls','ui-motion','world-hud-next','ui-world-release','battle-world-unified','narrative']);
   assert.deepEqual(_module8.readdirSync(base).filter(x=>x.endsWith('.scss')).sort(), ['main.scss', ...names.map(x=>x+'.scss')].sort());
   const css = styleSource();
   assert.doesNotMatch(css, /@(?:use|import|include|for|mixin)\b|\$[a-z]/);
@@ -4424,7 +4424,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   const s=_module2.freshSnapshot(),{gatherRenewable,RARE_FOREST_RESOURCES,VALLEY_RESOURCES}=_module4;
   for(let i=0;i<4;i++){for(const n of RARE_FOREST_RESOURCES)s.bag=gatherRenewable(s.bag,n.id,n,'forest',i*500000);for(const n of VALLEY_RESOURCES)s.bag=gatherRenewable(s.bag,n.id,n,'valley',i*500000);}
   for(let i=0;i<4;i++)for(const id of ['glintnewt','faultmole']){const b=finishFixture({..._module6.createBattle(id,s.progress),enemyHp:1,captureRoll:1,lootRoll:0});assert.equal(b.status,'victory');s.bag=_module10.grantHuntLoot(s.bag,s.progress,b);s.progress=_module6.claimVictory(s.progress,b);}
-  for(const id of ['sunFocus','bastionPlate','windSignet']){const before=s.bag;s.bag=_module7.craft(s.bag,id,_module7.FORGE);assert.ok(s.bag.crafted.includes(id));for(const [k,n] of Object.entries(_module7.RECIPES[id].cost))assert.equal((before.items[k]??0)-(s.bag.items[k]??0),n);assert.equal(_module7.craft(s.bag,id,_module7.FORGE),s.bag);s.bag=_module7.upgradeGear(s.bag,id,_module7.FORGE);assert.equal(s.bag.gearUpgrades[id],1);s.bag=_module7.equip(s.bag,'aqua',id,s.progress.cards);assert.equal(_module7.wearer(s.bag.equipment,id),'aqua');}
+  for(const id of ['sunFocus','bastionPlate','windSignet']){const before=s.bag;s.bag=_module7.craft(s.bag,id,_module7.FORGE);assert.ok(s.bag.crafted.includes(id));for(const [k,n] of Object.entries(_module7.RECIPES[id].cost))assert.equal((before.items[k]??0)-(s.bag.items[k]??0),n);assert.ok(_module7.craft(s.bag,id,_module7.FORGE).crafted.includes(`${id}:2`));s.bag=_module7.upgradeGear(s.bag,id,_module7.FORGE);assert.equal(s.bag.gearUpgrades[id],1);s.bag=_module7.equip(s.bag,'aqua',id,s.progress.cards);assert.equal(_module7.wearer(s.bag.equipment,id),'aqua');}
   assert.deepEqual(_module2.decodeSave(_module2.encodeSave(s)),s);
  });
  test('V0.8.5 Echo guild rewards require actual boss records, correct guild and one-time turn-in',()=>{
@@ -4524,5 +4524,103 @@ _module0.test('FIX3: boss charges and passive details are anchored to the health
  });
  test('FIX4: defeated and revived snapshots remain compatible with existing save schema',()=>{
   const s=_module2.freshSnapshot('clearing');s.progress={xp:40,cards:['aqua','moss'],defeated:['moss'],beastXp:{aqua:40,moss:0}};s.team=['aqua','moss'];s.bag=_module4.rewardTrophy(s.bag,'moss');s.battle=createDuoBattle('ember',s.progress,s.team,{moss:0});s.battle.tactics=freshTactics(s.battle);s.health={moss:0};assert.deepEqual(_module2.decodeSave(_module2.encodeSave(s)),s);s.battle=reviveDuoAlly(s.battle,'aqua','moss',.3);assert.deepEqual(_module2.decodeSave(_module2.encodeSave(s)),s);
+ });
+}
+
+// FIX5: portal hit testing, no floating captions, and current full-size art.
+{
+ const {test}=_module0,assert=_module1.default,read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const {tooltipPlacement}=await import('../src/components/tooltipPlacement.ts');
+ const {describeStatuses}=await import('../src/components/battleStatusModel.ts');
+ test('FIX5: tooltip placement chooses above/below and clamps to viewport edges',()=>{
+  const popup={width:300,height:140},viewport={width:390,height:844};
+  assert.deepEqual(tooltipPlacement({left:6,top:40,bottom:72,width:32},popup,viewport),{left:8,top:80});
+  assert.deepEqual(tooltipPlacement({left:350,top:700,bottom:732,width:32},popup,viewport),{left:82,top:552});
+  assert.deepEqual(tooltipPlacement({left:190,top:420,bottom:452,width:32},popup,viewport),{left:56,top:272});
+  const a=tooltipPlacement({left:2,top:2,bottom:34,width:32},{width:300,height:310},{width:320,height:320});assert.deepEqual(a,{left:8,top:8});
+ });
+ test('FIX5: floating action title is gone; real combat effects and accessible events remain',()=>{
+  const fx=read('src/components/BattleFx.tsx'),css=read('src/styles/battle-world-unified.scss'),tip=read('src/components/SkillHint.tsx'),statuses=read('src/components/CombatStatusView.tsx');
+  assert.doesNotMatch(fx,/className="phase-banner"|\{phase\.title\}/);assert.match(fx,/projectile\|\|beam/);assert.match(fx,/className="combat-sr-only" role="status"/);assert.match(fx,/fx-number/);
+  assert.match(css,/\.battle-right\{pointer-events:none;\}/);assert.match(css,/\.battle-head :is\(\.reserve,\.duo-round,\.battle-intel\)\{pointer-events:auto;\}/);assert.match(tip,/tooltipPlacement\(/);assert.match(tip,/onPointerDown=/);assert.match(statuses,/<SkillHint key=\{s.key\} name=\{s.label\} details=\{s.hint\}/);
+  const effects=describeStatuses({..._module16.emptyCombat(),burn:2,bleed:1,regen:2,rage:30,rageRounds:2,counter:45,counterRounds:1});
+  assert.match(effects.find(e=>e.key==='burn').hint,/5%/);assert.match(effects.find(e=>e.key==='bleed').hint,/4%/);assert.match(effects.find(e=>e.key==='rage').hint,/Осталось раундов: 2/);assert.match(effects.find(e=>e.key==='counter').hint,/45% АТК/);
+ });
+ test('FIX5: four provisional Valley portraits replaced with original artwork; card layout preserves aspect and HP',()=>{
+  const ids=['veilram','glintnewt','chimeowl','faultmole'];
+  for(const id of ids)assert.ok(_module8.existsSync(new URL(`../src/assets/portraits/${id}.webp`,import.meta.url)),id);
+  const manifest=new URL('../production/art-v074.json',import.meta.url);
+  if(_module8.existsSync(manifest)){
+   const rows=JSON.parse(read('production/art-v074.json'));
+   for(const id of ids){const row=rows.find(r=>r.path===`portraits/${id}.webp`);assert.ok(row);assert.match(row.source,/FIX5: original generated/);assert.notEqual(row.previousSha256,row.sha256);}
+  }
+  const css=read('src/styles/battle-world-unified.scss');assert.match(css,/\.compact-cards \.summon-card-portrait\{height:auto;aspect-ratio:1\/2;object-fit:contain/);assert.match(css,/\.summon-card-stats b\{white-space:nowrap;overflow-wrap:normal/);
+ });
+}
+
+// V0.8.6: cinematic introduction and dialogue presentation preserve story rules.
+{
+ const {test}=_module0,assert=_module1.default;
+ const {INTRO_PAGES,shouldShowIntro,npcConversation}=await import('../src/components/dialogueModel.ts');
+ const {STORY_STEPS,advanceStory,storyReady}= _module21;
+ const {cityNpcs,nearestCityNpc,NEW_GAME_START}= _module14;
+ test('V0.8.6 introduction starts at the real mentor and does not replay for advanced or relocated characters',()=>{
+  const s=_module2.freshSnapshot();assert.equal(shouldShowIntro(s),true);assert.equal(nearestCityNpc(NEW_GAME_START,'city').id,'mentor');assert.equal(INTRO_PAGES.length,2);
+  assert.equal(shouldShowIntro(_module2.decodeSave(_module2.encodeSave(s))),true);
+  assert.equal(shouldShowIntro({...s,position:{x:0,z:-14}}),false);assert.equal(shouldShowIntro(_module2.freshSnapshot('clearing')),false);
+  assert.equal(shouldShowIntro({...s,bag:advanceStory(s.bag,s.progress,'mentor',0,true,false)}),false);
+  assert.equal(shouldShowIntro({...s,progress:{...s.progress,xp:40}}),false);
+  assert.equal(shouldShowIntro({...s,bag:_module5.acceptQuest(s.bag,'initiation',true)}),false);
+ });
+ test('V0.8.6 every NPC has nonempty dialogue pages, correct service and no implicit progress mutation',()=>{
+  const s=_module2.freshSnapshot(),before=JSON.stringify(s);
+  for(const z of ['city','city2'])for(const n of cityNpcs(z)){const d=npcConversation(n,z,s.bag,s.progress);assert.ok(d.pages.every(p=>p.trim().length>0));assert.ok(d.service);assert.equal(d.step,z==='city'&&n.id==='mentor'?0:null);}
+  assert.equal(JSON.stringify(s),before);
+ });
+ test('V0.8.6 mentor first conversation includes canon and starts shared contract only via guarded advance',()=>{
+  const s=_module2.freshSnapshot(),n=cityNpcs('city').find(n=>n.id==='mentor'),d=npcConversation(n,'city',s.bag,s.progress);assert.equal(d.step,0);assert.ok(d.pages.join(' ').includes(STORY_STEPS[0].dialogue));assert.equal(_module5.questStatus('initiation',s.bag,s.progress),'available');
+  const b=advanceStory(s.bag,s.progress,'mentor',d.step,true,false);assert.equal(_module5.questStatus('initiation',b,s.progress),'active');assert.equal(b.storyStep,1);assert.equal(advanceStory(b,s.progress,'mentor',d.step,true,false),b);assert.equal(npcConversation(n,'city',b,s.progress).step,null);
+ });
+ test('V0.8.6 all six chapter conversations match existing quest requirements and keep rewards unchanged',()=>{
+  const s=_module2.freshSnapshot(),ids=['clearing','forest',..._module14.TOWER_ZONES].flatMap(z=>_module14.encountersFor(z).map(e=>e.id));
+  for(let step=0;step<STORY_STEPS.length;step++){const entry=STORY_STEPS[step],npc=cityNpcs('city').find(n=>n.id===entry.npc);for(const defeated of [[],ids]){const bag={...s.bag,storyStep:step,crafted:defeated.length?['claws']:[]},p={...s.progress,defeated};const d=npcConversation(npc,'city',bag,p);assert.equal(d.step,storyReady(step,bag,p)?step:null);if(d.step!==null){assert.ok(d.pages.join(' ').includes(entry.dialogue));assert.equal(d.gold,entry.gold);assert.equal(d.action,entry.action);}}}
+ });
+ test('V0.8.6 dialogue overlay is bottom anchored, pauses world, preserves services and companion sprite without label',()=>{
+  const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),app=read('src/App.tsx'),dialog=read('src/components/NpcDialogue.tsx'),world=read('src/components/World.tsx'),css=read('src/styles/narrative.scss');assert.match(app,/const paused=intro\|\|/);assert.match(app,/onService=\{openNpcServices\}/);assert.match(app,/cityNpc&&npcServices&&!battle/);assert.match(app,/onFinish=\{finishIntro\}/);assert.match(app,/setIntro\(true\)/);assert.match(dialog,/KeyE/);assert.match(dialog,/!e.repeat/);assert.match(dialog,/useUiInteractive/);assert.match(dialog,/CHARACTER_ART\[art\]/);assert.match(css,/position:fixed;inset:auto 0 0/);assert.match(world,/addScaledVector\(offset,cinematicZoom\)/);assert.doesNotMatch(world,/petLabel/);
+ });
+}
+
+// V0.8.6.1: independent copies and persistent NPC conversations.
+{
+ const {test}=_module0,assert=_module1.default,g=_module7,inv=_module4,saves=_module2,game=_module6;
+ const dialogue=await import('../src/components/dialogueModel.ts');
+ const {inventoryEntries}=await import('../src/components/itemBrowser.ts');
+ test('V0.8.6.1 copies can be crafted until materials run out and cannot share ownership',()=>{
+  let bag={...inv.emptyBag(),items:{wood:8,ore:6,fireEssence:2}};
+  for(let i=0;i<4;i++){const old=bag;bag=g.craft(bag,'claws',g.FORGE);assert.notEqual(bag,old);}
+  assert.deepEqual(bag.crafted,['claws','claws:2','claws:3','claws:4']);assert.equal(g.craft(bag,'claws',g.FORGE),bag);assert.equal(g.recipeCount(bag),1);
+  bag=g.equip(bag,'aqua','claws',['aqua','moss']);bag=g.equip(bag,'moss','claws:2',['aqua','moss']);assert.equal(g.wearer(bag.equipment,'claws:2'),'moss');assert.equal(g.equip(bag,'aqua','claws:2',['aqua','moss']),bag);
+  bag=g.upgradeGear(bag,'claws:2',g.FORGE);assert.equal(g.gearStats('claws',bag.gearUpgrades).attack,4);assert.equal(g.gearStats('claws:2',bag.gearUpgrades).attack,6);assert.deepEqual(g.weaponSkill({weapon:'claws:2'}),g.weaponSkill({weapon:'claws'}));assert.equal(inventoryEntries(bag,0).filter(x=>x.category==='Снаряжение').length,4);
+ });
+ test('V0.8.6.1 two copies, individual upgrades, NPC memory and active battle roundtrip with earned resources',()=>{
+  const s=saves.freshSnapshot('clearing');for(const r of inv.RESOURCES)s.bag=inv.gather(s.bag,r.id,r);
+  for(const id of ['moss','ember']){const b=finishFixture({...game.createBattle(id,s.progress),enemyHp:1,captureRoll:0});s.progress=game.claimVictory(s.progress,b);s.bag=inv.rewardTrophy(s.bag,id);s.cleared.push(id);}
+  for(let i=0;i<2;i++)s.bag=g.craft(s.bag,'claws',g.FORGE);s.bag=g.upgradeGear(s.bag,'claws:2',g.FORGE);
+  s.bag=g.equip(s.bag,'aqua','claws',s.progress.cards);s.bag=g.equip(s.bag,'moss','claws:2',s.progress.cards);
+  const npc=_module14.CITY_NPCS.find(n=>n.id==='smith');s.bag=dialogue.rememberNpc(s.bag,'city',npc);assert.equal(dialogue.rememberNpc(s.bag,'city',npc),s.bag);
+  s.team=['aqua','moss'];s.battle=game.createDuoBattle('spark',s.progress,s.team,{},s.bag.equipment,s.bag.gearUpgrades);
+  assert.equal(s.battle.team[0].beast.attack,game.scaledBeast('aqua',s.progress).attack+4);assert.equal(s.battle.team[1].beast.attack,game.scaledBeast('moss',s.progress).attack+6);assert.equal(s.battle.team[1].beast.gear.weapon,'claws');
+  const raw=saves.encodeSave(s);assert.deepEqual(saves.decodeSave(raw),s);
+  for(const mutate of [x=>x.bag.crafted.push('claws:3'),x=>x.bag.crafted[1]='claws:4',x=>x.bag.equipment.moss.weapon='claws',x=>x.bag.npcTips.push('city:fake')]){const bad=JSON.parse(raw);mutate(bad);assert.throws(()=>saves.decodeSave(JSON.stringify(bad)));}
+ });
+ test('V0.8.6.1 remembered NPC opens services immediately but a new story step overrides it',()=>{
+  const s=saves.freshSnapshot(),npc=_module14.CITY_NPCS.find(n=>n.id==='mentor'),inn=_module14.CITY_NPCS.find(n=>n.id==='inn');
+  assert.equal(dialogue.opensNpcService(s.bag,'city',inn,s.progress),false);s.bag=dialogue.rememberNpc(s.bag,'city',inn);assert.equal(dialogue.opensNpcService(s.bag,'city',inn,s.progress),true);
+  s.bag=dialogue.rememberNpc(s.bag,'city',npc);assert.equal(dialogue.opensNpcService(s.bag,'city',npc,s.progress),false);assert.equal(dialogue.hasHeardNpc(s.bag,'city2',inn),false);assert.deepEqual(saves.decodeSave(saves.encodeSave(s)),s);
+ });
+ test('V0.8.6.1 retains a pre-copy save backup and original equipment identity',()=>{
+  const s=saves.freshSnapshot('clearing');for(const r of inv.RESOURCES)s.bag=inv.gather(s.bag,r.id,r);s.bag=g.craft(s.bag,'claws',g.FORGE);s.bag=g.equip(s.bag,'aqua','claws',s.progress.cards);
+  const old=JSON.parse(saves.encodeSave(s));delete old.equipmentRules;const raw=JSON.stringify(old),store=new Map([[saves.SAVE_KEY,raw]]),port={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+  assert.deepEqual(saves.decodeSave(raw),s);s.bag=g.craft(s.bag,'claws',g.FORGE);assert.ok(saves.writeSave(port,s));assert.equal(store.get(saves.SAVE_KEY+'.pre-v0.8.6.1'),raw);assert.deepEqual(saves.loadSave(port).snapshot,s);
  });
 }

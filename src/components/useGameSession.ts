@@ -23,5 +23,5 @@ export function useGameSession() {
     const [bag, setBag] = useState<Bag>(initial.bag);
     const [saveBlocked, setSaveBlocked] = useState(loaded.status === 'invalid' || loaded.status === 'unavailable');
     const [saveStatus, setSaveStatus] = useState<SaveStatus>(loaded.status === 'invalid' ? 'invalid' : loaded.status === 'unavailable' ? 'unavailable' : loaded.status === 'loaded' ? 'saved' : 'pending');
-    return { zone, setZone, position, mapPosition, setMapPosition, progress, setProgress, team, setTeam, health, setHealth, cleared, setCleared, battle, setBattle, respawns, setRespawns, liveMap, setLiveMap, bag, setBag, saveBlocked, setSaveBlocked, saveStatus, setSaveStatus };
+    return { initialLoad: loaded, zone, setZone, position, mapPosition, setMapPosition, progress, setProgress, team, setTeam, health, setHealth, cleared, setCleared, battle, setBattle, respawns, setRespawns, liveMap, setLiveMap, bag, setBag, saveBlocked, setSaveBlocked, saveStatus, setSaveStatus };
 }

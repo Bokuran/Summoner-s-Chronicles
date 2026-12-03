@@ -13,7 +13,7 @@ import { QUEST_IDS, QUESTS, questProgress, requiredContracts, type QuestId } fro
 import { goldBalance, potionCount, POTION_HERBS, ALL_MARKET_ITEMS, MARKET_MATERIALS, type Economy, type TradeId } from './economy.ts';
 import { BEASTS, ENEMIES, XP_REWARDS, createBattle, withTowerTrial, scaledBeast, MAX_ENERGY, SKILL_COOLDOWN, COOLDOWN_SKILLS, hasWeaponSkill, skillRule, innateCooldown, type ExtraSkill, type Battle, type BeastId, type EnemyId, type Health, type Progress } from './battle.ts';
 import { ITEMS, ALL_RESOURCES, RESOURCE_HARVEST_LIMIT, type Bag, type ItemId, type Resource } from './inventory.ts';
-import { RECIPES, SLOT_NAMES, gearUpgradeCost, MAX_GEAR_UPGRADE, type GearId, type Slot, type Loadout } from './equipment.ts';
+import { RECIPES, gearRecipe, gearBaseId, validGearId, SLOT_NAMES, gearUpgradeCost, MAX_GEAR_UPGRADE, type GearId, type Slot, type Loadout } from './equipment.ts';
 import { START, TOWER_START, TOWER2_START, CITY_START, CITY2_START, VALLEY_START, FOREST_START, freePoint, towerUnlocked, secondFloorUnlocked, thirdFloorUnlocked, fourthFloorUnlocked, fifthFloorUnlocked, sixthFloorUnlocked, seventhFloorUnlocked, eighthFloorUnlocked, ninthFloorUnlocked, tenthFloorUnlocked, isTower, encountersFor, type Point, type Zone } from './world.ts';
 import { ECHO_TRIALS, NOCTYL_TRIAL_ID, canVisitEcho, echoProgress, isEchoTower } from './echoTower.ts';
 import { SAVE_SCHEMA } from './saveKeys.ts';
@@ -31,7 +31,7 @@ function assert(value: unknown): asserts value {
 const retiredEchoEncounters: Readonly<Partial<Record<Zone, EnemyId>>> = { echo1: 'spark', echo2: 'stone', echo4: 'gale', echo10: 'faultmole' };
 const isRetiredEchoEncounter = (zone: string, id: unknown) => isEchoTower(zone) && retiredEchoEncounters[zone] === id;
 const beastIds = Object.keys(BEASTS), enemyIds = Object.keys(ENEMIES), gearIds = Object.keys(RECIPES);
-export function encodeSave(s: Snapshot): string { return JSON.stringify({ schema: SAVE_SCHEMA, combatRules: 210, developmentRules: 1, skillMasteryRules: 1, ...s }); }
+export function encodeSave(s: Snapshot): string { return JSON.stringify({ schema: SAVE_SCHEMA, combatRules: 210, developmentRules: 1, skillMasteryRules: 1, equipmentRules: 2, ...s }); }
 export function decodeSave(raw: string): Snapshot {
     const s: unknown = JSON.parse(raw);
     assert(obj(s) && (s.schema === 1 || s.schema === 2 || s.schema === 3 || s.schema === 4 || s.schema === 5 || (s.schema === 6 || (s.schema === 7 || (s.schema === 8 || (s.schema === 9 || s.schema === 10 || (s.schema === 11 || (s.schema === 12 || (s.schema === 13 || s.schema === 14 || s.schema === 15 || s.schema === 16 || s.schema === 17 || s.schema === 18 || s.schema === 19 || s.schema === SAVE_SCHEMA)))))))));
@@ -97,9 +97,20 @@ export function decodeSave(raw: string): Snapshot {
     }
     assert(obj(s.bag));
     const b = s.bag;
-    assert(obj(b.items) && list(b.gathered, ALL_RESOURCES.map(r => r.id)) && list(b.rewarded, ['moss', 'ember']) && list(b.crafted, gearIds) && obj(b.equipment));
+    assert(obj(b.items) && list(b.gathered, ALL_RESOURCES.map(r => r.id)) && list(b.rewarded, ['moss', 'ember']) && Array.isArray(b.crafted) && b.crafted.every(validGearId) && new Set(b.crafted).size === b.crafted.length && obj(b.equipment));
     assert(s.schema === 10 || (s.schema === 11 || (s.schema === 12 || (s.schema === 13 || s.schema === SAVE_SCHEMA))) || b.crafted.every(id => ['claws', 'armor', 'crystal', 'charm'].includes(id)));
+    // Copies must have a consecutive ID sequence per recipe; no phantom first copy.
+    const copyCounts = new Map<string, number>();
+    for (const id of b.crafted as GearId[]) {
+        const base = gearBaseId(id), n = (copyCounts.get(base) ?? 0) + 1;
+        assert(id === (n === 1 ? base : `${base}:${n}`));
+        copyCounts.set(base, n);
+    }
     const bag: Bag = { items: {}, gathered: b.gathered, rewarded: b.rewarded, crafted: b.crafted as GearId[], equipment: {} };
+    if (b.npcTips !== undefined) {
+        assert(list(b.npcTips, ['city:mentor', 'city:smith', 'city:inn', 'city:guild', 'city:merchant', 'city2:inn', 'city2:guild', 'city2:merchant']));
+        bag.npcTips = b.npcTips;
+    }
     for (const [id, n] of Object.entries(b.items)) {
         assert(own(ITEMS, id) && int(n, 0, (s.schema === 7 || (s.schema === 8 || (s.schema === 9 || s.schema === 10 || (s.schema === 11 || (s.schema === 12 || (s.schema === 13 || s.schema === SAVE_SCHEMA)))))) ? 10000000 : 16));
         bag.items[id as ItemId] = n;
@@ -150,7 +161,7 @@ export function decodeSave(raw: string): Snapshot {
         totals[key] = (totals[key] ?? 0) + n;
     }
     for (const id of bag.crafted)
-        for (const [k, n] of Object.entries(RECIPES[id].cost)) {
+        for (const [k, n] of Object.entries(gearRecipe(id).cost)) {
             const key = k as ItemId;
             totals[key] = (totals[key] ?? 0) - n;
         }
@@ -204,7 +215,7 @@ export function decodeSave(raw: string): Snapshot {
         assert(p.cards.includes(id) && obj(gear));
         const loadout: Loadout = {};
         for (const [slot, g] of Object.entries(gear)) {
-            assert(own(SLOT_NAMES, slot) && typeof g === 'string' && bag.crafted.includes(g as GearId) && RECIPES[g as GearId].slot === slot && !worn.has(g));
+            assert(own(SLOT_NAMES, slot) && typeof g === 'string' && bag.crafted.includes(g as GearId) && gearRecipe(g as GearId).slot === slot && !worn.has(g));
             worn.add(g);
             loadout[slot as Slot] = g as GearId;
         }

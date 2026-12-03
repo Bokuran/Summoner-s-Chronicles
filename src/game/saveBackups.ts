@@ -4,6 +4,15 @@ import { LEGACY_QUEST_IDS } from './quests.ts';
 import type { Snapshot, StoragePort } from './save.ts';
 // The decoder is injected so historical backups cannot depend on the storage facade at runtime.
 export function preserveLegacyBackups(storage: StoragePort, old: string | null, decodeSave: (raw: string) => Snapshot): void {
+    if (old && storage.getItem(SAVE_KEY + '.pre-v0.8.6.1') === null) {
+        try {
+            if (JSON.parse(old).equipmentRules !== 2) {
+                decodeSave(old);
+                storage.setItem(SAVE_KEY + '.pre-v0.8.6.1', old);
+            }
+        }
+        catch { /* Invalid record. */ }
+    }
     let previousSchema: unknown;
     try {
         previousSchema = old ? JSON.parse(old).schema : undefined;

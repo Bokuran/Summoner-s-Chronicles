@@ -2,9 +2,10 @@ import type { CSSProperties } from 'react';
 import type { VisualPhase } from '../game/battle';
 import type { CombatState } from '../game/tactics';
 import {describeStatuses,statusAura} from './battleStatusModel.ts';
+import {SkillHint} from './SkillHint';
 
 export function StatusChips({combat}:{combat?:CombatState}){
- return <div className="combat-effects status-chips" aria-label="Боевые эффекты">{describeStatuses(combat).map(s=><span key={s.key} data-status={s.key} style={{'--status-color':s.color} as CSSProperties} title={`${s.label}. ${s.hint}`}><i aria-hidden="true">{s.icon}</i>{s.label}</span>)}</div>;
+ return <div className="combat-effects status-chips" aria-label="Боевые эффекты">{describeStatuses(combat).map(s=><SkillHint key={s.key} name={s.label} details={s.hint} className="status-chip" statusKey={s.key} style={{'--status-color':s.color} as CSSProperties}><i aria-hidden="true">{s.icon}</i>{s.label}</SkillHint>)}</div>;
 }
 // Absolute overlay; never changes the sprite's layout or the combat state.
 export function StatusAura({combat,phase,side,hp}:{combat?:CombatState;phase?:VisualPhase;side:VisualPhase['side'];hp:number}){

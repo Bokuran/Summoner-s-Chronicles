@@ -8,7 +8,7 @@ import type { SummonerBonus } from './summoner.ts';
 import { captureChance } from './hunting.ts';
 import { MOVES, PASSIVES, emptyCombat, isInnate, type CombatState, type Tactics, type Effect, type Innate, type Move } from './tactics.ts';
 export { MOVES, PASSIVES, combatLabels } from './tactics.ts';
-import { weaponSkill, weaponTactic, withGear, type Equipment, type Loadout, type GearUpgrades } from './equipment.ts';
+import { baseLoadout, weaponSkill, weaponTactic, withGear, type Equipment, type Loadout, type GearUpgrades } from './equipment.ts';
 import { towerTrial, type TowerTrial, type TowerTrialId } from './towerTrials.ts';
 export type Element = 'water' | 'nature' | 'fire' | 'lightning' | 'earth' | 'air';
 export type ExtraSkill = 'heavy' | 'ward' | 'weapon';
@@ -198,7 +198,7 @@ export function createBattle(id: EnemyId, xp: number | Progress = 0, ids: BeastI
     const roster = typeof ids === 'string' ? [ids] : [...new Set(ids)].slice(0, 3);
     if (!roster.length || !canFight(roster, xp, health))
         throw new Error('В команде нет боеспособных зверей');
-    const team = roster.map(id => { const beast = withGear(scaledBeast(id, xp), equipment[id], upgrades); return { id, beast: { ...beast, attack: beast.attack + bonus.attack, defense: beast.defense + bonus.defense, gear: equipment[id] }, hp: currentHp(id, xp, health), energy: START_ENERGY, cooldown: 0 }; });
+    const team = roster.map(id => { const beast = withGear(scaledBeast(id, xp), equipment[id], upgrades); return { id, beast: { ...beast, attack: beast.attack + bonus.attack, defense: beast.defense + bonus.defense, gear: equipment[id] ? baseLoadout(equipment[id]!) : undefined }, hp: currentHp(id, xp, health), energy: START_ENERGY, cooldown: 0 }; });
     const active = team.find(f => f.hp > 0)!;
     const enemy = { ...ENEMIES[id] };
     return { team, deployed: [active.id], activeId: active.id, ally: active.beast, allyHp: active.hp, enemy, enemyHp: enemy.hp, energy: active.energy, cooldown: 0, turn: 1, status: 'active', log: [`${enemy.name} вступает в бой. Твой ход!`], lastAction: null };

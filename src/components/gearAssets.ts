@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import type { GearId } from "../game/equipment.ts";
+import { gearBaseId, type RecipeId, type GearId } from "../game/equipment.ts";
 // Inline so the same asset works inside a rasterized SVG texture.
 import claws from "../assets/gear/claws.webp?inline";
 import fang from "../assets/gear/fang.webp?inline";
@@ -21,5 +21,5 @@ import lensPrism from '../assets/gear/lensPrism.webp?inline';
 import sunFocus from '../assets/gear/sunFocus.webp?inline';
 import bastionPlate from '../assets/gear/bastionPlate.webp?inline';
 import windSignet from '../assets/gear/windSignet.webp?inline';
-const ASSETS:Readonly<Record<GearId,string>>=Object.freeze({sunFocus,bastionPlate,windSignet,facetTalon,echoLamellar,lensPrism,claws,fang,hammer,runeblade,armor,mail,runeguard,crystal,prism,starcore,charm,pendant,oathring});
-export function gearArt(id:GearId):string {return ASSETS[id];}
+const ASSETS:Readonly<Record<RecipeId,string>>=Object.freeze({sunFocus,bastionPlate,windSignet,facetTalon,echoLamellar,lensPrism,claws,fang,hammer,runeblade,armor,mail,runeguard,crystal,prism,starcore,charm,pendant,oathring});
+export function gearArt(id:GearId):string {return ASSETS[gearBaseId(id)];}

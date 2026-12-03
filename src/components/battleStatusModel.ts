@@ -10,9 +10,9 @@ export const STATUS_STYLE:Record<StatusKey,{icon:string;color:string;hint:string
  thornMark:{icon:"✿",color:"#a6dc95",hint:"Огонь расходует метку и вызывает горение на 3 тика."},
  darkMark:{icon:"☾",color:"#c8a9ff",hint:"Затмение расходует метку: +40% прямого урона."},
  shield:{icon:'⬡',color:'#9de9ed',hint:'Остаток щита в HP; число после точки — оставшиеся раунды. Щит исчезает при смене.'},
- burn:{icon:'♨',color:'#ffad72',hint:'Периодический урон в конце раунда (в старом одиночном бою — при своём действии). Число — оставшиеся тики.'},
- bleed:{icon:'◆',color:'#ff98a8',hint:'Периодический урон в конце раунда (в старом одиночном бою — при своём действии). Число — оставшиеся тики.'},
- regen:{icon:'✚',color:'#9ce9aa',hint:'Восстановление HP в конце раунда (в старом одиночном бою — при своём действии). Число — оставшиеся тики.'},
+ burn:{icon:'♨',color:'#ffad72',hint:'Горение: 5% максимального HP в конце раунда (в старом одиночном бою — при своём действии). Число — оставшиеся тики.'},
+ bleed:{icon:'◆',color:'#ff98a8',hint:'Кровотечение: 4% максимального HP в конце раунда (в старом одиночном бою — при своём действии). Число — оставшиеся тики.'},
+ regen:{icon:'✚',color:'#9ce9aa',hint:'Регенерация: 4% максимального HP в конце раунда (в старом одиночном бою — при своём действии). Число — оставшиеся тики.'},
  weak:{icon:'↓',color:'#c6b5f6',hint:'Ослабление исходящего урона на 20%. Число — оставшиеся действия.'},
  vulnerable:{icon:'⊙',color:'#ffd08a',hint:'Повышенный входящий урон на 20%. Число — оставшиеся действия.'},
  freeze:{icon:'❄',color:'#a9eaff',hint:'Следующее действие пропускается из-за заморозки.'},
@@ -33,7 +33,11 @@ export function describeStatuses(s?:CombatState){
  if(!s)return [];
  const rows:[StatusKey,string][]=[['shield',s.shield?`Щит ${s.shield}${s.shieldRounds?` · ${s.shieldRounds} р.`:""}`:''],['burn',s.burn?`Горение ${s.burn}`:''],['bleed',s.bleed?`Кровотечение ${s.bleed}`:''],['regen',s.regen?`Регенерация ${s.regen}`:''],['weak',s.weak?`Ослабление ${s.weak}`:''],['vulnerable',s.vulnerable?`Уязвимость ${s.vulnerable}`:''],['freeze',s.freeze?'Заморозка':''],['freezeLock',s.freezeLock?`Иммунитет ${s.freezeLock}`:''],['charge',s.charge?`Заряды ${s.charge}/3`:''],['count',s.count?`Серия ${s.count}`:''],['mask',s.mask?`Руны ${[1,2,4].filter(x=>s.mask&x).length}/3`:''],['haste',s.haste?`Ускорение ${s.haste}`:''],['slow',s.slow?`Замедление ${s.slow}`:''],['rage',s.rage?`Ярость +${s.rage}%`:''],['counter',s.counter?'Контратака':''],['ready',s.ready?'Пассивка готова':''],['guarded',s.guarded?'Защита 55%':''],['used',s.used?'Однократная пассивка использована':'']];
  for(const mark of COMBO_MARKS)rows.push([mark,s[mark]?`${MARK_NAMES[mark]} ${Math.min(3,s[mark]!)}`:""]);
- return rows.filter(([,label])=>!!label).map(([key,label])=>({key,label,...STATUS_STYLE[key]}));
+ return rows.filter(([,label])=>!!label).map(([key,label])=>{
+  const style=STATUS_STYLE[key];
+  const duration=key==='rage'&&s.rageRounds?` Осталось раундов: ${s.rageRounds}.`:key==='counter'&&s.counterRounds?` Сила ответа: ${s.counter}% АТК. Осталось раундов: ${s.counterRounds}.`:key==='shield'&&s.shieldLock?` Повторный щит заблокирован ещё на ${s.shieldLock} р.`:COMBO_MARKS.some(mark=>mark===key)?' Число у метки — оставшиеся раунды.':'';
+  return {key,label,...style,hint:style.hint+duration};
+ });
 }
 export function statusAura(s:CombatState|undefined,p:VisualPhase|undefined,side:VisualPhase['side'],hp:number){
  const ticks:readonly Effect[]=p?.side===side?p.turnEffects??[]:[];

@@ -1,3 +1,4 @@
+import { recipeCount } from './equipment.ts';
 import { gatheredInZone, FOREST_RESOURCES, VALLEY_RESOURCES, type Bag } from './inventory.ts';
 import type { Progress } from './battle.ts';
 export const QUESTS = {
@@ -44,7 +45,7 @@ export function questProgress(id: QuestId, bag: Bag, progress: Progress): number
         case 'forest': return wins(['fern', 'moon']);
         case 'seals': return wins(['wisp', 'sentinel', 'obsidian', 'storm']);
         case 'elements': return wins(['spark', 'stone', 'gale']);
-        case 'arsenal': return Math.min(4, bag.crafted.length);
+        case 'arsenal': return Math.min(4, recipeCount(bag));
         case 'forestSupplies': return FOREST_RESOURCES.filter(r => bag.gathered.includes(r.id)).length;
         case 'middleSeals': return wins(['frost', 'glacier', 'cinder', 'basalt', 'thorn', 'ray', 'tide', 'phoenix']);
         case 'upperSeals': return wins(['quartz', 'harpy', 'scarab', 'leviathan', 'eclipse', 'iron']);

@@ -1,5 +1,5 @@
 import type {Action, BeastId} from '../game/battle.ts';
-import type {GearId, WEAPON_SKILLS} from '../game/equipment.ts';
+import {gearBaseId,type GearId, type WEAPON_SKILLS} from '../game/equipment.ts';
 import {PASSIVE_GROUP} from './battleStatusModel.ts';
 import {beastMoveFx, type FxMotif} from './beastBattleFx.ts';
 
@@ -10,6 +10,7 @@ const weaponMotifs={facetTalon:'crystal',claws:'claw',fang:'fang',hammer:'hammer
 const passiveMotifs={heal:'heal',guard:'shield',strike:null,energy:'bolt',control:'eye',switch:'switch',survive:'core',other:'core'} as const satisfies Record<(typeof PASSIVE_GROUP)[BeastId],SkillIconMotif|null>;
 
 export function skillIconSpec(beastId:string,action:SkillIconAction,weapon?:GearId){
+ weapon=weapon&&gearBaseId(weapon);
  const move=beastMoveFx(beastId,action==='passive'||action==='weapon'?'attack':action);
  const group=Object.hasOwn(PASSIVE_GROUP,beastId)?PASSIVE_GROUP[beastId as BeastId]:'other';
  let motif:SkillIconMotif=move?.motif??'core';

@@ -1,6 +1,6 @@
 import { beastRole, type CombatRole } from './combatRoles.ts';
 import { BEASTS, scaledBeast, type BeastId, type Element, type Progress } from './battle.ts';
-import { equip, unequip, wearer, RECIPES, type GearId, type Slot } from './equipment.ts';
+import { equip, unequip, wearer, gearRecipe, RECIPES, type GearId, type Slot } from './equipment.ts';
 import type { Bag } from './inventory.ts';
 export const RARITIES = ['Обычный', 'Необычный', 'Редкий', 'Эпический', 'Легендарный', 'Мифический'] as const;
 export type CollectionFilter = {
@@ -22,6 +22,6 @@ export function changeCollectionGear(bag: Bag, cards: readonly string[], beast: 
     const owner = wearer(bag.equipment, id);
     if (owner === beast || owner && !transfer)
         return bag;
-    return equip(owner ? unequip(bag, owner, RECIPES[id].slot) : bag, beast, id, cards);
+    return equip(owner ? unequip(bag, owner, gearRecipe(id).slot) : bag, beast, id, cards);
 }
 export function removeCollectionGear(bag: Bag, cards: readonly string[], beast: BeastId, slot: Slot, inBattle: boolean): Bag { return inBattle || !cards.includes(beast) ? bag : unequip(bag, beast, slot); }

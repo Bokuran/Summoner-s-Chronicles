@@ -66,6 +66,7 @@ export type Bag = {
     economy?: Economy;
     quests?: QuestLedger;
     storyStep?: number;
+    npcTips?: string[];
     hunts?: HuntLedger;
     resourceHarvests?: ResourceHarvests;
     gearUpgrades?: GearUpgrades;

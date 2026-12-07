@@ -1,3 +1,5 @@
+import { changeGold } from './wallet.ts';
+import { craftHistory } from './equipment.ts';
 import { acceptQuest } from './quests.ts';
 import type { Bag } from './inventory.ts';
 import type { Progress } from './battle.ts';
@@ -16,7 +18,7 @@ export function storyReady(step: number, bag: Bag, progress: Progress): boolean 
     const won = (...ids: string[]) => ids.every(id => progress.defeated.includes(id));
     switch (step) {
         case 0: return true;
-        case 1: return won('moss', 'ember') && bag.crafted.length > 0;
+        case 1: return won('moss', 'ember') && craftHistory(bag).length > 0;
         case 2: return won('wisp', 'sentinel');
         case 3: return won('fern', 'moon');
         case 4: return towerCompleted(progress.defeated);
@@ -31,6 +33,6 @@ export function advanceStory(bag: Bag, progress: Progress, npc: StoryNpc, expect
     const step = storyStep(bag), entry = STORY_STEPS[step];
     if (!atNpc || inBattle || step !== expectedStep || !entry || entry.npc !== npc || !storyReady(step, bag, progress))
         return bag;
-    return { ...(step === 0 ? acceptQuest(bag, 'initiation', true) : bag), storyStep: step + 1 };
+    return changeGold({ ...(step === 0 ? acceptQuest(bag, 'initiation', true) : bag), storyStep: step + 1 }, entry.gold);
 }
 export function storyGold(bag: Bag): number { return STORY_STEPS.slice(0, storyStep(bag)).reduce((n, s) => n + s.gold, 0); }

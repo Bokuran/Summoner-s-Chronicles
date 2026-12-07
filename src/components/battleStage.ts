@@ -1,38 +1,44 @@
 // [radius, center above the ground], in fractions of the scaled 300×240 art width.
 // Derived from alpha > 32 of each bundled 600×480 illustration, with a small gear/glow margin.
 const SHIELD_FIT:Readonly<Record<string,readonly [number,number]>>={
- aether:[0.5358,0.3608],
- aqua:[0.5172,0.3642],
- basalt:[0.5304,0.3608],
- chimeowl:[0.413,0.3542],
- cinder:[0.5722,0.3608],
- eclipse:[0.4851,0.3608],
- ember:[0.5269,0.3642],
- faultmole:[0.5273,0.2767],
- fern:[0.4977,0.3608],
- frost:[0.5081,0.3608],
- gale:[0.5503,0.3533],
- glacier:[0.517,0.3608],
- glintnewt:[0.5255,0.2459],
- harpy:[0.4388,0.3608],
- iron:[0.4609,0.3608],
- leviathan:[0.4789,0.3608],
- moon:[0.4682,0.36],
- moss:[0.5044,0.3642],
- obsidian:[0.4458,0.3608],
- phoenix:[0.4372,0.3608],
- quartz:[0.5723,0.3608],
- ray:[0.5298,0.3608],
- scarab:[0.6078,0.355],
- sentinel:[0.4507,0.3617],
- spark:[0.5425,0.2758],
- stone:[0.5954,0.34],
- storm:[0.5977,0.335],
- thorn:[0.4955,0.3608],
- tide:[0.6122,0.3567],
- veilram:[0.4643,0.3542],
- wisp:[0.3998,0.3608],
+ reedserpent:[0.4827, 0.39], ashowl:[0.4893, 0.3883], auroraowl:[0.4958, 0.3967], mistowl:[0.492, 0.3775],
+ sunjackal:[0.4421, 0.3758], stormlynx:[0.515,0.33], runelynx:[0.4498, 0.3892], amberlynx:[0.4451, 0.3633],mossstag:[0.441, 0.4208], frostgolem:[0.432, 0.4133], stargolem:[0.4377, 0.4217],
+ dawnstag:[0.4045, 0.3742],
+ aether:[0.4751, 0.3575],
+ aqua:[0.4964,0.305],
+ basalt:[0.5385,0.3233],
+ chimeowl:[0.4901, 0.365],
+ cinder:[0.5277,0.3258],
+ eclipse:[0.479, 0.3717],
+ ember:[0.4815,0.3133],
+ faultmole:[0.4589, 0.345],
+ fern:[0.4554,0.3158],
+ frost:[0.5082,0.3367],
+ gale:[0.5023,0.2983],
+ glacier:[0.5173,0.3067],
+ glintnewt:[0.4605, 0.3225],
+ harpy:[0.496, 0.4042],
+ iron:[0.4048, 0.3892],
+ leviathan:[0.4325, 0.3267],
+ moon:[0.5069,0.33],
+ moss:[0.5379,0.3175],
+ obsidian:[0.4671,0.34],
+ phoenix:[0.4297,0.2667],
+ quartz:[0.4482, 0.3608],
+ ray:[0.5714,0.34],
+ scarab:[0.4721, 0.3408],
+ sentinel:[0.4627,0.3258],
+ spark:[0.5545,0.3233],
+ stone:[0.551,0.32],
+ storm:[0.5433,0.34],
+ thorn:[0.4561,0.3233],
+ tide:[0.5344,0.3083],
+ veilram:[0.4294, 0.3767],
+ wisp:[0.3806,0.3067],
  cordis:[0.412,0.3608],
+ solaris:[0.444, 0.362],
+ cryoguard:[0.412, 0.37],
+ sideris:[0.52,0.36],
  noctyl:[0.5987,0.3608],
 };
 // Shared visual geometry. All dimensions in CSS pixels, in the untransformed stage.
@@ -42,7 +48,7 @@ export function battleStageGeometry(width:number,height:number,scale:number,id?:
  const ground=Math.max(0,height-4);
  const bodyWidth=artWidth*scale,bodyHeight=artHeight*scale;
  const center=ground-bodyHeight*.46;
- const fit=SHIELD_FIT[trial==='echo-noctyl'?'noctyl':trial==='echo-cordis'?'cordis':id??'']??[.44,.38];
+ const fit=SHIELD_FIT[trial==='elite-grove'?'solaris':trial==='elite-ridge'?'cryoguard':trial==='star-crown'?'sideris':trial==='echo-noctyl'?'noctyl':trial==='echo-cordis'?'cordis':id??'']??[.44,.38];
  const diameter=bodyWidth*fit[0]*2;
  const shieldCenter=ground-bodyWidth*fit[1];
  return {artWidth,artHeight,ground,bodyWidth,bodyHeight,center,diameter,shieldCenter,hpTop:ground-bodyHeight*.925,reach:bodyWidth*.34,r:Math.max(21,Math.min(156,bodyWidth*.46))};
@@ -54,9 +60,9 @@ export function vfxOverscan(width:number,height:number){
 
 // Visible front edge (2.5th alpha percentile, excluding the ground shadow).
 // The art faces left in its source; allied art is mirrored. Distances are CSS pixels.
-const CONTACT_FRONT:Readonly<Record<string,number>>={wisp:.24,phoenix:.242,moon:.272,spark:.393,cinder:.363,aqua:.315,obsidian:.273,ember:.315,thorn:.282,eclipse:.27,tide:.427,storm:.355,glacier:.288,aether:.308,glintnewt:.402,iron:.26,scarab:.407,basalt:.297,chimeowl:.25,ray:.362,sentinel:.283,stone:.405,veilram:.298,fern:.288,moss:.313,gale:.348,frost:.28,harpy:.268,faultmole:.345,quartz:.383,leviathan:.288,noctyl:.332,cordis:.193};
+const CONTACT_FRONT:Readonly<Record<string,number>>={reedserpent:0.3933333333333333,ashowl:0.3883333333333333,auroraowl:0.4,mistowl:0.38666666666666666,sunjackal:0.2816666666666667,stormlynx:0.27666666666666667,runelynx:0.24833333333333332,amberlynx:0.315,mossstag:0.24,frostgolem:0.26666666666666666,stargolem:0.25833333333333336,dawnstag:0.27,wisp:0.215,phoenix:0.27,moon:0.28,spark:0.32,cinder:0.31166667,aqua:0.22833333,obsidian:0.25833333,ember:0.28166667,thorn:0.19,eclipse:0.3283333333333333,tide:0.315,storm:0.29666667,glacier:0.29833333,aether:0.31333333333333335,glintnewt:0.36333333333333334,iron:0.26166666666666666,scarab:0.34,basalt:0.25833333,chimeowl:0.38666666666666666,ray:0.36666667,sentinel:0.24,stone:0.30166667,veilram:0.285,fern:0.24,moss:0.25166667,gale:0.29333333,frost:0.23166667,harpy:0.37833333333333335,faultmole:0.2866666666666667,quartz:0.31333333333333335,leviathan:0.25833333333333336,solaris:0.285,cryoguard:0.298,sideris:.44,noctyl:.332,cordis:.193};
 export function contactReach(bodyWidth:number,id?:string,trial?:string){
- return bodyWidth*(CONTACT_FRONT[trial==='echo-noctyl'?'noctyl':trial==='echo-cordis'?'cordis':id??'']??.32);
+ return bodyWidth*(CONTACT_FRONT[trial==='elite-grove'?'solaris':trial==='elite-ridge'?'cryoguard':trial==='star-crown'?'sideris':trial==='echo-noctyl'?'noctyl':trial==='echo-cordis'?'cordis':id??'']??.32);
 }
 export type GroundAnchor={x:number;floor:number;reach:number};
 export function meleeRoute(actor:GroundAnchor,target:GroundAnchor,partner:GroundAnchor|undefined,arenaHeight:number){

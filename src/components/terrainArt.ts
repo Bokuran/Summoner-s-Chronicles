@@ -28,6 +28,8 @@ export function paintSurface(kind:SurfaceKind):HTMLCanvasElement {
     for(let i=0;i<140;i++)patch(rng()*s,rng()*s,8+rng()*34,colors[i%4]);
     for(let i=0;i<7600;i++){const x=rng()*s,y=rng()*s,l=1+rng()*5;stroke(x,y,grass?(rng()-.5)*5:l,grass?-l:(rng()-.5)*2,colors[i%4],.7+rng());}
     if(!grass)for(let i=0;i<1250;i++){const x=rng()*s,y=rng()*s,r=.5+rng()*1.8;wrapped(x,y,(a,b)=>{ctx.fillStyle=i%3?'#4c463b48':'#d7c6a557';ctx.beginPath();ctx.ellipse(a,b,r,r*.65,0,0,Math.PI*2);ctx.fill();});}
+    if(grass){for(let i=0;i<95;i++)patch(rng()*s,rng()*s,5+rng()*17,['#423c2c50','#b8a96745','#293c284c','#73884260'][i%4]);
+      for(let i=0;i<2000;i++){const x=rng()*s,y=rng()*s,l=1+rng()*3;stroke(x,y,(rng()-.5)*4,-l,i%3?'#b9bf7540':'#243c2660',.6+rng()*.5);}}
     if(grass)for(let i=0;i<90;i++){const x=rng()*s,y=rng()*s;stroke(x,y,-2,-5,'#c0c18a65',1);stroke(x,y,3,-4,'#a4b67c90',1);}
   }else if(kind==='water'){
     for(let i=0;i<110;i++)patch(rng()*s,rng()*s,15+rng()*60,['#1d4b6260','#75a9a555','#234d5966'][i%3]);

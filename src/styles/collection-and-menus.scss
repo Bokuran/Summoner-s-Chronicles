@@ -276,3 +276,40 @@ button.bestiary-tile:hover {background:#2c4b56;}
 .skill-mastery-option small { display:block; font-size:12px; line-height:1.45; color:inherit; white-space:normal; }
 .skill-mastery-option[aria-pressed='true'] { opacity:1; border-color:#d4bd86; }
 .skill-mastery-remove { align-self:flex-start; }
+
+/* PREVIEW68 — readable current effects and real upgrade previews, no hover required. */
+.skill-mastery { gap:8px; container-type:inline-size; }
+.skill-mastery-list { gap:8px; }
+.skill-mastery-skill { gap:7px; padding:9px; }
+.skill-readable-name { flex:1; min-width:0; display:grid; gap:3px; }
+.skill-readable-name small { color:#b6c8d0; font-size:11px; }
+.skill-readable-meta { display:flex; flex-wrap:wrap; gap:5px; font-size:12px; }
+.skill-readable-meta span { border:1px solid #6b879249; background:#0f202c; border-radius:5px; padding:4px 7px; }
+.skill-readable-meta b { color:#f3dfb2; font-variant-numeric:tabular-nums; }
+.skill-readable-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:start; gap:10px; }
+.skill-readable-current,.skill-readable-upgrades { min-width:0; }
+.skill-mastery .skill-readable-description { color:#e0e9ed; font-size:clamp(12px,1vw,14px); line-height:1.55; white-space:normal; overflow-wrap:anywhere; margin:0; }
+.skill-ink-damage { color:#ff8585; font-weight:700; }
+.skill-ink-heal { color:#8ee5a8; font-weight:700; }
+.skill-ink-shield { color:#82caff; font-weight:700; }
+.skill-readable-upgrades { display:grid; gap:6px; }
+.skill-readable-upgrades .skill-mastery-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:5px; }
+.skill-readable-upgrades .skill-mastery-option { min-height:44px; margin:0; padding:7px; gap:3px; }
+.skill-readable-upgrades .skill-mastery-option small { font-size:11px; }
+.skill-readable-upgrades .skill-mastery-remove { min-height:40px; margin:0; font-size:12px; white-space:normal; }
+.skill-upgrade-delta { font-variant-numeric:tabular-nums; }
+.skill-mastery-option:disabled:not([aria-pressed='true']) { opacity:.78; }
+.skill-mastery-option.primary .skill-ink-damage { color:#7f2020; }
+.skill-mastery-option.primary .skill-ink-heal { color:#155f35; }
+.skill-mastery-option.primary .skill-ink-shield { color:#174e83; }
+.skill-readable-extra { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:8px; }
+@container (max-width:620px) {
+ .skill-readable-grid { grid-template-columns:minmax(0,1fr); gap:8px; }
+ .skill-readable-meta { flex-basis:100%; }
+ .skill-readable-upgrades .skill-mastery-options { grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr)); }
+ .skill-mastery .skill-readable-description { font-size:13px; }
+ .skill-readable-upgrades .skill-mastery-option { min-height:44px; }
+ .skill-readable-upgrades .skill-mastery-remove { min-height:44px; }
+}
+
+.skill-ink-damage,.skill-ink-negative{color:#ffa5a1}.skill-ink-shield{color:#a7cfff}.skill-ink-heal,.skill-ink-positive{color:#a3e6af}.skill-ink-energy{color:#82e0d7}.primary [class*="skill-ink-"]{color:inherit;text-decoration:underline}

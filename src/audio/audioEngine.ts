@@ -2,14 +2,14 @@ import { AMBIENT_RATE, renderAmbientTexture, type AmbientTexture } from './ambie
 import { MusicPlayer } from './musicPlayer.ts';
 import { themeFor, type MusicScene } from './musicScore.ts';
 import { COMBAT_SOUNDS, combatVoices, type SoundVoice } from './combatSound.ts';
-import type { VisualPhase } from '../game/battle.ts';
+import { UI_SOUNDS, type UiCue } from './uiSound.ts';
+import type { Beast, VisualPhase } from '../game/battle.ts';
 import { ambientProfile, advanceFootstep, footSurface, normalizeAudio, DEFAULT_AUDIO, type AudioSettings, type WorldSound, type Surface } from './audioModel.ts';
 type Loop = {
     source: AudioBufferSourceNode;
     gain: GainNode;
     filter: BiquadFilterNode;
 };
-type Cue = 'click' | 'reward' | 'card' | 'travel' | 'interact';
 // Original procedural sound, no external assets or network. One context per mounted App.
 export class GameAudio {
     private ctx: AudioContext | null = null;
@@ -67,10 +67,16 @@ export class GameAudio {
                 this.loop('water', 650, 'lowpass', .55);
                 this.loop('fire', 820, 'lowpass', .55, this.texture('fire'));
             }
-            if (this.ctx.state === 'suspended')
-                await this.ctx.resume();
-            if (!this.closed)
+            const ctx = this.ctx;
+            if (ctx.state === 'suspended')
+                await ctx.resume();
+            if (!this.closed && this.ctx === ctx) {
                 this.apply();
+                if (this.canPlay() && this.settings.music > 0)
+                    this.music?.preloadBattle();
+                if (this.hidden && ctx.state === 'running')
+                    await ctx.suspend();
+            }
         }
         catch {
             this.disposeGraph();
@@ -89,6 +95,7 @@ export class GameAudio {
         node.gain.setTargetAtTime(value, t, seconds);
     }
     setSettings(value: AudioSettings) {
+        const musicWasEnabled = this.settings.enabled && this.settings.master > 0 && this.settings.music > 0;
         this.settings = normalizeAudio(value);
         this.lastMix = -Infinity;
         if (!this.settings.enabled || !this.settings.master || !this.settings.ambient)
@@ -96,19 +103,49 @@ export class GameAudio {
         if (!this.settings.enabled || !this.settings.master || !this.settings.effects)
             this.stopCombat();
         this.apply();
+        if (!musicWasEnabled && this.settings.enabled && this.settings.master > 0 && this.settings.music > 0) {
+            if (this.canPlay())
+                this.music?.preloadBattle();
+        }
+        if (this.settings.enabled && !this.hidden && this.ctx?.state === 'suspended')
+            void this.unlock();
     }
     setHidden(hidden: boolean) {
         this.hidden = hidden;
         this.lastMix = -Infinity;
         if (hidden)
             this.clearAmbientLoops();
-        if (hidden)
-            this.stopCombat();
+        if (hidden) {
+            for (const source of this.voices)
+                this.releaseVoice(source, true);
+        }
         this.remainder = 0;
         this.apply();
         if (hidden && this.master && this.ctx) {
             this.master.gain.cancelScheduledValues(this.ctx.currentTime);
             this.master.gain.setValueAtTime(0, this.ctx.currentTime);
+        }
+        const ctx = this.ctx;
+        if (ctx) {
+            // Reconcile again after async completion: tab visibility can change while pending.
+            const sync = async () => {
+                try {
+                    if (this.hidden)
+                        await ctx.suspend();
+                    else if (this.settings.enabled)
+                        await ctx.resume();
+                    if (this.closed || this.ctx !== ctx)
+                        return;
+                    if (this.hidden && ctx.state === 'running')
+                        await ctx.suspend();
+                    else if (!this.hidden && this.settings.enabled && ctx.state === 'suspended')
+                        await ctx.resume();
+                    if (!this.closed && this.ctx === ctx)
+                        this.apply();
+                }
+                catch { /* Browser policy may require a new user gesture. */ }
+            };
+            void sync();
         }
     }
     setWorldActive(active: boolean) {
@@ -228,9 +265,9 @@ export class GameAudio {
             this.schedulingCombat = false;
         }
     }
-    combatPhase(phase: VisualPhase, durationMs: number) { this.stopCombat(); this.playCombatVoices(combatVoices(phase, durationMs)); }
+    combatPhase(phase: VisualPhase, durationMs: number, actor?: Beast) { this.stopCombat(); this.playCombatVoices(combatVoices(phase, durationMs, actor)); }
     combatResult(result: 'victory' | 'defeat') { this.stopCombat(); this.playCombatVoices(COMBAT_SOUNDS[result]); }
-    cue(kind: Cue) {
+    cue(kind: UiCue) {
         if (!this.canPlay() || !this.effects || this.settings.effects === 0)
             return;
         const t = this.ctx!.currentTime;
@@ -238,18 +275,11 @@ export class GameAudio {
             return;
         this.lastCue = t;
         const b = this.effects;
-        if (kind === 'click')
-            this.tone(680, 470, .065, .035, b, 'triangle');
-        else if (kind === 'interact')
-            this.tone(440, 610, .14, .05, b, 'triangle');
-        else if (kind === 'travel') {
-            this.burst(750, .32, .085, b);
-            this.tone(250, 460, .28, .065, b);
-        }
-        else {
-            this.tone(523, 523, .22, .09, b, 'sine');
-            this.tone(659, 659, .24, .07, b, 'sine', .075);
-            this.tone(kind === 'card' ? 1047 : 784, kind === 'card' ? 1047 : 784, .34, .075, b, 'sine', .15);
+        for (const v of UI_SOUNDS[kind]) {
+            if (v.kind === 'tone')
+                this.tone(v.frequency, v.end, v.duration, v.level, b, v.wave, v.delay);
+            else
+                this.burst(v.frequency, v.duration, v.level, b, v.filter, v.delay);
         }
     }
     private step(surface: Surface) {

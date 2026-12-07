@@ -1,9 +1,12 @@
 import {useLayoutEffect,type CSSProperties,type RefObject} from 'react';
 import {beastPassive,type Beast,type VisualPhase} from '../game/battle';
 import {describePassives} from './battleStatusModel.ts';
-import {describeFx,describeSkillMotion,FX_COLORS,type BattleSide} from './battleMotion';
+import {describeFx,describeSkillMotion,impactAccent,FX_COLORS,type BattleSide} from './battleMotion';
 import {battleBeastScale} from './beastScale';
+import {poseContactFractions} from './combatPose.ts';
 import {battleStageGeometry,contactReach,meleeRoute} from './battleStage.ts';
+import {ARENA_FLOORS,battleFormation,paintedFrame} from './arenaComposition.ts';
+import type {ArenaScene} from './battleArenaRegistry.ts';
 import {BeastFxGlyph} from './BeastFxGlyph';
 import {beastMoveFx,type FxMotif} from './beastBattleFx';
 import {fxTexture,impactPresentation,FX_PARTICLES,FX_PATHS,type FxTexture} from './elementalFx';
@@ -25,15 +28,30 @@ export function useBattleGeometry(arenaRef:RefObject<HTMLDivElement>,allyId?:str
    const scale=battleBeastScale(id,trial);
    const g=battleStageGeometry(stage.clientWidth,stage.clientHeight,scale,id,trial);
    for(const [name,value] of Object.entries({'--art-width':g.artWidth,'--art-height':g.artHeight,'--ground-y':g.ground,'--body-width':g.bodyWidth,'--body-height':g.bodyHeight,'--body-center':g.center,'--shield-diameter':g.diameter,'--shield-center':g.shieldCenter,'--hp-anchor':g.hpTop}))stage.style.setProperty(name,`${value}px`);
-   return {x:box.left+box.width/2,y:box.top+g.center,floor:box.top+g.ground,reach:contactReach(g.bodyWidth,id,trial)};
+   const painted=stage.closest<HTMLElement>('.fighter')?.dataset.combatPack==='true'?poseContactFractions(id,trial):undefined;
+   const legacyReach=contactReach(g.bodyWidth,id,trial);
+   return {x:box.left+box.width/2,y:box.top+g.center,floor:box.top+g.ground,reach:painted?g.bodyWidth*painted.idle:legacyReach,attackReach:painted?g.bodyWidth*painted.melee:legacyReach};
   };
   const measure=()=>{
    const bounds=arena.getBoundingClientRect();
+   const screen=arena.closest<HTMLElement>('.battle-screen');
+   if(screen){
+    const frame=screen.getBoundingClientRect();
+    const scene=screen.dataset.arenaScene;
+    const screenRect={width:screen.clientWidth,height:screen.clientHeight,top:frame.top+screen.clientTop};
+    const arenaRect={width:arena.clientWidth,height:arena.clientHeight,top:bounds.top+arena.clientTop};
+    screen.style.setProperty('--painted-art-height',`${paintedFrame(screenRect,arenaRect).height}px`);
+    const slots=battleFormation(scene&&Object.hasOwn(ARENA_FLOORS,scene)?scene as ArenaScene:'clearing',screenRect,arenaRect,allyStages.length===2);
+    [...allyStages,enemy].forEach((stage,index)=>{
+     const fighter=stage.closest<HTMLElement>('.fighter'),slot=slots[index];if(!fighter||!slot)return;
+     for(const [name,value] of Object.entries({'--formation-left':slot.left,'--formation-width':slot.width,'--formation-height':slot.height}))fighter.style.setProperty(name,`${value}px`);
+    });
+   }
    const allies=allyStages.map(stage=>{const f=stage.closest<HTMLElement>('.fighter');return anchor(stage,f?.dataset.beast??roster.split(',')[0],f?.dataset.trial);});
    const enemyAnchor=anchor(enemy,enemyId,enemyTrial);
    allies.forEach((ally,index)=>{
     const partner=allies.find((_,i)=>i!==index);
-    const forward=meleeRoute(ally,enemyAnchor,partner,arena.clientHeight),back=meleeRoute(enemyAnchor,ally,partner,arena.clientHeight);
+    const forward=meleeRoute({...ally,reach:ally.attackReach},enemyAnchor,partner,arena.clientHeight),back=meleeRoute({...enemyAnchor,reach:enemyAnchor.attackReach},ally,partner,arena.clientHeight);
     const dx=enemyAnchor.x-ally.x,dy=enemyAnchor.y-ally.y;
     // Each ally owns its own travel; enemy and fallback projectile use a render-time
     // slot selector, never the active selection or a previously measured opponent.
@@ -45,9 +63,12 @@ export function useBattleGeometry(arenaRef:RefObject<HTMLDivElement>,allyId?:str
   measure();
   const observer=new ResizeObserver(measure);
   observer.observe(arena);
+  const screen=arena.closest<HTMLElement>('.battle-screen');if(screen)observer.observe(screen);
+  const sceneObserver=new MutationObserver(measure);if(screen)sceneObserver.observe(screen,{attributes:true,attributeFilter:['data-arena-scene']});
+  for(const stage of [...allyStages,enemy]){const fighter=stage.closest<HTMLElement>('.fighter');if(fighter)sceneObserver.observe(fighter,{attributes:true,attributeFilter:['data-combat-pack']});}
   for(const stage of allyStages)observer.observe(stage);
   observer.observe(enemy);
-  return ()=>observer.disconnect();
+  return ()=>{observer.disconnect();sceneObserver.disconnect();};
  },[arenaRef,roster,enemyId,enemyTrial]);
 }
 
@@ -105,7 +126,7 @@ export function FighterFx({phase,side,beast,actingBeast,layer,impacted}:{phase:V
  const hit=impactPresentation(phase,side,impacted);
  const broken=hit.broken;
  const body=layer==='body';
- return <div className={`fighter-fx fx-${phase.element} fx-family-${family} ${actor?'fx-actor':''}`} data-action={phase.action} data-visual={visual} data-motif={move?.motif} data-texture={texture} style={{color,'--fx-glow':move?.glow??color} as CSSProperties} aria-hidden="true">
+ return <div className={`fighter-fx fx-${phase.element} fx-family-${family} ${actor?'fx-actor':''}`} data-action={phase.action} data-impact-accent={impactAccent(phase,side,impacted)} data-visual={visual} data-motif={move?.motif} data-texture={texture} style={{color,'--fx-glow':move?.glow??color} as CSSProperties} aria-hidden="true">
  {body&&cast&&<span className={`fx-cast fx-${mode}`}>{phase.action==='guard'
   ?<svg viewBox="0 0 100 100" className="fx-shield-art" fill="none" stroke="currentColor" strokeWidth="4"><path d="M50 8 85 23 82 56Q77 79 50 92 23 79 18 56L15 23Z"/><path d="M36 51 46 62 65 37"/></svg>
   :<Glyph element={phase.element} motif={move?.motif} className="fx-glyph"/>}</span>}
@@ -129,7 +150,7 @@ export function FighterFx({phase,side,beast,actingBeast,layer,impacted}:{phase:V
  {(hit.status||hit.otherHit)&&<span className="fx-status-pulse" data-tick={hit.status??'self'}/>}
  {hit.attack&&groundImpact&&<span className="fx-ground-burst"/>}
  {broken&&<svg className="fx-break" viewBox="0 0 100 100" fill="none" stroke="#b9efff" strokeWidth="3"><path d="M47 8L22 24 16 48 42 44 31 67 47 91 M55 8L80 25 87 48 61 44 70 66 54 91"/><path d="M50 12L43 34 57 43 47 62 54 78" stroke="#fff"/></svg>}
- {delta!==0&&<strong className={`fx-number ${delta>0?'fx-heal':'fx-damage'}`}>{delta>0?'+':'−'}{Math.abs(delta)} HP</strong>}
+ {delta!==0&&<strong className={`fx-number ${delta>0?'fx-heal':'fx-damage'}`}>{impactAccent(phase,side,impacted)==='finisher'&&<small>Повержен</small>}{delta>0?'+':'−'}{Math.abs(delta)} HP</strong>}
  {shield!==0&&<strong className="fx-shield-number">{shield>0?'+':'−'}{Math.abs(shield)} щит</strong>}
  </>)}
  </div>;

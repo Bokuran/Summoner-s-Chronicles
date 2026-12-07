@@ -1,5 +1,5 @@
 /* Cinematic dialogue is an independent overlay, never part of the world layout. */
-.world-screen[data-narrative] :is(.world-bottom,.radial-hud,.tower-travel-shortcut){visibility:hidden;}
+.world-screen[data-narrative] :is(.world-bottom,.world-menu-trigger,.tower-travel-shortcut){visibility:hidden;}
 .world-screen[data-narrative='intro'] :is(.world-left-hud,.world-top,.world-clock){visibility:hidden;}
 .overlay-panel.narrative-dialogue,.overlay-panel.story-intro{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:none;z-index:90;background:none;border:0;border-radius:0;box-shadow:none;padding:0;overflow:visible;backdrop-filter:none;}
 .overlay-panel.narrative-dialogue{isolation:isolate;display:grid;grid-template-columns:clamp(170px,24vw,410px) minmax(0,1fr);align-items:end;gap:0;bottom:clamp(18px,4vh,42px);left:2.5%;right:2.5%;width:95%;min-height:clamp(190px,29vh,300px);}
@@ -60,3 +60,20 @@
 .npc-service-panel .recipe-heading strong{font-family:Georgia,serif;font-size:16px;}
 .ui-presence[data-ui-reduced='true'] .npc-service-panel,.reduce-motion .npc-service-panel{animation:none!important;}
 @media(prefers-reduced-motion:reduce){.npc-service-panel{animation:none!important;}}
+
+/* The NPC wrapper uses display:contents; its children need their own exit transition. */
+.ui-presence[data-ui-phase='closing'] > .npc-session > :is(.narrative-dialogue,.npc-service-panel) {
+  animation: ui-fade-out var(--ui-motion-exit) ease-in both;
+  pointer-events: none !important;
+}
+.ui-presence[data-ui-reduced='true'] > .npc-session > :is(.narrative-dialogue,.npc-service-panel) { animation: none !important; }
+/* Keep service buttons in reach on compact windows and avoid oversized panel scroll chains. */
+.npc-service-panel { overscroll-behavior: contain; }
+.npc-service-panel :is(button,input,select):focus-visible { outline-offset: -2px; }
+@media (max-width:560px) {
+  .overlay-panel.npc-service-panel { max-height: min(55vh, max(100px, calc(100dvh - 200px))); }
+  .narrative-controls > button { min-height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-presence[data-ui-phase='closing'] > .npc-session > :is(.narrative-dialogue,.npc-service-panel) { animation: none !important; }
+}

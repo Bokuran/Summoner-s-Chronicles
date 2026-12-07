@@ -8,7 +8,7 @@ import {drawCombatVfx,clamp01,type FxAnchor,type FxFrame} from './cinematicFx.ts
 import {drawArenaLighting} from './arenaLighting.ts';
 import {physicalCue} from './physicalFx.ts';
 import {vfxPixelRatio,vfxProgress,shouldRenderVfx} from './vfxRuntime.ts';
-import {BOSS_SCENES,bossTiming,drawBossCinematic} from './bossCinematic.ts';
+import {hasBossCinematic,bossTiming,drawBossCinematic} from './bossCinematic.ts';
 import {battleStageGeometry,vfxOverscan} from './battleStage.ts';
 
 export function CinematicBattleFx({arenaRef,phase,actingBeast,impacted,duration,contact,settings}:{arenaRef:RefObject<HTMLDivElement>;phase:VisualPhase;actingBeast:Beast;impacted:boolean;duration:number;contact:number;settings:Settings}){
@@ -22,7 +22,7 @@ export function CinematicBattleFx({arenaRef,phase,actingBeast,impacted,duration,
   const light=lightRef.current,lightDpr=low?.65:1;let lc=light&&!reduced?light.getContext('2d'):null;
   const cue=skillChoreography(actingBeast.id,phase.action,actingBeast.trial);
   const physical=physicalCue(actingBeast,phase.action);
-  const boss=bossRef.current;let bc=boss&&!reduced&&cue&&Object.hasOwn(BOSS_SCENES,cue.id)?boss.getContext('2d'):null;
+  const boss=bossRef.current;let bc=boss&&!reduced&&hasBossCinematic(cue,phase.bossBurst)?boss.getContext('2d'):null;
   const resetShake=()=>arena.style.removeProperty('--boss-shake');
   const fx=describeFx(phase,phase.side,actingBeast),opposite=phase.side==='ally'?'enemy':'ally';
   const feedback=(side:VisualPhase['side'])=>({...impactPresentation(phase,side,true),shieldGain:phase.action!=='switch'&&(side==='ally'?phase.allyShieldDelta:phase.enemyShieldDelta)>0});
@@ -54,6 +54,7 @@ export function CinematicBattleFx({arenaRef,phase,actingBeast,impacted,duration,
   measure();if(!actor||!target)return;
   arena.dataset.cinematicFx='true';
   const observer=new ResizeObserver(measure);observer.observe(arena);
+  for(const stage of arena.querySelectorAll<HTMLElement>('.fighter .art-stage'))observer.observe(stage);
   const start=performance.now(),feedbackMs=Math.max(1,Math.min(560,duration-contact-30));let raf=0,last=-Infinity,disposed=false;
   const frame=(now:number)=>{
    if(disposed)return;
@@ -62,7 +63,7 @@ export function CinematicBattleFx({arenaRef,phase,actingBeast,impacted,duration,
     if(actor&&target){const hit=hitAt.current,elapsed=now-start;
      // Flight may approach the target, but only the authoritative impact prop unlocks feedback.
      const progress=vfxProgress(elapsed,duration,contact,hit!==null);
-     const f:FxFrame={actor,target,texture:fxTexture(phase.element,fx.move?.motif),light:physical?.color??fx.move?.light??FX_COLORS[phase.element],glow:physical?.color??fx.move?.glow??FX_COLORS[phase.element],delivery:fx.melee?'contact':fx.projectile?'projectile':fx.beam?'beam':fx.targeted?'target':fx.cast?'aura':'none',heavy:phase.action==='heavy',cast:fx.cast,attack:phase.attack,guard:fx.cast&&!phase.attack&&(phase.action==='guard'||(phase.side==='ally'?phase.allyShieldDelta:phase.enemyShieldDelta)>0),switching:phase.action==='switch',progress,feedback:hit===null?null:clamp01((now-hit)/feedbackMs),own:feedback(phase.side),other:feedback(opposite),physical,low,reduced,cue};
+     const f:FxFrame={actor,target,texture:fxTexture(phase.element,fx.move?.motif),light:physical?.color??fx.move?.light??FX_COLORS[phase.element],glow:physical?.color??fx.move?.glow??FX_COLORS[phase.element],delivery:fx.melee?'contact':fx.projectile?'projectile':fx.beam?'beam':fx.targeted?'target':fx.cast?'aura':'none',heavy:phase.action==='heavy',cast:fx.cast,attack:phase.attack,guard:fx.cast&&!phase.attack&&(phase.action==='guard'||(phase.side==='ally'?phase.allyShieldDelta:phase.enemyShieldDelta)>0),switching:phase.action==='switch',progress,feedback:hit===null?null:clamp01((now-hit)/feedbackMs),own:feedback(phase.side),other:feedback(opposite),physical,bossBurst:phase.bossBurst,low,reduced,cue};
      if(bc){try{drawBossCinematic(bc,f,width,height);const shake=bossTiming(f).shake;if(Math.abs(shake)>.01)arena.style.setProperty('--boss-shake',`${shake.toFixed(2)}px`);else resetShake();}catch{clear(bc);bc=null;resetShake();}}
      if(lc){try{drawArenaLighting(lc,f);}catch{clear(lc);lc=null;}}
      try{drawCombatVfx(c,f);}catch{delete arena.dataset.cinematicFx;clear(c);clear(lc);clear(bc);resetShake();return;}
@@ -74,5 +75,5 @@ export function CinematicBattleFx({arenaRef,phase,actingBeast,impacted,duration,
   return ()=>{disposed=true;cancelAnimationFrame(raf);observer.disconnect();delete arena.dataset.cinematicFx;clear(c);clear(lc);clear(bc);resetShake();};
  },[arenaRef,phase,actingBeast,duration,contact,settings.quality,settings.motion,settings.frameLimit]);
  const bossCue=skillChoreography(actingBeast.id,phase.action,actingBeast.trial);
- return <>{bossCue&&Object.hasOwn(BOSS_SCENES,bossCue.id)&&<canvas ref={bossRef} className="boss-cinematic-layer" aria-hidden="true"/>}<canvas ref={lightRef} className="cinematic-arena-light" aria-hidden="true"/><canvas ref={canvasRef} className="cinematic-battle-fx" aria-hidden="true"/></>;
+ return <>{hasBossCinematic(bossCue,phase.bossBurst)&&<canvas ref={bossRef} className="boss-cinematic-layer" aria-hidden="true"/>}<canvas ref={lightRef} className="cinematic-arena-light" aria-hidden="true"/><canvas ref={canvasRef} className="cinematic-battle-fx" aria-hidden="true"/></>;
 }

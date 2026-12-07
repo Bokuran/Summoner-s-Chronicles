@@ -1,0 +1,15 @@
+.squad-editor-compact .synergy-panel { display:flex; flex-direction:column; gap:.55rem; min-height:0; overflow:auto; }
+.synergy-panel label { display:grid; gap:.22rem; font-size:.78rem; }
+.synergy-panel select { width:100%; min-width:0; }
+.synergy-filters summary { cursor:pointer; padding:.4rem 0; color:var(--ui-gold); }
+.synergy-filters[open] label { margin-block:.45rem; }
+.synergy-card { padding:.65rem; background:var(--ui-card-fill); border:1px solid var(--ui-gold-edge); border-radius:8px; }
+.synergy-card > strong { color:var(--ui-gold); }
+.synergy-card ol { margin:.4rem 0; padding:0; list-style:none; }
+.synergy-card li { display:flex; align-items:center; gap:.4rem; margin:.25rem 0; }
+.synergy-card li + li::before { content:'→'; }
+.synergy-card li > img { width:30px; height:36px; object-fit:cover; object-position:50% 25%; border-radius:3px; }
+.synergy-card li span, .synergy-card li strong { display:flex; align-items:center; gap:.25rem; font-size:.8rem; }
+.synergy-card .skill-icon { width:20px; height:20px; }
+.synergy-card small { display:block; line-height:1.35; }
+

@@ -335,3 +335,30 @@
 
 .reduce-motion .fighter-life-fx{display:none;}
 @media(prefers-reduced-motion:reduce){.fighter-life-fx{display:none;}}
+
+/* PREVIEW18: actual impact accent, not a fictional critical-hit label. */
+.battle-screen .fighter[data-impact-accent='heavy'] .motion-hit{--recoil-factor:1.55;animation-name:creature-heavy-hit;}
+.battle-screen .fighter[data-impact-accent='heavy'][data-motion-profile='heavy'] .motion-hit{--recoil-factor:.9;}
+@keyframes creature-heavy-hit{0%{transform:none}18%{transform:translateX(calc(var(--recoil)*var(--recoil-factor))) rotate(calc(-1.3 * var(--tilt))) scale(.95,1.04)}43%{transform:translateX(calc(var(--recoil)*.45)) scale(1.025,.98)}72%{transform:scale(.995,1.01)}100%{transform:none}}
+.battle-screen .fighter-fx[data-impact-accent='heavy'] .fx-damage,.battle-screen .fighter-fx[data-impact-accent='finisher'] .fx-damage{color:#ffe0a2;font-size:clamp(20px,2.7vw,32px);text-shadow:0 2px 3px #000,0 0 7px #96552a;}
+.battle-screen .fx-number small{display:block;text-align:center;font-size:.55em;letter-spacing:.045em;color:#ffdfad;}
+.battle-screen .fighter-fx[data-impact-accent='periodic'] .fx-damage{font-size:clamp(14px,1.7vw,22px);color:#e8c1d5;}
+.battle-screen .fighter[data-impact-accent='finisher'] .motion-defeat{animation-name:creature-final-dissolve;}
+@keyframes creature-final-dissolve{0%{opacity:1;transform:none}20%{opacity:.95;transform:translateY(3px) scale(1.015,.98)}58%{opacity:.52;transform:translateY(-5px) scale(.98);filter:brightness(1.12)}100%{opacity:0;transform:translateY(-13px) scale(.94)}}
+.reduce-motion .battle-screen .fighter[data-impact-accent] .motion-art{animation:none!important;}
+@media(prefers-reduced-motion:reduce){.battle-screen .fighter[data-impact-accent] .motion-art{animation:none!important;}}
+
+/* PREVIEW61: contact VFX now wait for target impact; posed fighters still approach with idle art and stay at contact from 50%
+   through 65%, then retreat with idle art. The same keyed motion node persists
+   across the impact/frame change; legacy fighters keep their original motion. */
+.battle-screen .fighter[data-combat-pack='true'] .motion-lunge,
+.battle-screen .fighter[data-combat-pack='true'][data-motion-profile='heavy'] .motion-lunge{animation-name:creature-posed-lunge;}
+@keyframes creature-posed-lunge{
+ 0%{transform:none;animation-timing-function:ease-out}
+ 19%{transform:translateX(calc(var(--recoil)*.45)) scale(var(--windup-x),var(--windup-y));animation-timing-function:cubic-bezier(.54,.02,.78,.42)}
+ 35%{transform:translate(calc(var(--melee-travel,0px)*.52),calc(var(--melee-y,0px)*.52 + var(--melee-bypass,0px))) scale(1.02);animation-timing-function:ease-in-out}
+ 50%{transform:translate(var(--melee-travel,0px),var(--melee-y,0px)) scale(var(--strike-x),var(--strike-y));animation-timing-function:ease-out}
+ 65%{transform:translate(var(--melee-travel,0px),var(--melee-y,0px)) scale(1.02,1);animation-timing-function:cubic-bezier(.2,.6,.35,1)}
+ 81%{transform:translate(calc(var(--melee-travel,0px)*.52),calc(var(--melee-y,0px)*.52 + var(--melee-bypass,0px))) scale(1.01);animation-timing-function:ease-in-out}
+ 96%,100%{transform:none}
+}

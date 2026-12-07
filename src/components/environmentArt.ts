@@ -1,3 +1,4 @@
+import {isStarTower} from '../game/starTower.ts';
 import { isTower, type Zone } from '../game/world.ts';
 import { isEchoTower } from '../game/echoTower.ts';
 import type { TowerTrialId } from '../game/towerTrials.ts';
@@ -8,9 +9,10 @@ export function arenaArtFor(zone: Zone, trial?: TowerTrialId): ArenaArt {
   // Preserve the special boss precedence, including restored battles.
   if (trial === 'echo-noctyl') return 'echo-final';
   if (trial === 'echo-cordis') return 'echo-mini';
-  if (isEchoTower(zone)) return 'echo';
+  if (trial==='star-crown') return 'echo-final';
+  if (isEchoTower(zone)||isStarTower(zone)) return 'echo';
   if (isTower(zone)) return 'tower';
-  if (zone === 'valley') return 'valley';
+  if (zone === 'valley' || zone === 'ridge') return 'valley';
   if (zone === 'clearing') return 'clearing';
   return 'forest';
 }

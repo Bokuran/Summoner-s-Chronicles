@@ -33,5 +33,17 @@ import veilram from '../assets/sprites/veilram.webp?inline';
 import glintnewt from '../assets/sprites/glintnewt.webp?inline';
 import chimeowl from '../assets/sprites/chimeowl.webp?inline';
 import faultmole from '../assets/sprites/faultmole.webp?inline';
-const SPRITES:Readonly<Partial<Record<BeastId,string>>> = Object.freeze({veilram,glintnewt,chimeowl,faultmole,aqua,moss,ember,spark,stone,gale,wisp,sentinel,fern,moon,obsidian,storm,frost,glacier,cinder,basalt,thorn,ray,tide,phoenix,quartz,harpy,scarab,leviathan,eclipse,iron,aether});
+import dawnstag from '../assets/sprites/dawnstag.webp?inline';
+import amberlynx from '../assets/sprites/amberlynx.webp?inline';
+import stargolem from '../assets/sprites/stargolem.webp?inline';
+import mistowl from '../assets/sprites/mistowl.webp?inline';
+import sunjackal from '../assets/sprites/sunjackal.webp?inline';
+import reedserpent from '../assets/sprites/reedserpent.webp?inline';
+import mossstag from '../assets/sprites/mossstag.webp?inline';
+import stormlynx from '../assets/sprites/stormlynx.webp?inline';
+import frostgolem from '../assets/sprites/frostgolem.webp?inline';
+import ashowl from '../assets/sprites/ashowl.webp?inline';
+import runelynx from '../assets/sprites/runelynx.webp?inline';
+import auroraowl from '../assets/sprites/auroraowl.webp?inline';
+const SPRITES:Readonly<Partial<Record<BeastId,string>>> = Object.freeze({sunjackal,reedserpent,mossstag,stormlynx,frostgolem,ashowl,runelynx,auroraowl,mistowl,amberlynx,stargolem,dawnstag,veilram,glintnewt,chimeowl,faultmole,aqua,moss,ember,spark,stone,gale,wisp,sentinel,fern,moon,obsidian,storm,frost,glacier,cinder,basalt,thorn,ray,tide,phoenix,quartz,harpy,scarab,leviathan,eclipse,iron,aether});
 export function beastSprite(id:BeastId):string|undefined {return SPRITES[id];}

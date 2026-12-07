@@ -1,3 +1,4 @@
+import {horizonChapterOverview} from './journalModel.ts';
 import { STORY_STEPS, storyReady, storyStep } from '../game/story.ts';
 import type { Bag } from '../game/inventory.ts';
 import type { Progress } from '../game/battle.ts';
@@ -21,6 +22,7 @@ export function npcConversation(npc:CityNpc, zone:Zone, bag:Bag, progress:Progre
   const service=npc.id==='smith'?'Открыть кузницу':npc.id==='merchant'?'Открыть лавку':npc.id==='guild'?'Посмотреть поручения':npc.id==='inn'?'Отдых и алхимия':'Сюжет и поручения';
   let greeting:string=npc.dialogue;
   if(npc.id==='mentor'&&step>0) greeting=step>=STORY_STEPS.length?'Ты раскрыл тайну первых печатей. Теперь Рен ждёт тебя на Лунном берегу.':'Рад видеть тебя снова, призыватель. Как продвигается твоё путешествие?';
+  if(npc.id==='guild'&&zone==='city2'){const horizon=horizonChapterOverview(bag,progress);if(horizon)greeting=`След Ноктиля привёл нас к карте резонанса. ${horizon.objective}`;}
   const text=advance?(step===0?[...pages(greeting),...pages(entry.dialogue)]:pages(entry.dialogue)):pages(greeting);
   return {pages:text, title:advance?entry.name:npc.role, step:advance?step:null, action:advance?entry.action:service, service, gold:advance?entry.gold:0};
 }
@@ -29,4 +31,6 @@ export const npcTipKey=(zone:Zone,npc:CityNpc)=>`${zone}:${npc.id}`;
 export function hasHeardNpc(bag:Bag,zone:Zone,npc:CityNpc){return !!bag.npcTips?.includes(npcTipKey(zone,npc));}
 export function rememberNpc(bag:Bag,zone:Zone,npc:CityNpc):Bag {return hasHeardNpc(bag,zone,npc)?bag:{...bag,npcTips:[...(bag.npcTips??[]),npcTipKey(zone,npc)]};}
 export function opensNpcService(bag:Bag,zone:Zone,npc:CityNpc,progress:Progress){return hasHeardNpc(bag,zone,npc)&&npcConversation(npc,zone,bag,progress).step===null;}
-export function serviceGreeting(npc:CityNpc){return npc.id==='smith'?'Добро пожаловать! Выбирай рецепт или снаряжение справа.':npc.id==='inn'?'Добро пожаловать! Здесь можно отдохнуть и восстановить силы зверей.':npc.id==='merchant'?'Рад встрече! Посмотри, что есть в лавке.':npc.id==='guild'?'Посмотри доступные поручения и награды.':'Чем могу помочь, призыватель?';}
+export function serviceGreeting(npc:CityNpc, zone?:Zone, bag?:Bag, progress?:Progress){
+ if(npc.id==='guild'&&zone==='city2'&&bag&&progress){const horizon=horizonChapterOverview(bag,progress);if(horizon)return `След Ноктиля привёл нас к карте резонанса. ${horizon.objective}`;}
+ return npc.id==='smith'?'Добро пожаловать! Выбирай рецепт или снаряжение справа.':npc.id==='inn'?'Добро пожаловать! Здесь можно отдохнуть и восстановить силы зверей.':npc.id==='merchant'?'Рад встрече! Посмотри, что есть в лавке.':npc.id==='guild'?'Посмотри доступные поручения и награды.':'Чем могу помочь, призыватель?';}

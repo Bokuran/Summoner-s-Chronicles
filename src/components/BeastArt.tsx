@@ -1,29 +1,27 @@
+import {profileArtBounds} from './profileArtBounds';
+import solaris from '../assets/trials/solaris.webp';
+import cryoguard from '../assets/trials/cryoguard.webp';
+import sideris from '../assets/trials/sideris.webp';
 import noctyl from '../assets/trials/noctyl.webp';
 import cordis from '../assets/trials/cordis.webp';
 import type {TowerTrialDefinition} from '../game/towerTrials';
 import {useId,useState} from 'react';
 import { BEASTS, type Element, type BeastId } from '../game/battle';
-import type { Loadout } from '../game/equipment';
-import {gearVisualAnchors,type ArtPoint} from '../game/gearVisual';
 import {beastSprite} from './spriteAssets';
-import {spriteAnchors} from './spriteLayout';
-import {gearArt} from './gearAssets';
-import {gearPlacements} from './gearLayout';
-import {baseLoadout,type GearId} from '../game/equipment';
-// The shared SVG preserves the original animation geometry and equipment layers.
+import type {CombatFrame} from './combatPose';
+// The shared SVG preserves the original animation geometry and contact shadow.
 // Pilot species embed a transparent illustration; legacy silhouettes remain as fallback.
-const trialSprites:Record<NonNullable<TowerTrialDefinition['art']>,string>={cordis,noctyl};
+const trialSprites:Record<NonNullable<TowerTrialDefinition['art']>,string>={cordis,noctyl,sideris,solaris,cryoguard};
 type Palette = [string,string,string,string];
-const colors:Record<BeastId,Palette>={veilram:['#51756d','#e2f4ab','#344344','#9be99b'],glintnewt:['#388e99','#c9fff1','#284951','#92e8ee'],chimeowl:['#605797','#f4dbfa','#453661','#e0a9ff'],faultmole:['#4b4e72','#dce8ed','#302b3c','#b5a2ee'],aqua:['#4c91c5','#c9f5ff','#223c67','#78dff8'],moss:['#668d69','#d4eaa3','#344e43','#a3d873'],ember:['#be5844','#ffd293','#552b3a','#ff8c43'],wisp:['#7969bc','#f5d9ff','#382957','#c5a0ff'],sentinel:['#477e91','#c3fcf4','#24495b','#53e4cd'],spark:['#c79a39','#fff3b1','#574121','#ffdf5f'],stone:['#98765b','#e6c6a0','#463a35','#d8a173'],gale:['#789da9','#e4faff','#324e62','#b3e8fa'],fern:['#457b51','#d7f0a7','#264f43','#97df91'],moon:['#8885bf','#f0edff','#39365d','#c7b6ff'],obsidian:['#5d4858','#ffc7a6','#302637','#f29268'],storm:['#7961af','#f1e9ff','#35294d','#d5a5ff'],frost:['#629abb','#e4fbff','#263d66','#9fe8ff'],glacier:['#b2c4df','#ffffff','#435a7a','#b9efff'],cinder:['#963b31','#ffe1a0','#442431','#ffb04e'],thorn:['#527c43','#e4e9b4','#2e4933','#c1dc72'],ray:['#65779f','#fff2c4','#303952','#f5d477'],tide:['#397e83','#c1efe7','#254653','#6cded5'],phoenix:['#ba5434','#ffe5b1','#5d2830','#ffab48'],quartz:['#9f827a','#ffe8d1','#51434e','#e6bca8'],harpy:['#729eb8','#e6f4ff','#34435b','#9ed9ef'],scarab:['#aa923a','#fff3ad','#4c452a','#f7de60'],leviathan:['#376b98','#b4ecff','#23374e','#64c7e9'],eclipse:['#6d548f','#eadbff','#342944','#d2a4f6'],iron:['#7b6f66','#f3d9b2','#39373d','#d5a570'],aether:['#465b8c','#fff0bc','#202a47','#f7d991'],basalt:['#594c50','#f8c5a5','#282531','#da8264']};
-export default function BeastArt({element: _element,gear:rawGear={},id,forceLegacy=false,trial}:{element:Element;gear?:Loadout;id?:BeastId|string;forceLegacy?:boolean;trial?:TowerTrialDefinition}) {
- const gear=baseLoadout(rawGear);
+const colors:Record<BeastId,Palette>={reedserpent: ['#537b87','#d8f7ef','#273d4c','#8ae1df'], ashowl: ['#537b87','#d8f7ef','#273d4c','#8ae1df'], auroraowl: ['#537b87','#d8f7ef','#273d4c','#8ae1df'], mistowl:['#537b87','#d8f7ef','#273d4c','#8ae1df'],sunjackal: ['#b66f30','#ffe8b5','#4f3026','#ffc163'], stormlynx: ['#b66f30','#ffe8b5','#4f3026','#ffc163'], runelynx: ['#b66f30','#ffe8b5','#4f3026','#ffc163'], amberlynx:['#b66f30','#ffe8b5','#4f3026','#ffc163'],mossstag: ['#555678','#e5dcff','#25233b','#bc8bff'], frostgolem: ['#555678','#e5dcff','#25233b','#bc8bff'], stargolem:['#555678','#e5dcff','#25233b','#bc8bff'],dawnstag:['#d4c38d','#fff6da','#635b48','#65e8dc'],veilram:['#51756d','#e2f4ab','#344344','#9be99b'],glintnewt:['#388e99','#c9fff1','#284951','#92e8ee'],chimeowl:['#605797','#f4dbfa','#453661','#e0a9ff'],faultmole:['#4b4e72','#dce8ed','#302b3c','#b5a2ee'],aqua:['#4c91c5','#c9f5ff','#223c67','#78dff8'],moss:['#668d69','#d4eaa3','#344e43','#a3d873'],ember:['#be5844','#ffd293','#552b3a','#ff8c43'],wisp:['#7969bc','#f5d9ff','#382957','#c5a0ff'],sentinel:['#477e91','#c3fcf4','#24495b','#53e4cd'],spark:['#c79a39','#fff3b1','#574121','#ffdf5f'],stone:['#98765b','#e6c6a0','#463a35','#d8a173'],gale:['#789da9','#e4faff','#324e62','#b3e8fa'],fern:['#457b51','#d7f0a7','#264f43','#97df91'],moon:['#8885bf','#f0edff','#39365d','#c7b6ff'],obsidian:['#5d4858','#ffc7a6','#302637','#f29268'],storm:['#7961af','#f1e9ff','#35294d','#d5a5ff'],frost:['#629abb','#e4fbff','#263d66','#9fe8ff'],glacier:['#b2c4df','#ffffff','#435a7a','#b9efff'],cinder:['#963b31','#ffe1a0','#442431','#ffb04e'],thorn:['#527c43','#e4e9b4','#2e4933','#c1dc72'],ray:['#65779f','#fff2c4','#303952','#f5d477'],tide:['#397e83','#c1efe7','#254653','#6cded5'],phoenix:['#ba5434','#ffe5b1','#5d2830','#ffab48'],quartz:['#9f827a','#ffe8d1','#51434e','#e6bca8'],harpy:['#729eb8','#e6f4ff','#34435b','#9ed9ef'],scarab:['#aa923a','#fff3ad','#4c452a','#f7de60'],leviathan:['#376b98','#b4ecff','#23374e','#64c7e9'],eclipse:['#6d548f','#eadbff','#342944','#d2a4f6'],iron:['#7b6f66','#f3d9b2','#39373d','#d5a570'],aether:['#465b8c','#fff0bc','#202a47','#f7d991'],basalt:['#594c50','#f8c5a5','#282531','#da8264']};
+export default function BeastArt({element: _element,id,profile=false,forceLegacy=false,trial,combatFrame,onFrameError}:{element:Element;id?:BeastId|string;profile?:boolean;forceLegacy?:boolean;trial?:TowerTrialDefinition;combatFrame?:CombatFrame;onFrameError?:()=>void}) {
  const species:BeastId=id&&Object.hasOwn(colors,id)?id as BeastId:'aqua'; const [main,light,dark,accent]=colors[species];
  const uid=useId().replace(/:/g,'');const url=(k:string)=>`url(#${uid}-${k})`;const fur=url('fur'),fin=url('fin');
  const [failedSpecies,setFailedSpecies]=useState<BeastId|null>(null);
- const raster=forceLegacy||failedSpecies===species?undefined:beastSprite(species);
+ const baseRaster=forceLegacy||failedSpecies===species?undefined:beastSprite(species);
+ const frame=!forceLegacy&&!trial?combatFrame:undefined;
+ const raster=frame?.url??baseRaster;
  const trialSprite=!forceLegacy&&trial?.art&&trialSprites[trial.art];
- const layout=raster?spriteAnchors(species):undefined;
- const {head,body,front,back,accessory,weapon}=layout??gearVisualAnchors(species);
  const eye=(x:number,y:number)=> <g><path d={`M${x-10} ${y-4}q10 -6 21 0l-9 10h-8Z`} fill="#fff7de"/><path d={`M${x+2} ${y-4}v8`} stroke={dark} strokeWidth="3"/><circle cx={x+5} cy={y-3} r="1.7" fill="white" stroke="none"/></g>;
  const paws=(x:number,y:number,x2:number,y2:number)=> <g fill={fur}><path d={`M${x-12} ${y-38}l-3 32 7 8h23l4-9-5-31Z`}/><path d={`M${x2-12} ${y2-39}l-3 33 7 8h23l4-9-5-32Z`}/></g>;
  let shape;
@@ -38,16 +36,28 @@ export default function BeastArt({element: _element,gear:rawGear={},id,forceLega
  case 'gale': shape=<><path d="M190 164Q245 112 278 38Q287 115 250 160Q281 145 290 107Q291 183 230 195Z" fill={fin}/>{paws(110,207,209,207)}<path d="M101 132Q147 102 211 121L229 154 211 181 116 182Z" fill={fur}/><path d="M52 112L39 26 83 74 108 93 135 26 143 113 128 151 85 161 34 137Z" fill={fur}/><path d="M35 135l49 7 41-22-8 29-32 12Z" fill={light}/>{eye(78,116)}<path d="M148 143q37-28 72-13M151 159q34-14 63 0" fill="none" stroke={light} strokeWidth="4"/></>;break;
  case 'fern': shape=<><path d="M151 141Q104 90 65 55Q64 119 115 159M162 130Q180 56 245 34Q238 107 191 152" fill={fin}/><path d="M109 150Q89 170 73 196L48 212 99 209 121 191 133 212 160 209 169 184 185 211 229 211 209 190 193 153Z" fill={fur}/><path d="M100 121Q97 96 125 84Q174 67 195 113L190 167Q142 193 106 161Z" fill={fur}/><path d="M125 95Q90 57 116 23Q145 49 144 89Q163 40 193 29Q208 66 165 99Z" fill={fin}/><path d="M118 134q24-18 50 0l-10 25h-30Z" fill={light}/>{eye(123,115)}{eye(162,115)}<path d="M130 81l-13-43M166 78l23-35" fill="none" stroke={light}/></>;break;
  case 'moon': shape=<><path d="M204 154Q256 137 272 67Q283 112 260 155L237 190 207 184Z" fill={fin}/>{paws(110,211,207,211)}<path d="M105 117Q160 92 213 121L231 151 210 175 117 172Z" fill={fur}/><path d="M51 111L55 24 83 74 111 23 129 107 117 143 82 159 21 131Z" fill={fur}/><path d="M21 131l58 6 36-19-9 30-24 11Z" fill={light}/>{eye(75,111)}<path d="M176 123a20 20 0 1 0 16 32 16 16 0 0 1-16-32Z" fill={light}/><path d="M58 62l6-24 13 40M110 40l6 40" stroke={accent} fill="none"/></>;break;
+ case 'mossstag':
+ case 'frostgolem':
+ case 'stargolem':
  case 'obsidian': shape=<><path d="M89 91L68 62 47 74 23 145 38 171 78 156 105 108M211 91l21-29 21 12 24 71-15 26-40-15-27-48" fill={fur}/><path d="M114 147L91 184 94 213 139 213 150 180 161 213 206 213 209 184 186 147Z" fill={fur}/><path d="M100 96l50-22 50 22 17 42-38 37h-58l-38-37Z" fill={fur}/><path d="M110 82l4-41 36-19 36 19 4 41-40 24Z" fill={dark}/><path d="M125 58h18M158 58h18M150 112l18 22-18 24-18-24Z" stroke={accent} strokeWidth="6" fill="none"/><path d="M50 90l-12 46m212-46 12 46M112 109l-12 28m88-28 12 28" stroke={light} fill="none"/></>;break;
  case 'storm': shape=<><path d="M200 178Q276 146 278 194Q255 227 161 213Q84 207 75 177Q67 150 151 143Q192 133 147 111L105 83 123 61Q199 92 203 128Q203 154 150 168Q111 184 168 192 219 197 243 181Z" fill={fur}/><path d="M54 61L72 25 94 55 130 27 134 72 153 85 121 106 75 100 35 85Z" fill={fur}/><path d="M37 85l43 2 44-12-9 25-40 0Z" fill={light}/>{eye(83,72)}<path d="M147 104l32-36-7 32 22-6-23 27M228 184l22-22" stroke={accent} strokeWidth="5" fill="none"/></>;break;
+ case 'sunjackal':
+ case 'stormlynx':
+ case 'runelynx':
+ case 'amberlynx':
  case 'frost': shape=<><path d="M215 163l28-24 12 19-13 22-25 8Z" fill={fur}/>{paws(109,213,213,213)}<ellipse cx="172" cy="150" rx="65" ry="44" fill={fur}/><path d="M52 105L49 56 63 23 71 57 89 76 114 56 134 23 132 80 145 116 133 151 108 173 87 159 66 173 52 149 34 136Z" fill={fur}/><path d="M44 130l43 12 38-15-9 27-29 5-24 14-11-24Z" fill={light}/>{eye(81,115)}<path d="M151 125l16-40 15 34 15-25 11 38Z" fill={fin}/><path d="M62 152l5 13 6-13M101 155l3 13 6-13" fill={light}/></>;break;
  case 'glacier': shape=<><path d="M147 140Q139 47 244 21L228 63 274 45 248 91 286 86 253 130 187 171Z" fill={fin}/><path d="M175 146Q218 109 243 94M184 156Q232 138 254 117" stroke={light} fill="none" strokeWidth="4"/><path d="M205 170Q257 151 278 167L250 193 206 192Z" fill={fur}/>{paws(108,210,204,210)}<ellipse cx="168" cy="154" rx="62" ry="41" fill={fur}/><path d="M59 90L72 39 102 66 133 49 122 86Q146 108 126 145L97 158 65 131 26 111 47 94Z" fill={light}/><path d="M26 111l40-13 18 14-24 26-15-17Z" fill="#d5a76a"/>{eye(83,95)}</>;break;
  case 'cinder': shape=<><path d="M195 174Q255 188 267 119Q282 145 276 176Q268 219 205 200Z" fill={fur}/><path d="M117 161l10-46 18 29 18-56 17 46 20-30 13 58Z" fill={fin}/><path d="M105 181L85 204 62 204 76 214 111 212 131 190M192 181l18 24 29-2-14 12-32-3-18-22" fill={fur}/><ellipse cx="163" cy="174" rx="71" ry="32" fill={fur}/><path d="M35 150Q59 127 96 137L123 157 105 187 61 192 24 178 16 163Z" fill={fur}/><path d="M22 170l44 5 41-10-10 20-36 7-37-14Z" fill={light}/>{eye(68,158)}<path d="M143 157l9 15 16-12 9 14 20-13" fill="none" stroke={accent} strokeWidth="4"/></>;break;
+ case 'dawnstag':
  case 'thorn': shape=<><path d="M211 147l41-28-10 42-27 8Z" fill={fin}/>{paws(111,213,211,213)}<ellipse cx="174" cy="143" rx="67" ry="34" fill={fur}/><path d="M117 153L86 112 56 107 34 88 47 67 83 63 108 81 140 132Z" fill={fur}/><path d="M64 71L45 36 28 24M45 36L55 15M87 65L101 33 126 16M101 33L89 13" fill="none" stroke={accent} strokeWidth="7"/><path d="M50 95l38 3 19-17-12 30-28 1Z" fill={light}/>{eye(68,84)}<path d="M150 123l20-29 12 28 23-19 8 25Z" fill={fin}/></>;break;
  case 'ray': shape=<><path d="M202 151Q274 137 286 192L270 206Q257 160 204 173Z" fill={fur}/><path d="M32 137Q72 109 118 113L155 43 190 96 260 65 240 147 192 179 119 178 59 159Z" fill={fur}/><path d="M118 113L155 43 168 126 260 65 207 151 161 165Z" fill={fin}/><path d="M34 140l42 3 23-14-14 25-28 5Z" fill={light}/>{eye(71,133)}<path d="M160 111l-17 23h21l-10 29 32-38h-20l9-14Z" fill={accent}/></>;break;
  case 'tide': shape=<><path d="M219 174l43-10-25 23-18 2Z" fill={fur}/>{paws(108,207,212,207)}<path d="M91 166Q91 95 161 83Q234 90 241 166L224 180H104Z" fill={fur}/><path d="M102 154l27-42 34-18 39 15 28 43-34 13-65 0Z" fill={fin}/><path d="M129 112l18 42 39 0 16-45M163 94v60M102 154h128" fill="none" stroke={light}/><path d="M35 149q15-24 47-18l29 28-23 23H46l-25-14Z" fill={fur}/><path d="M24 167l45 2 25-12-9 22-38 4Z" fill={light}/>{eye(64,151)}</>;break;
  case 'phoenix': shape=<><path d="M185 161Q248 113 280 66L267 127 286 113 269 171 240 200 188 184Z" fill={fin}/><path d="M130 150Q112 63 190 25L179 67 230 37 208 101 245 75 216 134 165 166Z" fill={fin}/><path d="M108 124Q152 96 195 132L209 162 169 184 121 171Z" fill={fur}/><path d="M72 102L61 49 86 73 111 42 119 97 108 133 80 145 48 124 25 112Z" fill={fur}/><path d="M25 112l38-14 14 15-24 21Z" fill={light}/>{eye(85,104)}<path d="M119 170l-2 23-14 9 23 0 8-24M177 176l9 23-12 9 23-2-2-27" fill={accent}/><path d="M150 136l28-38 19-26" stroke={light} strokeWidth="4" fill="none"/></>;break;
  case 'quartz': shape=<><ellipse cx="173" cy="151" rx="75" ry="41" fill={fur}/>{paws(109,211,211,211)}<path d="M40 104l40-19 39 24 11 45-45 19-53-20Z" fill={fur}/><path d="M35 135L12 87 54 117 67 135Z" fill={fin}/><path d="M136 117l18-57 22 40 22-48 18 64Z" fill={fin}/>{eye(75,115)}</>;break;
+ case 'reedserpent':
+ case 'ashowl':
+ case 'auroraowl':
+ case 'mistowl':
  case 'harpy': shape=<><path d="M146 145L35 47 79 63 58 26 134 76 161 117 214 48 281 27 255 74 280 65 235 123 172 160Z" fill={fin}/><path d="M119 110q43-35 77 19l-13 48-38 15-35-32Z" fill={fur}/><path d="M71 83l19-38 32 19 9 40-28 25-35-15-28-20Z" fill={light}/><path d="M40 94l34-12 15 13-27 17Z" fill="#d5a76a"/>{eye(98,86)}<path d="M144 175l-20 27-13 4 24 4 17-28M174 176l15 27-12 9 25-5-17-31" fill={accent}/></>;break;
  case 'scarab': shape=<><path d="M105 142L62 119 35 139M111 161L55 171 30 195M182 165l55 9 32 21M193 143l47-23 27 17" fill="none" stroke={dark} strokeWidth="12"/><ellipse cx="170" cy="147" rx="79" ry="53" fill={fur}/><path d="M170 95v104M100 131q70-36 140 0" fill="none" stroke={accent} strokeWidth="5"/><path d="M35 116l35-22 39 27-9 49-46 5-28-26Z" fill={fur}/><path d="M55 108L29 59 21 91 45 132" fill={fin}/>{eye(62,132)}</>;break;
  case 'eclipse': shape=<><path d="M190 144Q225 65 270 57L250 112 281 105 239 168Z" fill={fin}/><path d="M207 175Q274 181 277 129" fill="none" stroke={dark} strokeWidth="15"/>{paws(110,211,212,211)}<ellipse cx="166" cy="158" rx="71" ry="42" fill={fur}/><path d="M54 101L62 50 91 70 124 48 135 113 115 151 66 153 38 132Z" fill={fur}/><path d="M49 103L78 78 115 81 126 116 102 146 65 141Z" fill={light}/><path d="M90 69l10 17-10 16-10-16Z" fill={accent}/>{eye(75,115)}</>;break;
@@ -56,44 +66,14 @@ export default function BeastArt({element: _element,gear:rawGear={},id,forceLega
  case 'leviathan': shape=<><path d="M112 130Q180 80 239 122L279 78 268 141 286 180 234 164Q185 206 103 179Z" fill={fur}/><path d="M145 135l17-72 40 61M139 171l29 39 24-45" fill={fin}/><path d="M25 121q28-40 83-18l31 33-27 41-57-1-36-25Z" fill={fur}/><path d="M24 151l70 5 35-20-17 37-54 4Z" fill={light}/>{eye(76,127)}<path d="M161 145l22-12m-13 27 26-11m-13 25 25-10" stroke={accent} fill="none" strokeWidth="4"/></>;break;
  case 'basalt': shape=<><path d="M150 138L155 35 189 72 244 16 233 83 280 71 246 124 190 159Z" fill={fur}/><path d="M155 35l34 37 55-56-20 72 22 36-56 35Z" fill={accent} opacity=".85"/><path d="M211 166Q250 157 272 117L281 155 268 191 215 198Z" fill={fur}/>{paws(110,212,205,212)}<path d="M99 130l48-25 70 15 21 40-28 28-91-6Z" fill={fur}/><path d="M49 104L34 44 78 72 111 38 121 91 146 118 123 153 80 168 20 143 14 126Z" fill={fur}/><path d="M20 143l54-5 41-14-14 33-21 11Z" fill={light}/>{eye(77,115)}<path d="M151 132l16-13 8 28 19-9 9 20 16-10" fill="none" stroke={accent} strokeWidth="4"/></>;break;
  }
- const [failedGear,setFailedGear]=useState<Partial<Record<GearId,boolean>>>({});
- const illustratedGear=(id:GearId|undefined)=>!!(raster&&layout&&id&&!failedGear[id]);
- const gearLayer=(id:GearId|undefined)=>id?gearPlacements(species,id).map((b,i)=><image key={i} href={gearArt(id)} x={b.x} y={b.y} width={b.size} height={b.size} preserveAspectRatio="xMidYMid meet" onError={()=>setFailedGear(old=>({...old,[id]:true}))}/>):null;
- const place=(point:ArtPoint)=>`translate(${point[0]} ${point[1]})`;
  if(trialSprite)return <svg xmlns="http://www.w3.org/2000/svg" className="beast-art" viewBox="0 0 300 240" role="img" aria-label={trial?.name} data-beast={species} data-trial={trial?.id} data-sprite="illustrated">
-  <ellipse cx="150" cy="222" rx="105" ry="9" fill="#07141d" opacity=".5"/>
+  <defs><radialGradient id={`${uid}-contact`}><stop stopColor="#101719" stopOpacity=".42"/><stop offset=".48" stopColor="#101719" stopOpacity=".25"/><stop offset="1" stopColor="#101719" stopOpacity="0"/></radialGradient></defs>
+  <ellipse cx="150" cy="222" rx="107" ry="12" fill={url('contact')}/>
   <image href={trialSprite} width="300" height="240" preserveAspectRatio="xMidYMid meet"/>
  </svg>;
- return <svg xmlns="http://www.w3.org/2000/svg" className="beast-art" viewBox="0 0 300 240" role="img" aria-label={BEASTS[species].name} data-beast={species} data-sprite={raster&&layout?"illustrated":"legacy"}>
+ return <svg xmlns="http://www.w3.org/2000/svg" className="beast-art" viewBox={profile&&raster?profileArtBounds[species]:"0 0 300 240"} role="img" aria-label={BEASTS[species].name} data-beast={species} data-sprite={raster?"illustrated":"legacy"}>
  <defs><linearGradient id={`${uid}-fur`} x1="0" y1="0" x2=".5" y2="1"><stop stopColor={light}/><stop offset=".38" stopColor={main}/><stop offset="1" stopColor={dark}/></linearGradient><linearGradient id={`${uid}-fin`} x1="0" y1="0" x2=".8" y2="1"><stop stopColor={light}/><stop offset=".55" stopColor={accent}/><stop offset="1" stopColor={main}/></linearGradient></defs>
- <ellipse cx="150" cy="222" rx="105" ry="9" fill="#07141d" opacity=".5"/><g stroke={dark} strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">{raster&&layout?<image href={raster} x="0" y="0" width="300" height="240" preserveAspectRatio="xMidYMid meet" onError={()=>setFailedSpecies(species)}/>:shape}</g>
- <g stroke="#493c43" strokeWidth="2.2" strokeLinejoin="round">
- {/* Stable paint order: torso armor → head crystal → shoulder accessory → weapon. */}
- <g data-gear-slot="armor" data-gear={gear.armor}>
- {illustratedGear(gear.armor)?gearLayer(gear.armor):<>
- {gear.armor&&gear.armor!=='runeguard'&&<g transform={place(body)}><path d="M-34-21L4-29 35-11 38 11 15 26-27 21-39 2Z" fill={gear.armor==='mail'?'#9fbacb':'#d99b59'}/><path d="M-25-13L3-21 26-7 28 8 12 17-20 13Z" fill={gear.armor==='mail'?'#d9e8ef':'#f4cc93'}/>{gear.armor==='mail'?<path d="M-21-5q8-7 16 0t16 0t15 0M-21 5q8-7 16 0t16 0t15 0" fill="none"/>:<path d="M2-21V16" fill="none"/>}</g>}
- {gear.armor==='runeguard'&&<g transform={place(body)}><path d="M-40-18L-12-30 0-19 13-30 40-18 30 18 0 30-30 18Z" fill="#60799d"/><path d="M0-19V30M-31-12L0 3 31-12" stroke="#dfc787" strokeWidth="3"/><path d="M0-9L9 3 0 15-9 3Z" fill="#b1e6f4"/></g>}
- </>}
- </g>
- <g data-gear-slot="crystal" data-gear={gear.crystal}>
- {illustratedGear(gear.crystal)?gearLayer(gear.crystal):<>
- {gear.crystal==='starcore'&&<g transform={place(head)}><path d="M0-36L7-18 24-12 7-5 0 14-7-5-24-12-7-18Z" fill="#d8baff"/><circle cx="0" cy="-12" r="6" fill="#fff1c8"/></g>}
- {gear.crystal&&gear.crystal!=='starcore'&&<g transform={place(head)}><path d="M0-31L13-12 0 7-13-12Z" fill={gear.crystal==='prism'?'#c8b6ff':'#83edac'}/><path d="M0-31V7l13-19Z" fill="#eaffff" opacity=".8"/></g>}
- </>}
- </g>
- <g data-gear-slot="accessory" data-gear={gear.accessory}>
- {illustratedGear(gear.accessory)?gearLayer(gear.accessory):<>
- {gear.accessory==='oathring'&&<g transform={place(accessory)}><path d="M-15-13Q-9 12 7 20Q20 5 17-11" fill="none" stroke="#d7c68b" strokeWidth="4"/><path d="M7 10L17 16 17 26 7 32-3 26-3 16Z" fill="#6eadd2"/><path d="M7 15V27M2 21H12" stroke="#e9f8ff" strokeWidth="2"/></g>}
- {gear.accessory&&gear.accessory!=='oathring'&&<g transform={place(accessory)}><path d="M-12-12Q13 3 5 20" stroke={gear.accessory==='pendant'?'#d5e4ed':'#d9a563'} strokeWidth="5" fill="none"/><circle cx="5" cy="20" r="9" fill={gear.accessory==='pendant'?'#aabde8':'#fb7950'}/></g>}
- </>}
- </g>
- <g data-gear-slot="weapon" data-gear={gear.weapon}>
- {illustratedGear(gear.weapon)?gearLayer(gear.weapon):<>
- {(gear.weapon==='runeblade'||gear.weapon==='hammer')&&<g transform={place(body)}><path d="M30 7L53 11" stroke="#493c43" strokeWidth="8" strokeLinecap="round"/><path d="M30 7L53 11" stroke="#c2a474" strokeWidth="4" strokeLinecap="round"/></g>}
- {(gear.weapon==='claws'||gear.weapon==='fang')&&[front,back].map((p,i)=><g key={i} transform={place(p)} fill={gear.weapon==='fang'?'#d5ecfa':'#f2bd76'}><path d="M-11-10l-2 17 10-8 3-10 3 18 10-8 2-10Z"/></g>)}
- {gear.weapon==='runeblade'&&<g transform={place(weapon)}><path d="M-7 32L12-23 26-49 32-17 5 38Z" fill="#9ee3e8"/><path d="M12-23L26-49 22-17 5 38" fill="#e7fbff"/><path d="M-12 23L14 33" stroke="#d9b875" strokeWidth="6"/><path d="M-4 32L-8 43" stroke="#9b7955" strokeWidth="5" strokeLinecap="round"/></g>}
- {gear.weapon==='hammer'&&<g transform={place(weapon)}><path d="M-4 32L19-34" stroke="#9a7958" strokeWidth="8" strokeLinecap="round"/><path d="M3-51l39 13-9 24-39-13Z" fill="#9694bb"/><path d="M15-42l13 4-4 11-13-4Z" fill="#e6bfff"/></g>}
- </>}
- </g>
- </g></svg>;
+ <defs><radialGradient id={`${uid}-contact`}><stop stopColor="#101719" stopOpacity=".42"/><stop offset=".48" stopColor="#101719" stopOpacity=".25"/><stop offset="1" stopColor="#101719" stopOpacity="0"/></radialGradient></defs>
+ {!profile&&<ellipse cx="150" cy="222" rx="107" ry="12" fill={url('contact')}/>}<g stroke={dark} strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round">{raster?<image href={raster} x="0" y="0" width="300" height="240" preserveAspectRatio="xMidYMid meet" onError={()=>frame?onFrameError?.():setFailedSpecies(species)}/>:shape}</g>
+ </svg>;
 }

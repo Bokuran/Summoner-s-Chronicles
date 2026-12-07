@@ -29,10 +29,4 @@ export function weatherLighting(weather:ReturnType<typeof weatherAt>,near:number
  const haze=clamp(weather.fog),cloud=clamp(weather.cloud),rain=clamp(weather.rain);
  return {sunScale:1-.49*cloud-.10*haze,hemiScale:1-.22*cloud-.07*haze,skyBlend:.27*cloud+.22*haze,fogNear:near*(1-.65*haze),fogFar:far*(1-.51*haze),spriteScale:1-.08*cloud-.04*haze,waterRoughness:.42+.30*rain};
 }
-export function rainCount(quality:'standard'|'low',intensity:number){return Math.round((quality==='low'?65:160)*clamp(intensity));}
-// Stateless normalized particles: resize or remount does not reset the weather clock.
-export function rainDrop(i:number,timeMs:number,reduced=false){
- const t=reduced?0:(Number.isFinite(timeMs)?timeMs:0)/1000;
- return {x:wrap(i*.61803398875-t*.11,1),y:wrap(i*.75487766624+t*(.65+(i%7)*.035),1),length:14+i%13};
-}
 export function waterOffset(now:number,reduced=false){const t=reduced?0:(Number.isFinite(now)?now:0)/1000;return {x:wrap(t*.008,1),y:wrap(t*.004,1)};}

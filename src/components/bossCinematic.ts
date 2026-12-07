@@ -9,17 +9,22 @@ export const BOSS_SCENES={
  'echo-cordis:skill':'third','echo-cordis:heavy':'chord','echo-cordis:ward':'choir',
  'echo-noctyl:skill':'silence','echo-noctyl:heavy':'void','echo-noctyl:ward':'score',
 } as const;
-export type BossScene=typeof BOSS_SCENES[keyof typeof BOSS_SCENES];
+export type BossScene=typeof BOSS_SCENES[keyof typeof BOSS_SCENES]|'constellation';
+export function hasBossCinematic(cue:FxFrame['cue'],burst:FxFrame['bossBurst']){
+ return !!(burst?.kind==='star'&&!burst.interrupted||cue&&Object.hasOwn(BOSS_SCENES,cue.id));
+}
 const bossUnit=(x:number)=>Math.max(0,Math.min(1,x));
 const bossSmooth=(x:number)=>{const t=bossUnit(x);return t*t*(3-2*t);};
 const bossTau=2*Math.PI;
 export function bossScene(f:FxFrame):BossScene|undefined{
- const id=f.cue?.id;if(f.reduced||!f.cast||!id||!Object.hasOwn(BOSS_SCENES,id))return;
+ if(f.reduced||!f.cast||f.bossBurst?.interrupted)return;
+ if(f.bossBurst?.kind==='star')return 'constellation';
+ const id=f.cue?.id;if(!id||!Object.hasOwn(BOSS_SCENES,id))return;
  return BOSS_SCENES[id as keyof typeof BOSS_SCENES];
 }
 export function bossTiming(f:FxFrame){
  const scene=bossScene(f),p=bossUnit(f.progress),t=f.feedback===null?null:bossUnit(f.feedback);
- const charge=scene&&t===null?bossSmooth(p/.23)* (1-.18*bossSmooth((p-.35)/.15)):0;
+ const charge=scene&&t===null?bossSmooth(p/.23)* (1-.18*bossSmooth((p-.35)/.15))*(f.bossBurst?.followup?.55:1):0;
  const landed=!!scene&&t!==null&&(f.own.attack||f.other.attack||f.own.shieldHit||f.other.shieldHit||f.own.broken||f.other.broken||f.own.shieldGain||f.other.shieldGain||f.own.heal||f.other.heal);
  const release=landed&&t!==null?(.82+.18*bossSmooth(t/.08))*(1-bossSmooth(t)):0;
  const veil=(f.heavy?.30:.15)*(charge+release*.85);
@@ -51,7 +56,20 @@ export function drawBossCinematic(c:CanvasRenderingContext2D,f:FxFrame,width:num
  if(f.attack&&charge)bossSeal(c,b,r*.9,color,-p,charge*.38,n);
  if(release)bossSeal(c,focus,r*(.95+t*.65),color,t,release*.9,n);
  // Four distinct motifs, with separate skill, heavy and ward choreography.
- if(scene==='vines'||scene==='roots'||scene==='throne'){
+ if(scene==='constellation'){
+  const stage=f.bossBurst?.stage??1, count=f.low?5:6+stage*2;
+  const center=release?b:a, rr=r*(charge?1.1-.35*charge:.45+1.05*t);
+  const points:[number,number][]=[];
+  for(let i=0;i<count;i++){const angle=i*bossTau/count+p*.8;points.push([center.x+Math.cos(angle)*rr,center.y+Math.sin(angle)*rr*.68]);}
+  for(let i=0;i<count;i++){
+   const [x,y]=points[i],next=points[(i+2)%count],sz=3+stage;
+   bossLine(c,[[x,y],next],secondary,alpha*.62,1.3);
+   bossLine(c,[[x-sz,y],[x,y-sz],[x+sz,y],[x,y+sz],[x-sz,y]],color,alpha*.9,2);
+   if(release)bossLine(c,[[center.x,center.y],[x,y]],color,release*.7,1.5);
+  }
+  bossRing(c,center.x,center.y,rr*1.1,rr*.8,color,alpha*.8,p);
+  if(stage===3)bossRing(c,center.x,center.y,rr*.78,rr*.58,'#e5c4ff',alpha*.8,-p);
+ }else if(scene==='vines'||scene==='roots'||scene==='throne'){
   const anchor=scene==='throne'?a:b,reach=scene==='roots'?1.65:scene==='throne'?1.25:1.05;
   for(let i=0;i<n;i++){const k=(i/(n-1)-.5)*2,xx=anchor.x+k*r*.95,yy=anchor.floor+Math.cos(k*Math.PI/2)*r*.14;
    const grow=scene==='throne'?alpha:charge*.35+release*.65, h=r*reach*grow*(.72+.28*Math.cos(i*2));

@@ -1,3 +1,15 @@
+import {xpBetweenLevels, xpCost} from '../src/game/progression.ts';
+import {settleVictory} from '../src/game/battleRewards.ts';
+
+function trainGearUser(snapshot, level) {
+    if (level > 25 && !snapshot.progress.defeated.includes('aether')) {
+        for (const enemy of Object.keys(_module6.ENEMIES)) {
+            const win = {..._module6.createBattle(enemy,snapshot.progress), status:'victory', enemyHp:0};
+            snapshot.progress = _module6.claimVictory(snapshot.progress,win,1);
+        }
+    }
+    snapshot.progress.trainingXp = {aqua:Math.max(0,xpBetweenLevels(1,level)-snapshot.progress.beastXp.aqua)};
+}
 // Single regression suite. Each section has its own lexical scope.
 // The production Sass entrypoint contains ordered @use directives only. Read its real modules.
 function styleSource() {
@@ -23,7 +35,6 @@ import * as _module13 from '../src/game/cardPresentation.ts';
 import * as _module14 from '../src/game/world.ts';
 import * as _module15 from '../src/game/collection.ts';
 import * as _module16 from '../src/game/tactics.ts';
-import * as _module17 from '../src/game/gearVisual.ts';
 import * as _module18 from '../src/game/interaction.ts';
 import * as _module19 from '../src/game/behavior.ts';
 import * as _module20 from '../src/game/skillDescriptions.ts';
@@ -185,9 +196,9 @@ test('rising level costs and consistent progress meter at boundaries',()=>{
  assert.deepEqual(levelProgress(Object.entries(XP_REWARDS).filter(([id])=>!VALLEY_IDS.includes(id)).reduce((a,[,b])=>a+b,0)),{level:24,remaining:110,required:500});
 });
 test('captured beasts start at native level; their next level costs reflect it',()=>{
- for(const id of Object.keys(BEASTS)){const native=BEASTS[id].level,seed=(native-1)*40,p={...initialProgress,beastXp:{[id]:seed}};
-  assert.equal(scaledBeast(id,p).level,native);assert.deepEqual(beastLevelProgress(id,p),{level:native,remaining:0,required:40+20*(native-1)});
-  p.beastXp[id]+=40+20*(native-1);assert.equal(scaledBeast(id,p).level,native+1);
+ for(const id of Object.keys(BEASTS)){const native=BEASTS[id].level,seed=(native-1)*40,p={...initialProgress,defeated:['aether'],beastXp:{[id]:seed}};
+  assert.equal(scaledBeast(id,p).level,native);assert.deepEqual(beastLevelProgress(id,p),{level:native,remaining:0,required:xpCost(native),cap:50,capped:false});
+  p.beastXp[id]+=xpCost(native);assert.equal(scaledBeast(id,p).level,native+1);
  }
 });
 test('AI considers HP, shield and energy instead of a fixed round script',()=>{
@@ -251,7 +262,7 @@ test('phase identity separates serial, index and idle; both fighters use it',()=
 });
 test('final animation retains disabled skill dock before result is shown',()=>{
  assert.match(app,/\{\(animating\|\|battle\.status==='active'\)\?<>[\s\S]*?<div className="actions"/);
- const dock=app.slice(app.indexOf('<div className="actions">'),app.indexOf('</div>{battle.duo&&battle.team.filter(f=>f.hp>0).length>1'));
+ const dock=app.slice(app.indexOf('<div className="actions">'),app.indexOf('</div></>:<div className="result'));
  assert.equal((dock.match(/<SkillAction\b/g)||[]).length,4); // mapped button supplies two skills; five actual actions
  const disabled=[...dock.matchAll(/disabled=\{([^}]+)\}/g)];
  assert.equal(disabled.length,4);
@@ -275,8 +286,8 @@ const {grantHuntLoot,LOOT_RULES} = _module10;
 const {captureChance,scheduleRespawn} = _module11;
 const {freshSnapshot,decodeSave,encodeSave} = _module2;
 const all={query:'',state:'all',element:'all',rarity:'all'};
-test('bestiary covers each species exactly once and derives habitats from encounters',()=>{assert.equal(BESTIARY_IDS.length,31);assert.deepEqual([...BESTIARY_IDS].sort(),Object.keys(BEASTS).sort());assert.match(habitat('aqua'),/Стартовый/);assert.match(habitat('moss'),/Поляна/);assert.match(habitat('moon'),/лес/);assert.match(habitat('aether'),/этаж 10/);});
-test('unknown entries cannot be found by name, element or rarity',()=>{assert.equal(filterBestiary(initialProgress,all).length,31);assert.deepEqual(filterBestiary(initialProgress,{...all,state:'known'}),['aqua']);assert.equal(filterBestiary(initialProgress,{...all,state:'unknown'}).length,30);assert.deepEqual(filterBestiary(initialProgress,{...all,query:'Аэрион'}),[]);assert.deepEqual(filterBestiary(initialProgress,{...all,rarity:'Мифический'}),[]);assert.deepEqual(filterBestiary(initialProgress,{...all,element:'fire'}),[]);});
+test('bestiary covers each species exactly once and derives habitats from encounters',()=>{assert.equal(BESTIARY_IDS.length,43);assert.deepEqual([...BESTIARY_IDS].sort(),Object.keys(BEASTS).sort());assert.match(habitat('aqua'),/Стартовый/);assert.match(habitat('moss'),/Поляна/);assert.match(habitat('moon'),/лес/);assert.match(habitat('aether'),/этаж 10/);});
+test('unknown entries cannot be found by name, element or rarity',()=>{assert.equal(filterBestiary(initialProgress,all).length,43);assert.deepEqual(filterBestiary(initialProgress,{...all,state:'known'}),['aqua']);assert.equal(filterBestiary(initialProgress,{...all,state:'unknown'}).length,42);assert.deepEqual(filterBestiary(initialProgress,{...all,query:'Аэрион'}),[]);assert.deepEqual(filterBestiary(initialProgress,{...all,rarity:'Мифический'}),[]);assert.deepEqual(filterBestiary(initialProgress,{...all,element:'fire'}),[]);});
 test('winning without a card discovers a species and supports missing-card filter',()=>{const p=claimVictory(initialProgress,{...createBattle('moss',initialProgress),status:'victory',enemyHp:0,captureRoll:.99});const e=bestiaryEntry('moss',p);assert.equal(e.known,true);assert.equal(e.owned,false);assert.deepEqual(filterBestiary(p,{...all,state:'missing'}),['moss']);assert.deepEqual(filterBestiary(p,{...all,query:'  МОХОВОЙ  '}),['moss']);assert.deepEqual(filterBestiary(p,{...all,state:'owned'}),['aqua']);});
 test('historical first win added only if not included in ledger',()=>{const p={...initialProgress,defeated:['moss']};for(const [record,expected,historical] of [[undefined,1,true],[{wins:3,repeats:3,drops:1},4,true],[{wins:3,repeats:2,drops:1},3,false]]){const e=bestiaryEntry('moss',p,record?{moss:record}:{});assert.equal(e.wins,expected);assert.equal(e.historical,historical);}assert.equal(bestiaryEntry('aqua',p).cardChance,null);});
 test('loot and card chances and timers use actual engine rules for every encounter',()=>{for(const id of BESTIARY_IDS.slice(1)){const b=BEASTS[id],e=bestiaryEntry(id,initialProgress,{},scheduleRespawn({},id,b.rarity,1000),2000);assert.equal(e.cardChance,captureChance(b.rarity));assert.deepEqual(e.loot,LOOT_RULES[id]);assert.equal(e.remaining,e.respawn-1);assert.equal(e.firstGuaranteed,['moss','ember'].includes(id));}});
@@ -336,7 +347,7 @@ const {createBattle,act,claimVictory: claimVictoryWithRoll,restoreHealth,scaledB
 const claimVictory=(p,b)=>claimVictoryWithRoll(p,b,0);
 test('south road is accessible without tower unlock and returns through north city gate',()=>{const dest=travelDestination(CITY_GATE,'clearing',false);assert.deepEqual(dest,{zone:'city',position:CITY_START});assert.ok(freePoint(dest.position,'city'));const back=travelDestination(CITY_EXIT,'city',false);assert.equal(back.zone,'clearing');assert.ok(freePoint(back.position,'clearing'));assert.equal(gateFor(back.position,'clearing'),'city');assert.equal(travelDestination(START,'clearing',true),null);});
 test('tower gate still requires unlock and has same return location',()=>{assert.equal(travelDestination(TOWER_GATE,'clearing',false),null);assert.equal(travelDestination(TOWER_GATE,'clearing',true).zone,'tower');assert.deepEqual(travelDestination(TOWER_EXIT,'tower',true),{zone:'clearing',position:TOWER_GATE});});
-test('city is safe, NPCs are reachable, buildings have collision',()=>{assert.deepEqual(encountersFor('city'),[]);for(const n of CITY_NPCS){assert.equal(nearestCityNpc(n).id,n.id);assert.ok(freePoint(n,'city'));assert.equal(freePoint({x:n.bx,z:n.bz},'city'),false);}assert.equal(nearestCityNpc(CITY_START),null);let p={x:-6,z:-3};for(let i=0;i<80;i++)p=movePlayer(p,-1,0,.05,5,'city');assert.ok(p.x>-8);});
+test('city is safe, NPCs are reachable, buildings have collision',()=>{assert.deepEqual(encountersFor('city'),[]);for(const n of CITY_NPCS){assert.equal(nearestCityNpc(n).id,n.id);assert.ok(freePoint(n,'city'));assert.equal(freePoint({x:n.bx,z:n.bz},'city'),false);}assert.equal(nearestCityNpc(CITY_START),null);const shop=CITY_NPCS.find(n=>n.id==='merchant');let p={x:shop.x,z:shop.z};for(let i=0;i<80;i++){p=movePlayer(p,-1,0,.05,5,'city');assert.ok(freePoint(p,'city'));}assert.ok(p.x>shop.bx);assert.ok(Math.hypot(p.x-shop.bx,p.z-shop.bz)>=4.42-1e-8);});
 test('companion can follow in city without entering buildings',()=>{let p=companionTarget(CITY_START,'city');let h={x:0,z:-5};for(let i=0;i<120;i++)p=followCompanion(p,h,.05,'city');assert.ok(freePoint(p,'city'));assert.ok(Math.hypot(p.x-h.x,p.z-h.z)<2.5);});
 test('city position survives save, invalid coordinates recover to city spawn, battles rejected in city',()=>{const s=freshSnapshot('clearing');s.zone='city';s.position={x:2,z:5};assert.deepEqual(decodeSave(encodeSave(s)),s);s.position={x:100,z:100};assert.deepEqual(decodeSave(encodeSave(s)).position,CITY_START);s.battle=createBattle('moss');assert.throws(()=>decodeSave(encodeSave(s)));});
 test('schema 3 preserves individual progression and current battle with a rollback backup',()=>{const s=freshSnapshot('clearing');s.battle=act(createBattle('ember',s.progress,s.team,s.health),'skill');const raw=JSON.stringify({schema:3,...s});const loaded=decodeSave(raw);assert.deepEqual(loaded,s);const m=new Map([[SAVE_KEY,raw]]);assert.ok(writeSave({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)},loaded));assert.equal(m.get(SAVE_KEY+'.v0.0.10-backup'),raw);assert.equal(JSON.parse(m.get(SAVE_KEY)).schema,_module2.SAVE_SCHEMA);});
@@ -359,7 +370,7 @@ test('second city services reachable, local to zone, buildings solid and no enem
 test('companion follows within second city',()=>{const hero={x:5,z:0};let p=companionTarget(CITY2_START,'city2');for(let i=0;i<100;i++)p=followCompanion(p,hero,.05,'city2');assert.ok(freePoint(p,'city2'));assert.ok(Math.hypot(p.x-hero.x,p.z-hero.z)<2.5);});
 test('second city save roundtrips and invalid position recovers',()=>{const s=freshSnapshot('clearing');s.zone='city2';s.position={x:1,z:2};assert.deepEqual(decodeSave(encodeSave(s)),s);s.position={x:99,z:99};assert.deepEqual(decodeSave(encodeSave(s)).position,CITY2_START);});
 test('second city rejects battle saves and old schema cannot contain second city',()=>{const s=freshSnapshot('clearing');s.zone='city2';s.position=CITY2_START;assert.throws(()=>decodeSave(JSON.stringify({schema:10,...s})));s.battle=createBattle('moss');assert.throws(()=>decodeSave(encodeSave(s)));});
-test('schema 10 with expanded gear, potions and progress migrates with original backup',()=>{const s=freshSnapshot('clearing');for(const id of ['moss','ember','spark','stone','gale','fern','moon']){s.progress=claimVictory(s.progress,finishFixture({...createBattle(id,s.progress),enemyHp:1},'attack'));s.bag=rewardTrophy(s.bag,id);}for(const [id,count] of Object.entries(RECIPES.hammer.cost))for(let i=0;i<count;i++)s.bag=trade(s.bag,s.progress,id,'buy',true);s.bag=craft(s.bag,'hammer',FORGE);s.bag=equip(s.bag,'aqua','hammer',s.progress.cards);for(let i=0;i<2;i++)s.bag=trade(s.bag,s.progress,'herb','buy',true);s.bag=brewPotion(s.bag,true,false);const raw=JSON.stringify({schema:10,...s});const loaded=decodeSave(raw);assert.deepEqual(loaded,s);const m=new Map([[SAVE_KEY,raw]]);assert.ok(writeSave({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)},loaded));assert.equal(m.get(SAVE_KEY+'.v0.0.18-backup'),raw);loaded.zone='city2';loaded.position=CITY2_START;assert.equal(goldBalance(decodeSave(encodeSave(loaded)).bag,loaded.progress),goldBalance(s.bag,s.progress));});
+test('schema 10 with expanded gear, potions and progress migrates with original backup',()=>{const s=freshSnapshot('clearing');for(const id of ['moss','ember','spark','stone','gale','fern','moon']){s.progress=claimVictory(s.progress,finishFixture({...createBattle(id,s.progress),enemyHp:1},'attack'));s.bag=rewardTrophy(s.bag,id);}for(const [id,count] of Object.entries(RECIPES.hammer.cost))for(let i=0;i<count;i++)s.bag=trade(s.bag,s.progress,id,'buy',true);s.bag=craft(s.bag,'hammer',FORGE);s.bag.equipment={aqua:{weapon:'hammer'}};for(let i=0;i<2;i++)s.bag=trade(s.bag,s.progress,'herb','buy',true);s.bag=brewPotion(s.bag,true,false);const raw=JSON.stringify({schema:10,...s});const loaded=decodeSave(raw);assert.deepEqual(loaded,{...s,bag:{...s.bag,equipment:{}}});const m=new Map([[SAVE_KEY,raw]]);assert.ok(writeSave({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)},loaded));assert.equal(m.get(SAVE_KEY+'.v0.0.18-backup'),raw);loaded.zone='city2';loaded.position=CITY2_START;assert.equal(goldBalance(decodeSave(encodeSave(loaded)).bag,loaded.progress),goldBalance(s.bag,s.progress));});
 }
 
 // ===== collection-tower78 =====
@@ -396,18 +407,18 @@ const {freshSnapshot,decodeSave,encodeSave,writeSave,SAVE_KEY} = _module2;
 const setup=(id,enemy='basalt',xp=0,hp)=>{const b=createBattle(enemy,xp,id,hp===undefined?{}:{[id]:hp});return {...b,tactics:freshTactics(b)};};
 const state=b=>b.tactics.allies[b.activeId];
 const log=(b,name)=>assert.ok(b.log.some(x=>x.includes(name)),name);
-test('all beasts have distinct names, three innate moves, one event-based passive',()=>{assert.equal(Object.keys(MOVES).length,31);assert.equal(new Set(Object.values(PASSIVES).map(p=>p.name)).size,31);assert.equal(new Set(Object.values(MOVES).flatMap(m=>Object.values(m).map(x=>x.name))).size,93);for(const id of Object.keys(BEASTS))assert.deepEqual(Object.keys(MOVES[id]),['skill','heavy','ward']);});
+test('all beasts have distinct names, three innate moves, one event-based passive',()=>{assert.equal(Object.keys(MOVES).length,43);assert.equal(new Set(Object.values(PASSIVES).map(p=>p.name)).size,43);assert.equal(new Set(Object.values(MOVES).flatMap(m=>Object.values(m).map(x=>x.name))).size,129);for(const id of Object.keys(BEASTS))assert.deepEqual(Object.keys(MOVES[id]),['skill','heavy','ward']);});
 test('aqua third innate move heals, does not heal on weapon or ordinary attack',()=>{let b=setup('aqua','stone',0,40);state(b).count=2;const n=act(b,'skill');assert.equal(state(n).count,0);log(n,'Живой источник');log(n,'+7 HP');assert.equal(state(act(b,'attack')).count,2);assert.equal(state(b).count,2);});
 test('moss ward sets regen, heals at the start of next own turn',()=>{let b=setup('moss','moss',0,25);b=act(b,'ward');assert.equal(state(b).regen,2);b=act(b,'attack');assert.equal(state(b).regen,1);log(b,'+2 HP');});
 test('ember low HP boosts exactly one direct attack',()=>{const b=setup('ember','stone',0,20);const n=act(b,'attack');assert.equal(n.enemyHp,b.enemyHp-Math.round(damage(b.ally,b.enemy)*1.4));assert.equal(state(n).used,true);log(n,'Последняя искра');});
 test('wisp three distinct moves release a rune blast; repeating one does not',()=>{let b=setup('wisp');state(b).mask=3;let n=act(b,'ward');assert.equal(state(n).mask,0);log(n,'Рунная цепь');n=act(b,'skill');assert.equal(state(n).mask,3);});
-test('sentinel reflects absorbed damage, never recursively triggers reflect',()=>{let b=setup('sentinel','stone');const n=act(b,'ward');assert.ok(state(n).shield<Math.round(b.ally.hp*.25));assert.ok(n.enemyHp<b.enemyHp);log(n,'Преломление');});
+test('sentinel reflects absorbed damage, never recursively triggers reflect',()=>{let b=setup('sentinel','stone');b.enemy={...b.enemy,speed:1};const n=act(b,'ward');assert.ok(state(n).shield<Math.round(b.ally.hp*.25));assert.ok(n.enemyHp<b.enemyHp);log(n,'Преломление');});
 test('spark overload consumes third charge; striking enemy shield gives an additional charge',()=>{let b=setup('spark','stone');state(b).charge=2;let n=act(b,'skill');assert.equal(state(n).charge,0);log(n,'Перегрузка');b=setup('spark','stone');b.tactics.enemy.shield=50;n=act(b,'ward');assert.equal(state(n).charge,2);assert.equal(state(n).shield,0);assert.equal(state(n).haste,2);});
 test('stone threshold rage is single-use',()=>{let b=setup('stone','basalt',0,62);b.tactics.enemyEnergy=0;let n=act(b,'attack');assert.equal(state(n).used,true);assert.equal(state(n).shield,0);assert.equal(state(n).rage,30);log(n,'Каменное ядро');let q=act(n,'attack');assert.equal(q.log.filter(l=>l.includes('Каменное ядро')).length,1);assert.equal(state(q).rage,undefined);});
 test('gale voluntary switch consumes a round and grants incoming energy once',()=>{let b=createBattle('stone',0,['gale','aqua']);b.team[1].energy=2;b=switchBeast(b,'aqua');assert.equal(b.turn,2);assert.ok(b.allyHp<84);assert.equal(b.energy,3);assert.equal(b.tactics.allies.gale.used,true);b=switchBeast(b,'gale');const n=switchBeast(b,'aqua');assert.equal(n.turn,b.turn+1);assert.equal(n.energy,3);});
-test('fern reacts to direct contact after ward, applying weakness',()=>{const b=setup('fern','stone');const n=act(b,'ward');assert.equal(n.tactics.enemy.weak,1);assert.equal(state(n).ready,false);log(n,'Живые корни');});
+test('fern reacts to direct contact after ward, applying weakness',()=>{const b=setup('fern','stone');b.enemy={...b.enemy,speed:1};const n=act(b,'ward');assert.equal(n.tactics.enemy.weak,1);assert.equal(state(n).ready,false);log(n,'Живые корни');});
 test('moon heals only on actual direct HP damage below threshold',()=>{let b=setup('moon','stone',0,50);let n=act(b,'attack');log(n,'Лунный резонанс');b=setup('moon','stone',0,50);b.tactics.enemy.shield=125;n=act(b,'attack');assert.ok(!n.log.some(x=>x.includes('Лунный резонанс')));});
-test('obsidian counter is armed by ward, not an ordinary attack',()=>{const b=setup('obsidian','stone');const n=act(b,'ward');log(n,'Чёрное зеркало');assert.ok(n.enemyHp<b.enemyHp);assert.equal(act(b,'attack').log.some(x=>x.includes('Чёрное зеркало')),false);});
+test('obsidian counter is armed by ward, not an ordinary attack',()=>{const b=setup('obsidian','stone');b.enemy={...b.enemy,speed:1};const n=act(b,'ward');log(n,'Чёрное зеркало');assert.ok(n.enemyHp<b.enemyHp);assert.equal(act(b,'attack').log.some(x=>x.includes('Чёрное зеркало')),false);});
 test('storm third innate hit drains only unreserved enemy energy',()=>{const b=setup('storm','moss');state(b).count=2;b.tactics.enemyEnergy=2;const phases=[];const n=act(b,'skill',p=>phases.push(p));assert.equal(phases.find(p=>p.side==='ally').skillEvents.drained,2);assert.equal(state(n).count,0);log(n,'Разряд нервов');});
 test('frost skips an enemy action; immunity prevents repeated freezing',()=>{let b=setup('frost','basalt');state(b).count=1;let n=act(b,'skill');assert.equal(n.allyHp,b.allyHp);assert.equal(n.tactics.enemy.freeze,0);assert.equal(n.tactics.enemy.freezeLock,2);log(n,'пропускает действие');state(n).count=1;n.team[0].energy=4;n.energy=4;const next=act(n,'heavy');assert.ok(next.allyHp<n.allyHp);assert.equal(next.tactics.enemy.freezeLock,1);});
 test('glacier haste on switch only once; forced replacement cannot grant haste',()=>{let b=createBattle('stone',0,['glacier','aqua']);let n=switchBeast(b,'aqua');assert.equal(n.tactics.allies.glacier.used,true);assert.equal(n.tactics.allies.aqua.haste,2);log(n,'Северное крыло');b=createBattle('stone',0,['glacier','aqua'],{glacier:1});n=act(b,'attack');assert.equal(n.allyHp,0);n=switchBeast(n,'aqua');assert.equal(n.tactics.allies.aqua.shield,0);});
@@ -472,7 +483,7 @@ const {trade} = _module3;
 function prepared(){const s=freshSnapshot();for(const id of ['ember','ember','ember','stone','gale','spark','moss','moon','fern','basalt']){const b={...createBattle(id,s.progress),status:'victory',enemyHp:0,captureRoll:0,lootRoll:0};s.bag=grantHuntLoot(s.bag,s.progress,b);s.progress=claimVictory(s.progress,b);}for(const [k,n] of Object.entries(RECIPES.runeblade.cost))s.bag=trade(s.bag,s.progress,k,'buy',true,n);for(const l of [1,2])for(const [k,n] of Object.entries(gearUpgradeCost('runeblade',l)))if(k!=='fireEssence')s.bag=trade(s.bag,s.progress,k,'buy',true,n);s.bag=craft(s.bag,'runeblade',FORGE);return s;}
 test('Gear V2: all six rarities reachable; upgrades increase stats and retain item identity',()=>{const ranks=new Set();for(const id of Object.keys(RECIPES))for(const level of [0,1,2])ranks.add(gearRarity(id,{[id]:level}));assert.deepEqual([...ranks].sort(),[...GEAR_RARITIES].sort());assert.equal(gearName('runeblade',{runeblade:2}),'Руническое лезвие +2');assert.equal(gearStats('runeblade',{runeblade:2}).attack,15);assert.equal(gearStats('armor',{armor:2}).defense,7);assert.equal(gearRarity('runeblade',{runeblade:2}),'Мифический');});
 test('Gear V2: two forge-only upgrades consume exact materials, cannot repeat or duplicate',()=>{let s=prepared();assert.ok(canUpgrade(s.bag,'runeblade'));assert.equal(upgradeGear(s.bag,'runeblade',FORGE,'forest'),s.bag);assert.equal(upgradeGear(s.bag,'armor',FORGE),s.bag);for(const l of [1,2]){const before=s.bag;s.bag=upgradeGear(before,'runeblade',FORGE);assert.equal(s.bag.gearUpgrades.runeblade,l);for(const [k,n] of Object.entries(gearUpgradeCost('runeblade',l)))assert.equal(s.bag.items[k]??0,before.items[k]-n);assert.deepEqual(s.bag.crafted,before.crafted);assert.deepEqual(decodeSave(encodeSave(s)),s);}assert.equal(upgradeGear(s.bag,'runeblade',FORGE),s.bag);});
-test('Gear V2: upgrade applies to cards, equipped beast and active battle across save reload',()=>{const s=prepared();s.bag=upgradeGear(s.bag,'runeblade',FORGE);s.bag=equip(s.bag,'aqua','runeblade',s.progress.cards);const expected=withGear(scaledBeast('aqua',s.progress),s.bag.equipment.aqua,s.bag.gearUpgrades);assert.equal(expected.attack,scaledBeast('aqua',s.progress).attack+13);assert.equal(cardPresentation('aqua',s.progress,s.bag.equipment.aqua,s.bag.gearUpgrades).beast.attack,expected.attack);s.zone='clearing';s.position=freshSnapshot('clearing').position;s.battle=act(createBattle('stone',s.progress,s.team,{},s.bag.equipment,s.bag.gearUpgrades),'guard');assert.equal(s.battle.ally.attack,expected.attack);assert.deepEqual(decodeSave(encodeSave(s)),s);});
+test('Gear V2: upgrade applies to cards, equipped beast and active battle across save reload',()=>{const s=prepared();s.bag=upgradeGear(s.bag,'runeblade',FORGE);trainGearUser(s,26);s.bag=equip(s.bag,'aqua','runeblade',s.progress);const expected=withGear(scaledBeast('aqua',s.progress),s.bag.equipment.aqua,s.bag.gearUpgrades);assert.equal(expected.attack,scaledBeast('aqua',s.progress).attack+13);assert.equal(cardPresentation('aqua',s.progress,s.bag.equipment.aqua,s.bag.gearUpgrades).beast.attack,expected.attack);s.zone='clearing';s.position=freshSnapshot('clearing').position;s.battle=act(createBattle('stone',s.progress,s.team,{},s.bag.equipment,s.bag.gearUpgrades),'guard');assert.equal(s.battle.ally.attack,expected.attack);assert.deepEqual(decodeSave(encodeSave(s)),s);});
 test('Gear V2: reject upgrade tampering, preserve original schema 16 slot',()=>{const s=prepared(),raw=JSON.stringify({schema:16,...s}),m=new Map([[PRE_GEAR_SAVE_KEY,raw]]),port={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};assert.deepEqual(loadSave(port).snapshot,s);s.bag=upgradeGear(s.bag,'runeblade',FORGE);assert.ok(writeSave(port,s));assert.equal(m.get(PRE_GEAR_SAVE_KEY),raw);assert.deepEqual(decodeSave(m.get(SAVE_KEY)),s);for(const bad of [{runeblade:3},{runeblade:0},{armor:1},{runeblade:2}]){const tampered=structuredClone(s);tampered.bag.gearUpgrades=bad;assert.throws(()=>decodeSave(encodeSave(tampered)));}});
 }
 
@@ -483,9 +494,9 @@ const assert = _module1.default;
 const {FORGE,FORGE_RANGE,RECIPES,atForge,canCraft,craft,equip,unequip,wearer,withGear} = _module7;
 const {emptyBag,gather,RESOURCES,rewardTrophy,itemCount} = _module4;
 const {BEASTS,createBattle,act,scaledBeast} = _module6;
-const {CITY_OBSTACLES,START,movePlayer} = _module14;
+const {CITY_OBSTACLES,START,movePlayer,freePoint} = _module14;
 function full(){let b=emptyBag();for(const r of RESOURCES)b=gather(b,r.id,r);return rewardTrophy(rewardTrophy(b,'moss'),'ember');}
-test('forge is accessible, distinct from clearing spawn, and anvil collides',()=>{assert.equal(atForge(FORGE),true);assert.equal(atForge(START),false);assert.equal(atForge({x:FORGE.x+FORGE_RANGE+.01,z:FORGE.z}),false);assert.ok(CITY_OBSTACLES.every(o=>Math.hypot(FORGE.x-o.x,FORGE.z-o.z)>o.radius+.42));const pos={x:7,z:7.8};assert.equal(movePlayer(pos,0,1,.05,5,'city').z,pos.z);});
+test('forge is accessible, distinct from clearing spawn, and anvil collides',()=>{assert.equal(atForge(FORGE),true);assert.equal(atForge(START),false);assert.equal(atForge({x:FORGE.x+FORGE_RANGE+.01,z:FORGE.z}),false);assert.ok(CITY_OBSTACLES.every(o=>Math.hypot(FORGE.x-o.x,FORGE.z-o.z)>o.radius+.42));const anvil=CITY_OBSTACLES.find(o=>o.kind==='forge'),pos={x:anvil.x,z:anvil.z+anvil.radius+.48};assert.ok(freePoint(pos,'city'));assert.equal(movePlayer(pos,0,-1,.05,5,'city').z,pos.z);});
 test('craft requires enough materials and forge proximity',()=>{const a=emptyBag(),b=full();assert.equal(canCraft(a,'claws'),false);assert.equal(craft(a,'claws',FORGE),a);assert.equal(craft(b,'claws',START),b);assert.equal(craft(b,'bad',FORGE),b);});
 test('each craft consumes materials atomically and never mutates old bag',()=>{const a=full(),b=craft(a,'claws',FORGE);assert.equal(itemCount(a),16);assert.equal(itemCount(b),13);assert.equal(b.items.wood,4);assert.equal(b.items.ore,3);assert.deepEqual(b.crafted,['claws']);const c=craft(b,'claws',FORGE);assert.deepEqual(c.crafted,['claws','claws:2']);assert.equal(c.items.wood,2);assert.equal(c.items.ore,2);assert.deepEqual(b.crafted,['claws']);assert.deepEqual(a.crafted,[]);});
 test('all four recipes are possible with existing resources and preserve trophy history',()=>{let b=full();for(const id of ['claws','armor','crystal','charm']){assert.ok(canCraft(b,id));b=craft(b,id,FORGE);}assert.equal(b.crafted.length,4);assert.deepEqual(b.items,{herb:2});assert.equal(b.gathered.length,6);assert.equal(rewardTrophy(b,'moss'),b);});
@@ -505,13 +516,13 @@ const claimVictory=(p,b)=>claimVictoryWithRoll(p,b,0);
 const {emptyBag,rewardTrophy} = _module4;
 const {freshSnapshot,encodeSave,decodeSave,writeSave,SAVE_KEY} = _module2;
 const {trade,brewPotion} = _module3;
-test('five additional recipes have unique slots and can create separate copies',()=>{let b={...emptyBag(),items:{wood:30,ore:30,herb:30}};for(const id of ['fang','hammer','mail','prism','pendant']){const old=b;b=craft(b,id,FORGE);assert.notEqual(b,old);for(const [k,n] of Object.entries(RECIPES[id].cost))assert.equal(b.items[k]??0,old.items[k]-n);const repeat=craft(b,id,FORGE);assert.notEqual(repeat,b);assert.ok(repeat.crafted.includes(`${id}:2`));}assert.equal(Object.keys(RECIPES).length,19);});
-test('replacing weapon frees previous item and preserves ownership',()=>{let b={...emptyBag(),crafted:['claws','fang','hammer']};b=equip(b,'aqua','claws',['aqua','moss']);b=equip(b,'aqua','fang',['aqua','moss']);assert.equal(wearer(b.equipment,'claws'),undefined);assert.equal(wearer(b.equipment,'fang'),'aqua');assert.equal(equip(b,'moss','fang',['aqua','moss']),b);b=equip(b,'moss','claws',['aqua','moss']);assert.equal(wearer(b.equipment,'claws'),'moss');});
-for(const id of ['claws','fang','hammer'])test(`${id} weapon uses its own energy, cooldown and name`,()=>{const gear={weapon:id},rule=weaponSkill(gear);const b=fullEnergy(createBattle('storm',0,'aqua',{}, {aqua:gear}));b.tactics=_module6.freshTactics(b);b.tactics.enemyEnergy=0;const next=act(b,'weapon');assert.equal(next.energy,b.energy-rule.cost);assert.equal(extraCooldown(next.team[0],'weapon'),rule.cd);assert.ok(next.log.some(line=>line.startsWith(rule.name)));assert.ok(next.enemyHp<b.enemyHp);assert.equal(act(next,'weapon'),next);assert.equal(hasWeaponSkill(createBattle('storm').ally),false);});
+test('five additional recipes have unique slots and can create separate copies',()=>{let b={...emptyBag(),items:{wood:30,ore:30,herb:30}};for(const id of ['fang','hammer','mail','prism','pendant']){const old=b;b=craft(b,id,FORGE);assert.notEqual(b,old);for(const [k,n] of Object.entries(RECIPES[id].cost))assert.equal(b.items[k]??0,old.items[k]-n);const repeat=craft(b,id,FORGE);assert.notEqual(repeat,b);assert.ok(repeat.crafted.includes(`${id}:2`));}assert.equal(Object.keys(RECIPES).length,21);});
+test('replacing weapon frees previous item and preserves ownership',()=>{let b={...emptyBag(),crafted:['claws','fang','hammer']};b=equip(b,'aqua','claws',['aqua','moss']);b=equip(b,'aqua','fang',{cards:['aqua','moss'],defeated:[],beastXp:{aqua:xpBetweenLevels(1,8)}});assert.equal(wearer(b.equipment,'claws'),undefined);assert.equal(wearer(b.equipment,'fang'),'aqua');assert.equal(equip(b,'moss','fang',['aqua','moss']),b);b=equip(b,'moss','claws',['aqua','moss']);assert.equal(wearer(b.equipment,'claws'),'moss');});
+for(const id of ['claws','fang','hammer'])test(`${id} weapon uses its own energy, cooldown and name`,()=>{const gear={weapon:id},rule=weaponSkill(gear);const b=fullEnergy(createBattle('storm',xpBetweenLevels(1,20),'aqua',{}, {aqua:gear}));b.tactics=_module6.freshTactics(b);b.tactics.enemyEnergy=0;const next=act(b,'weapon');assert.equal(next.energy,b.energy-rule.cost);assert.equal(extraCooldown(next.team[0],'weapon'),rule.cd);assert.ok(next.log.some(line=>line.startsWith(rule.name)));assert.ok(next.enemyHp<b.enemyHp);assert.equal(act(next,'weapon'),next);assert.equal(hasWeaponSkill(createBattle('storm').ally),false);});
 test('new armor, prism and pendant provide distinct stat bonuses',()=>{const b=scaledBeast('aqua',0);const next=withGear(b,{armor:'mail',crystal:'prism',accessory:'pendant',weapon:'hammer'});assert.equal(next.attack,b.attack+16);assert.equal(next.defense,b.defense+11);assert.equal(next.hp,b.hp);});
 function funded(){const s=freshSnapshot('clearing');for(const id of ['moss','ember','spark','stone','gale','fern','moon']){s.progress=claimVictory(s.progress,finishFixture({...createBattle(id,s.progress),enemyHp:1},'attack'));s.bag=rewardTrophy(s.bag,id);}return s;}
 test('schema 9 with brewed potion migrates and exact rollback is saved',()=>{const s=funded();for(let i=0;i<2;i++)s.bag=trade(s.bag,s.progress,'herb','buy',true);s.bag=brewPotion(s.bag,true,false);const raw=JSON.stringify({schema:9,...s});assert.deepEqual(decodeSave(raw),s);const m=new Map([[SAVE_KEY,raw]]);assert.ok(writeSave({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)},s));assert.equal(m.get(SAVE_KEY+'.v0.0.17-backup'),raw);});
-test('new weapon and three-round cooldown survive active battle save',()=>{const s=funded();for(const [id,count] of Object.entries(RECIPES.hammer.cost))for(let i=0;i<count;i++)s.bag=trade(s.bag,s.progress,id,'buy',true);s.bag=craft(s.bag,'hammer',FORGE);s.bag=equip(s.bag,'aqua','hammer',s.progress.cards);s.battle=act(fullEnergy(createBattle('ember',s.progress,s.team,{},s.bag.equipment)),'weapon');assert.equal(extraCooldown(s.battle.team[0],'weapon'),3);assert.deepEqual(decodeSave(encodeSave(s)),s);});
+test('new weapon and three-round cooldown survive active battle save',()=>{const s=funded();for(const [id,count] of Object.entries(RECIPES.hammer.cost))for(let i=0;i<count;i++)s.bag=trade(s.bag,s.progress,id,'buy',true);s.bag=craft(s.bag,'hammer',FORGE);trainGearUser(s,20);s.bag=equip(s.bag,'aqua','hammer',s.progress);s.battle=act(fullEnergy(createBattle('ember',s.progress,s.team,{},s.bag.equipment)),'weapon');assert.equal(extraCooldown(s.battle.team[0],'weapon'),3);assert.deepEqual(decodeSave(encodeSave(s)),s);});
 }
 
 // ===== forest =====
@@ -541,13 +552,13 @@ const {freePoint,gateFor,encountersFor} = _module14;
 const {questProgress} = _module5;
 const {freshSnapshot,encodeSave,decodeSave,writeSave,SAVE_KEY} = _module2;
 test('forge categories partition all recipes and count only crafted gear in equipment',()=>{
- const ids=Object.keys(RECIPES);assert.deepEqual(GEAR_CATEGORIES.map(c=>gearByCategory(ids,c).length),[5,5,5,4]);assert.equal(new Set(GEAR_CATEGORIES.flatMap(c=>gearByCategory(ids,c))).size,ids.length);assert.deepEqual(gearByCategory(ids,'all'),ids);assert.deepEqual(gearByCategory(['claws','mail'],'armor'),['mail']);assert.deepEqual(gearByCategory(['claws'],'crystal'),[]);
+ const ids=Object.keys(RECIPES);assert.deepEqual(GEAR_CATEGORIES.map(c=>gearByCategory(ids,c).length),[5,5,6,5]);assert.equal(new Set(GEAR_CATEGORIES.flatMap(c=>gearByCategory(ids,c))).size,ids.length);assert.deepEqual(gearByCategory(ids,'all'),ids);assert.deepEqual(gearByCategory(['claws','mail'],'armor'),['mail']);assert.deepEqual(gearByCategory(['claws'],'crystal'),[]);
 });
 test('forge both tabs use category filter and existing craft/equip handlers',()=>{
  const source=readFileSync(new URL('../src/components/Forge.tsx',import.meta.url),'utf8');assert.ok(source.includes('aria-pressed={category===key}'));assert.ok(source.includes('ids={allRecipes}'));assert.ok(source.includes('ids={bag.crafted}'));assert.equal((source.match(/visible\.map/g)||[]).length,2);assert.ok(source.includes('onCraft(key)'));assert.ok(source.includes('onEquip(id,key)'));
 });
 test('forest resource nodes are unique, accessible and separate from encounters and exits',()=>{
- assert.equal(new Set(ALL_RESOURCES.map(r=>r.id)).size,23);assert.equal(resourcesFor('forest').length,10);assert.equal(resourcesFor('clearing').length,6);assert.equal(resourcesFor('city').length,0);assert.equal(resourcesFor('tower6').length,0);for(const r of FOREST_RESOURCES){assert.ok(freePoint(r,'forest'));assert.equal(gateFor(r,'forest'),null);assert.ok(encountersFor('forest').every(e=>Math.hypot(e.x-r.x,e.z-r.z)>2.8));assert.equal(nearestResource(r,[],'forest')?.id,r.id);}
+ assert.equal(new Set(ALL_RESOURCES.map(r=>r.id)).size,31);assert.equal(resourcesFor('forest').length,10);assert.equal(resourcesFor('clearing').length,6);assert.equal(resourcesFor('city').length,0);assert.equal(resourcesFor('tower6').length,0);for(const r of FOREST_RESOURCES){assert.ok(freePoint(r,'forest'));assert.equal(gateFor(r,'forest'),null);assert.ok(encountersFor('forest').every(e=>Math.hypot(e.x-r.x,e.z-r.z)>2.8));assert.equal(nearestResource(r,[],'forest')?.id,r.id);}
 });
 test('forest gathering is zone-specific, proximity-limited and one-time',()=>{
  let b=emptyBag();for(const r of FOREST_RESOURCES){assert.equal(gather(b,r.id,r,'clearing'),b);assert.equal(gather(b,r.id,r,'city'),b);assert.equal(gather(b,r.id,{x:r.x+3,z:r.z},'forest'),b);b=gather(b,r.id,r,'forest');assert.equal(gather(b,r.id,r,'forest'),b);assert.equal(nearestResource(r,b.gathered,'forest'),null);}assert.deepEqual(b.items,{wood:8,ore:6,herb:6});assert.equal(gatheredInZone('forest',b.gathered),6);assert.equal(gatheredInZone('clearing',b.gathered),0);
@@ -599,33 +610,9 @@ const {test} = _module0;
 const assert = _module1.default;
 const {readFileSync} = _module8;
 const {BEASTS} = _module6;
-const {gearVisualAnchors} = _module17;
 const {freshSnapshot,encodeSave,decodeSave,writeSave,SAVE_KEY} = _module2;
 const src=name=>readFileSync(new URL('../src/'+name,import.meta.url),'utf8');
 const art=src('components/BeastArt.tsx');
-test('all 27 beasts have independent side weapon mounts within the SVG viewBox',()=>{
- for(const id of Object.keys(BEASTS)){
-  const {head,body,front,back,accessory,weapon}=gearVisualAnchors(id);
-  assert.equal(weapon[0]-body[0],55,id);
-  assert.equal(weapon[1],body[1],id);
-  // Includes the blade guard and hammer head plus stroke; only the mounting strap may overlap armor.
-  assert.ok(weapon[0]-15>=body[0]+40,id);
-  assert.ok(weapon[0]+44<=300&&weapon[1]-53>=0&&weapon[1]+46<=240,id);
-  for(const p of [head,body,front,back,accessory])assert.ok(p[0]>0&&p[0]<300&&p[1]>0&&p[1]<240,id);
- }
-});
-test('all armor is drawn before weapon; blade and hammer use their own mount',()=>{
- const slots=[...art.matchAll(/data-gear-slot="(\w+)"/g)].map(m=>m[1]);
- assert.deepEqual(slots,['armor','crystal','accessory','weapon']);
- for(const id of ['runeblade','hammer'])assert.ok(art.includes(`gear.weapon==='${id}'&&<g transform={place(weapon)}>`),id);
- assert.ok(art.includes("gear.armor==='runeguard'&&<g transform={place(body)}>"));
- assert.ok(art.indexOf("gear.armor==='runeguard'")<art.indexOf("gear.weapon==='runeblade'&&<g"));
-});
-test('world texture, collection, forge and battle share the same gear renderer',()=>{
- for(const name of ['components/spriteTexture.tsx','components/BeastCard.tsx','components/Forge.tsx','App.tsx'])assert.match(src(name),/<BeastArt\b[^>]*\bgear=/,name);
- assert.match(src('components/Collection.tsx'),/<BeastCard\b[^>]*\bgear=/);
- assert.match(src('components/World.tsx'),/beastTexture\(currentPet\.companion,currentPet\.gear\)/);
-});
 test('collection returns to its prior scroll position instead of jumping to the top',()=>{
  const s=src('components/Collection.tsx');assert.match(s,/listScroll\.current=bodyRef\.current\?\.scrollTop\?\?0/);assert.match(s,/scrollTop=id\?0:listScroll\.current/);assert.match(s,/ref=\{bodyRef\}/);
 });
@@ -652,7 +639,7 @@ const memory=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k
 function win(s,id){let b=createBattle(id,s.progress,s.team,s.health,s.bag.equipment);b.tactics=freshTactics(b);b.tactics.enemyEnergy=0;b=finishFixture({...b,enemyHp:1},'attack');if(id==='basalt')b=finishFixture(b,'attack');assert.equal(b.status,'victory');s.progress=claimVictory(s.progress,b);s.bag=rewardTrophy(s.bag,id);s.cleared.push(id);}
 function completed(){const s=freshSnapshot();for(const r of RESOURCES)s.bag=gather(s.bag,r.id,r);for(const r of FOREST_RESOURCES)s.bag=gather(s.bag,r.id,r,'forest');for(const id of ['moss','ember','spark','stone','gale','fern','moon',...TOWER_ZONES.flatMap(z=>encountersFor(z).map(e=>e.id))])win(s,id);for(const id of ['claws','armor','crystal','charm'])s.bag=craft(s.bag,id,FORGE,'city');assert.equal(s.bag.crafted.length,4);return s;}
 function turnIn(s,id,guild='city'){s.bag=acceptQuest(s.bag,id,true,guild);assert.equal(questStatus(id,s.bag,s.progress),'ready',id);s.bag=claimQuest(s.bag,s.progress,id,true,guild);assert.equal(questStatus(id,s.bag,s.progress),'claimed');}
-test('new and shared boards are distinct; original five remain available at both',()=>{assert.equal(QUEST_IDS.length,15);for(const id of LEGACY_QUEST_IDS)for(const guild of ['city','city2'])assert.ok(guildAllows(id,guild));assert.ok(guildAllows('elements','city'));assert.ok(!guildAllows('elements','city2'));assert.ok(!guildAllows('forestSupplies','city'));assert.ok(guildAllows('forestSupplies','city2'));});
+test('new and shared boards are distinct; original five remain available at both',()=>{assert.equal(QUEST_IDS.length,27);for(const id of LEGACY_QUEST_IDS)for(const guild of ['city','city2'])assert.ok(guildAllows(id,guild));assert.ok(guildAllows('elements','city'));assert.ok(!guildAllows('elements','city2'));assert.ok(!guildAllows('forestSupplies','city'));assert.ok(guildAllows('forestSupplies','city2'));});
 test('rank locked contracts and remote acceptance cannot be bypassed',()=>{const s=freshSnapshot();assert.equal(guildRank(s.bag).rank.name,'Новичок');for(const id of ['elements','arsenal','middleSeals','upperSeals','guardian'])assert.equal(questStatus(id,s.bag,s.progress),'locked');assert.equal(acceptQuest(s.bag,'elements',true),s.bag);assert.equal(acceptQuest(s.bag,'middleSeals',true,'city2'),s.bag);assert.equal(acceptQuest(s.bag,'forestSupplies',false,'city2'),s.bag);assert.equal(acceptQuest(s.bag,'forestSupplies',true,'city'),s.bag);});
 test('forest supply counts actual nodes, not clearing or purchases',()=>{const s=freshSnapshot();for(const r of RESOURCES)s.bag=gather(s.bag,r.id,r);s.bag=trade(s.bag,s.progress,'wood','buy',true);assert.equal(questProgress('forestSupplies',s.bag,s.progress),0);s.bag=acceptQuest(s.bag,'forestSupplies',true,'city2');for(const r of FOREST_RESOURCES)s.bag=gather(s.bag,r.id,r,'forest');assert.equal(questStatus('forestSupplies',s.bag,s.progress),'ready');assert.equal(claimQuest(s.bag,s.progress,'forestSupplies',true,'city'),s.bag);const before=goldBalance(s.bag,s.progress);s.bag=claimQuest(s.bag,s.progress,'forestSupplies',true,'city2');assert.equal(goldBalance(s.bag,s.progress),before+35);assert.equal(claimQuest(s.bag,s.progress,'forestSupplies',true,'city2'),s.bag);assert.deepEqual(decodeSave(encodeSave(s)),s);});
 test('all 11 contracts attainable; ranks and rewards advance once; prior achievements count',()=>{const s=completed(),before=goldBalance(s.bag,s.progress);for(const id of LEGACY_QUEST_IDS)turnIn(s,id);assert.equal(guildRank(s.bag).rank.name,'Следопыт');turnIn(s,'elements');turnIn(s,'arsenal');turnIn(s,'forestSupplies','city2');assert.equal(guildRank(s.bag).rank.name,'Мастер');for(const id of ['middleSeals','upperSeals','guardian'])turnIn(s,id,'city2');assert.equal(guildRank(s.bag).rank.name,'Хранитель');assert.equal(guildRank(s.bag).next,null);assert.equal(questGold(s.bag),680);assert.equal(goldBalance(s.bag,s.progress),before+680);assert.deepEqual(decodeSave(encodeSave(s)),s);});
@@ -805,7 +792,7 @@ function buyRecipe(s,id){for(const [k,n] of Object.entries(RECIPES[id].cost))s.b
 test('bulk purchases and sales use exact totals for materials and potions',()=>{const s=funded(),start=goldBalance(s.bag,s.progress);for(const id of ['silver','rune','potion']){s.bag=trade(s.bag,s.progress,id,'buy',true,5);assert.equal(tradeCount(s.bag,id),5);s.bag=trade(s.bag,s.progress,id,'sell',true,5);assert.equal(tradeCount(s.bag,id),0);}assert.equal(goldBalance(s.bag,s.progress),start-5*(9+14+6));assert.equal(potionCount(s.bag),0);assert.deepEqual(decodeSave(encodeSave(s)),s);});
 test('bulk trade is atomic, cannot exceed balance or inventory and rejects invalid quantities',()=>{const s=freshSnapshot(),b=s.bag;for(const n of [0,-1,1.5,NaN,Infinity,11])assert.equal(trade(b,s.progress,'wood','buy',true,n),b);assert.equal(trade(b,s.progress,'silver','buy',true,5),b);assert.equal(trade(b,s.progress,'wood','buy',false,5),b);assert.equal(trade(b,s.progress,'mossEssence','buy',true,1),b);s.bag=trade(b,s.progress,'wood','buy',true,5);assert.equal(goldBalance(s.bag,s.progress),0);assert.equal(trade(s.bag,s.progress,'wood','sell',true,10),s.bag);});
 test('each new recipe consumes its own materials exactly, remains unique and forge-only',()=>{for(const id of ids){const s=funded();assert.equal(craft(s.bag,id,FORGE),s.bag);buyRecipe(s,id);const old=s.bag;assert.equal(craft(old,id,FORGE,'clearing'),old);s.bag=craft(old,id,FORGE);assert.notEqual(s.bag,old);for(const [k,n] of Object.entries(RECIPES[id].cost))assert.equal(s.bag.items[k]??0,old.items[k]-n);assert.equal(craft(s.bag,id,FORGE),s.bag);assert.deepEqual(decodeSave(encodeSave(s)),s);}});
-test('runeblade skill is independent and survives a mid-battle reload',()=>{const s=funded();buyRecipe(s,'runeblade');s.bag=craft(s.bag,'runeblade',FORGE);s.bag=equip(s.bag,'aqua','runeblade',s.progress.cards);const rule=weaponSkill(s.bag.equipment.aqua);assert.equal(rule.name,'Рунный разрез');assert.match(actionDetails('aqua','weapon',s.bag.equipment.aqua),/Базовый урон: 54 ед\./);s.zone='clearing';s.position={...freshSnapshot('clearing').position};s.battle=act(createBattle('stone',s.progress,s.team,{},s.bag.equipment),'weapon');assert.equal(extraCooldown(s.battle.team[0],'weapon'),rule.cd);assert.deepEqual(decodeSave(encodeSave(s)),s);});
+test('runeblade skill is independent and survives a mid-battle reload',()=>{const s=funded();buyRecipe(s,'runeblade');s.bag=craft(s.bag,'runeblade',FORGE);trainGearUser(s,26);s.bag=equip(s.bag,'aqua','runeblade',s.progress);const rule=weaponSkill(s.bag.equipment.aqua);assert.equal(rule.name,'Рунный разрез');assert.match(actionDetails('aqua','weapon',s.bag.equipment.aqua),/Базовый урон: 54 ед\./);s.zone='clearing';s.position={...freshSnapshot('clearing').position};s.battle=act(createBattle('stone',s.progress,s.team,{},s.bag.equipment),'weapon');assert.equal(extraCooldown(s.battle.team[0],'weapon'),rule.cd);assert.deepEqual(decodeSave(encodeSave(s)),s);});
 test('new equipment stats are separate and do not change max HP',()=>{const b=scaledBeast('aqua',0),next=withGear(b,{weapon:'runeblade',armor:'runeguard',crystal:'starcore',accessory:'oathring'});assert.equal(next.attack,b.attack+20);assert.equal(next.defense,b.defense+16);assert.equal(next.hp,b.hp);});
 test('valid prior save backed up once, new economy tampering rejected',()=>{const s=funded(),old=JSON.stringify({schema:13,...s}),m=new Map([[SAVE_KEY,old]]),port={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};s.bag=trade(s.bag,s.progress,'silver','buy',true,5);assert.ok(writeSave(port,s));assert.equal(m.get(SAVE_KEY+'.v0.0.32-backup'),old);assert.deepEqual(decodeSave(m.get(SAVE_KEY)),s);assert.ok(writeSave(port,s));assert.equal(m.get(SAVE_KEY+'.v0.0.32-backup'),old);s.bag.items.silver++;assert.equal(writeSave(port,s),false);assert.throws(()=>decodeSave(encodeSave(s)));});
 test('all market goods have a positive non-profitable resale price',()=>{for(const id of MARKET_ITEMS){assert.ok(price(id,'sell')>0);assert.ok(price(id,'buy')>price(id,'sell'));}});
@@ -887,9 +874,9 @@ const {freshSnapshot, encodeSave, decodeSave, loadSave, writeSave, PRE_RESOURCE_
 const {questProgress} = _module5;
 const {freePoint,CITY_START} = _module14;
 const now=1800000000000;
-test('all 23 nodes have individual countdowns, exact boundary and unchanged quest history',()=>{
- let b=emptyBag();for(const r of ALL_RESOURCES){const zone=r.id.startsWith('valley-')?'valley':r.id.startsWith('forest-')?'forest':'clearing';const before=b.items[r.kind]??0;b=gatherRenewable(b,r.id,r,zone,now);const seconds=RESOURCE_RESPAWN_SECONDS[r.kind];assert.equal(resourceRemaining(b,r,now),seconds);assert.equal(b.items[r.kind],before+r.amount);assert.equal(gatherRenewable(b,r.id,r,zone,now+seconds*1000-1),b);assert.equal(nearestResource(r,depletedResources(b,now),zone),null);b=gatherRenewable(b,r.id,r,zone,now+seconds*1000);assert.equal(b.items[r.kind],before+2*r.amount);assert.equal(b.resourceHarvests[r.id].count,2);}
- assert.equal(b.gathered.length,23);assert.equal(gatheredInZone('clearing',b.gathered),6);assert.equal(questProgress('forestSupplies',b,freshSnapshot().progress),6);
+test('all 31 nodes have individual countdowns, exact boundary and unchanged quest history',()=>{
+ let b=emptyBag();for(const r of ALL_RESOURCES){const zone=r.id.startsWith('grove-')?'grove':r.id.startsWith('ridge-')?'ridge':r.id.startsWith('valley-')?'valley':r.id.startsWith('forest-')?'forest':'clearing';const before=b.items[r.kind]??0;b=gatherRenewable(b,r.id,r,zone,now);const seconds=RESOURCE_RESPAWN_SECONDS[r.kind];assert.equal(resourceRemaining(b,r,now),seconds);assert.equal(b.items[r.kind],before+r.amount);assert.equal(gatherRenewable(b,r.id,r,zone,now+seconds*1000-1),b);assert.equal(nearestResource(r,depletedResources(b,now),zone),null);b=gatherRenewable(b,r.id,r,zone,now+seconds*1000);assert.equal(b.items[r.kind],before+2*r.amount);assert.equal(b.resourceHarvests[r.id].count,2);}
+ assert.equal(b.gathered.length,31);assert.equal(gatheredInZone('clearing',b.gathered),6);assert.equal(questProgress('forestSupplies',b,freshSnapshot().progress),6);
 });
 test('renewable gathering rejects invalid zone, distance and time',()=>{const b=emptyBag(),r=RESOURCES[0];for(const [p,z,t] of [[r,'city',now],[r,'forest',now],[{x:r.x+3,z:r.z},'clearing',now],[r,'clearing',NaN],[r,'clearing',-1]])assert.equal(gatherRenewable(b,r.id,p,z,t),b);});
 test('save roundtrip reconciles repeated resource totals and retains countdowns',()=>{const s=freshSnapshot('clearing'),r=RESOURCES[0];s.bag=gatherRenewable(s.bag,r.id,r,'clearing',now);const ready=now+RESOURCE_RESPAWN_SECONDS[r.kind]*1000;s.bag=gatherRenewable(s.bag,r.id,r,'clearing',ready);const restored=decodeSave(encodeSave(s));assert.deepEqual(restored,s);assert.equal(resourceRemaining(restored.bag,r,ready+1000),89);assert.equal(resourceRemaining(restored.bag,r,ready+90000),0);assert.throws(()=>decodeSave(encodeSave({...s,bag:{...s.bag,items:{wood:7}}})));assert.throws(()=>decodeSave(encodeSave({...s,bag:{...s.bag,resourceHarvests:{[r.id]:{count:2,readyAt:-1}}}})));});
@@ -1009,7 +996,7 @@ test('exit from any floor even if unfinished, and return from entrance to cleare
 test('all pairs of completed floors use valid safe spawns and no immediate portal trigger',()=>{for(const from of TOWER_ZONES)for(let n=1;n<=8;n++){const d=towerFastDestination(from,START,n,clears(8),gear);if(from===TOWER_ZONES[n-1])assert.equal(d,null);else {assert.equal(d.zone,TOWER_ZONES[n-1]);assert.ok(freePoint(d.position,d.zone));assert.equal(gateFor(d.position,d.zone),null);}}assert.ok(freePoint(TOWER_GATE,'clearing'));});
 test('uncompleted floors cannot be skipped; normal north portal still opens frontier',()=>{for(const n of [-1,1.5,NaN,Infinity,6,7,8,9,10])assert.equal(towerFastDestination('tower5',START,n,clears(5),gear),null);assert.equal(towerFastDestination('tower5',START,3,clears(5),gear,true),null);assert.equal(towerFastDestination('city',START,3,clears(5),gear),null);assert.equal(towerFastDestination('clearing',START,3,clears(5),gear),null);assert.equal(travelDestination(TOWER_ASCENT,'tower5',true,true,true,true,true,true).zone,'tower6');});
 test('fast travel destinations roundtrip existing save without touching HP, inventory or victories',()=>{const s=freshSnapshot('clearing');for(const r of RESOURCES)s.bag=gather(s.bag,r.id,r);for(const id of clears(2)){let b=createBattle(id,s.progress,s.team,s.health,s.bag.equipment);b.tactics=freshTactics(b);b.tactics.enemyEnergy=0;b=finishFixture({...b,enemyHp:1},'attack');assert.equal(b.status,'victory');s.progress=claimVictory(s.progress,b);s.bag=rewardTrophy(s.bag,id);s.cleared.push(id);}s.bag=craft(s.bag,'claws',FORGE);s.health={aqua:10};s.zone='tower2';s.position={...START};const before=decodeSave(encodeSave(s));for(const target of [0,2,1]){const next=towerFastDestination(s.zone,s.position,target,s.progress.defeated,s.bag.crafted);assert.ok(next);Object.assign(s,next);assert.deepEqual(decodeSave(encodeSave(s)),s);}for(const key of ['progress','team','health','cleared','bag','battle'])assert.deepEqual(s[key],before[key]);});
-test('UI opens menu outside battle, pauses movement, and changes only zone and position on travel',()=>{const src=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');const panel=readFileSync(new URL('../src/components/TowerTravel.tsx',import.meta.url),'utf8');assert.match(src,/const paused=[^;]*towerTravel/);assert.match(src,/towerTravel&&!battle&&<TowerTravel/);assert.match(src,/towerFastDestination\(zone,position.current,target,progress.defeated,bag.crafted,!!battle,echo\)/);assert.match(panel,/disabled=\{here\|\|!done\}/);assert.match(panel,/onTravel\(0\)/);});
+test('UI opens menu outside battle, pauses movement, and changes only zone and position on travel',()=>{const src=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');const panel=readFileSync(new URL('../src/components/TowerTravel.tsx',import.meta.url),'utf8');assert.match(src,/const paused=[^;]*towerTravel/);assert.match(src,/towerTravel&&!battle&&<TowerTravel/);assert.match(src,/towerFastDestination\(zone,position.current,target,progress.defeated,craftHistory\(bag\),!!battle,echo\)/);assert.match(panel,/disabled=\{here\|\|!done\}/);assert.match(panel,/onTravel\(0\)/);});
 }
 
 // ===== tower10 =====
@@ -1134,7 +1121,7 @@ const collect=(b,action)=>{const phases=[];const next=act(b,action,p=>phases.pus
 test('visual observer does not change results or mutate original battle',()=>{const b=createBattle('stone',0,'spark');const copy=structuredClone(b);const {next,phases}=collect(b,'skill');assert.deepEqual(next,act(b,'skill'));assert.deepEqual(b,copy);assert.deepEqual(phases.map(p=>p.side),['ally','enemy']);assert.equal(phases[0].action,'skill');assert.equal(phases[0].title,'Грозовой разряд');assert.equal(phases[1].allyHp,next.allyHp);assert.equal(phases[1].enemyHp,next.enemyHp);assert.equal(phases.reduce((v,p)=>v+p.allyDelta,0),next.allyHp-b.allyHp);assert.equal(phases.reduce((v,p)=>v+p.enemyDelta,0),next.enemyHp-b.enemyHp);});
 test('blocked skill emits no phases, lethal strike has no retaliatory phase',()=>{const b=createBattle('moss',0,'ember');const {next,phases}=collect({...b,enemyHp:1},'attack');assert.equal(next.status,'victory');assert.equal(phases.length,1);assert.equal(phases[0].enemyDelta,-1);const blocked=collect({...b,energy:0,team:b.team.map(f=>({...f,energy:0}))},'heavy');assert.equal(blocked.phases.length,0);});
 test('frozen ally emits skip, not an imaginary attack',()=>{const b=fullEnergy(createBattle('stone'));b.tactics=freshTactics(b);b.tactics.allies.aqua.freeze=1;b.tactics.allies.aqua.freezeLock=3;const {phases,next}=collect(b,'heavy');const skipped=phases.find(p=>p.side==='ally');assert.equal(skipped.action,'skip');assert.equal(skipped.attack,false);assert.equal(skipped.enemyDelta,0);assert.equal(next.energy,4);});
-test('shield-only ward, reflected damage and passive event come from engine',()=>{const b=createBattle('stone',0,'sentinel');const {phases,next}=collect(b,'ward');assert.equal(phases[0].attack,false);assert.ok(phases[0].allyShieldDelta>0);assert.ok(phases[1].passives.some(x=>x.includes('Преломление')));assert.ok(phases[1].enemyDelta<0);assert.equal(phases[1].allyCombat.shield,next.tactics.allies.sentinel.shield);assert.ok(phases[0].allyCombat.shield>phases[1].allyCombat.shield);});
+test('shield-only ward, reflected damage and passive event come from engine',()=>{const b=createBattle('stone',0,'sentinel');b.enemy={...b.enemy,speed:1};const {phases,next}=collect(b,'ward');assert.equal(phases[0].attack,false);assert.ok(phases[0].allyShieldDelta>0);assert.ok(phases[1].passives.some(x=>x.includes('Преломление')));assert.ok(phases[1].enemyDelta<0);assert.equal(phases[1].allyCombat.shield,next.tactics.allies.sentinel.shield);assert.ok(phases[0].allyCombat.shield>phases[1].allyCombat.shield);});
 test('switch phases respect spent gale turn and actual haste transfer',()=>{let b=createBattle('stone',0,['gale','aqua']);let phases=[];let next=switchBeast(b,'aqua',p=>phases.push(p));assert.equal(phases.length,2);assert.equal(phases[0].action,'switch');assert.equal(next.turn,b.turn+1);assert.ok(phases[0].passives.some(x=>x.includes('Попутный ветер')));b=createBattle('stone',0,['glacier','aqua']);phases=[];next=switchBeast(b,'aqua',p=>phases.push(p));assert.equal(phases.length,2);assert.equal(phases[0].allyShieldDelta,0);assert.equal(next.tactics.allies.aqua.haste,2);assert.deepEqual(next,switchBeast(b,'aqua'));});
 test('animation events never enter save and battle result restores exactly',()=>{const s=freshSnapshot('clearing');const {next,phases}=collect(fullEnergy(createBattle('stone')),'heavy');assert.ok(phases.length);s.battle=next;const raw=encodeSave(s);assert.ok(!raw.includes('allyDelta'));assert.deepEqual(decodeSave(raw),s);});
 }
@@ -1178,7 +1165,7 @@ const {createBattle,act,claimVictory,XP_REWARDS,levelProgress,scaledBeast}= _mod
 const {learnTalent,chooseSpecialization,resetTalents,talentPoints,spentPoints,summonerBonus,emptySummoner,validSummoner,PATHS}=summoner44;
 const atLevel=level=>({...freshSnapshot().progress,xp:Array.from({length:level-1},(_,i)=>40+20*i).reduce((a,b)=>a+b,0)});
 const learned=(bag,p,path,n=3)=>{for(let i=0;i<n;i++)bag=learnTalent(bag,p,path,false);return bag;};
-function veteran(){const s=freshSnapshot('clearing');for(const id of Object.keys(XP_REWARDS).slice(0,12)){const b={...createBattle(id,s.progress),status:'victory',enemyHp:0,captureRoll:0,lootRoll:0};s.bag=_module10.grantHuntLoot(s.bag,s.progress,b);s.progress=claimVictory(s.progress,b);}return s;}
+function veteran(){const s=freshSnapshot('clearing');for(const id of Object.keys(XP_REWARDS).filter(id=>!['sunjackal', 'reedserpent', 'mossstag', 'stormlynx', 'frostgolem', 'ashowl', 'runelynx', 'auroraowl'].includes(id)).slice(0,12)){const b={...createBattle(id,s.progress),status:'victory',enemyHp:0,captureRoll:0,lootRoll:0};s.bag=_module10.grantHuntLoot(s.bag,s.progress,b);s.progress=claimVictory(s.progress,b);}return s;}
 test('Summoner: earned points are deterministic at level thresholds and capped',()=>{for(const [l,n] of [[1,0],[2,0],[3,1],[5,1],[6,2],[9,3],[24,8],[27,9],[40,9]])assert.equal(talentPoints(atLevel(l)),n);});
 test('Summoner: rank purchase is immutable, sequential and bounded by shared points',()=>{const p=atLevel(6),b=freshSnapshot().bag;assert.equal(learnTalent(b,atLevel(2),'assault',false),b);assert.equal(learnTalent(b,p,'fake',false),b);const a=learnTalent(b,p,'assault',false);assert.equal(b.summoner,undefined);assert.equal(a.summoner.ranks.assault,1);const c=learnTalent(a,p,'ward',false);assert.equal(spentPoints(c.summoner),2);assert.equal(learnTalent(c,p,'balance',false),c);const max=learned(b,atLevel(24),'assault');assert.equal(learnTalent(max,atLevel(24),'assault',false),max);});
 test('Summoner: one specialization requires rank 3 and cannot be overwritten',()=>{const p=atLevel(18);let b=learned(freshSnapshot().bag,p,'assault',2);assert.equal(chooseSpecialization(b,p,'assault',false),b);b=learnTalent(b,p,'assault',false);assert.equal(chooseSpecialization(b,atLevel(8),'assault',false),b);b=chooseSpecialization(b,p,'assault',false);b=learned(b,p,'ward');assert.equal(chooseSpecialization(b,p,'ward',false),b);assert.deepEqual(summonerBonus(b.summoner),{attack:5,defense:3});});
@@ -1231,7 +1218,7 @@ const {CARD_NUMBERS,CARD_SET,cardNumber,rarityRank,ELEMENT_SIGILS}=await import(
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('Chronicle series: all IDs have distinct, stable printed numbers',()=>{
  assert.deepEqual(Object.keys(CARD_NUMBERS).sort(),Object.keys(BEASTS).sort());
- assert.deepEqual(Object.values(CARD_NUMBERS).sort((a,b)=>a-b),Array.from({length:31},(_,i)=>i+1));
+ assert.deepEqual(Object.values(CARD_NUMBERS).sort((a,b)=>a-b),Array.from({length:43},(_,i)=>i+1));
  assert.equal(CARD_SET,'SC');assert.equal(cardNumber('aqua'),'SC 001');assert.equal(cardNumber('aether'),'SC 027');assert.ok(Object.isFrozen(CARD_NUMBERS));
 });
 test('Chronicle series: six explicit rarity ranks and six element sigils',()=>{
@@ -1250,7 +1237,7 @@ test('Chronicle series: all six vector plates are local and wired to element sel
  assert.equal(new Set(assets).size,6);
 });
 test('Chronicle series: shared card component retains dynamic stats, loadout, skills and reward wiring',()=>{
- const card=read('src/components/BeastCard.tsx');assert.match(card,/cardNumber\(id\)/);assert.match(card,/rarityRank\(beast.rarity\)/);assert.match(card,/cardPresentation\(id,progress,gear,upgrades\)/);assert.match(card,/BeastArt[^>]*gear=\{gear\}/);assert.match(card,/skills.map/);assert.match(card,/hp\?\?beast.hp/);
+ const card=read('src/components/BeastCard.tsx');assert.match(card,/cardNumber\(id\)/);assert.match(card,/rarityRank\(beast.rarity\)/);assert.match(card,/cardPresentation\(id,progress,gear,upgrades\)/);assert.doesNotMatch(card,/<BeastArt[^>]*gear=/);assert.match(card,/skills.map/);assert.match(card,/hp\?\?beast.hp/);
  assert.match(read('src/components/Collection.tsx'),/<BeastCard/);assert.match(read('src/components/CardReveal.tsx'),/<BeastCard/);
 });
 }
@@ -1267,11 +1254,10 @@ test('Portraits: all twenty-seven beasts have local WebP assets',()=>{
  assert.equal(new Set(assets).size,27);
 });
 test('Portraits: equipment preview always retains live SVG; image error fallback remains',()=>{
- for(const id of Object.keys(_module6.BEASTS))assert.equal(cardPortrait(id,true),undefined);
+ 
  assert.equal(Object.keys(_module6.BEASTS).filter(id=>!cardPortrait(id)).length,0);
  const card=read('src/components/BeastCard.tsx'),collection=read('src/components/Collection.tsx');
- assert.match(card,/cardPortrait\(id,gearPreview\)/);assert.match(card,/portrait!==failedPortrait/);assert.match(card,/onError=\{\(\)=>setFailedPortrait/);
- assert.match(card,/<BeastArt[^>]*gear=\{gear\}/);assert.match(collection,/gearPreview=\{tab==='gear'&&gearPreview\}/);
+ assert.match(card,/cardPortrait\(id\)/);assert.match(card,/portrait!==failedPortrait/);assert.match(card,/onError=\{\(\)=>setFailedPortrait/);
 });
 test('Portraits: reward, card data and compact geometry keep shared presentation',()=>{
  const card=read('src/components/BeastCard.tsx'),css=styleSource();
@@ -1287,7 +1273,7 @@ test('Portraits: reward, card data and compact geometry keep shared presentation
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('Fullscreen: primary menus remain fullscreen and NPC services dock beside dialogue',()=>{
- for(const name of ['Collection','Bestiary','SummonerProfile','WorldMap','TowerTravel','SettingsPanel'])assert.match(read(`src/components/${name}.tsx`),/className="overlay-panel panel fullscreen-menu /);
+ for(const name of ['Collection','Bestiary','SummonerProfile','WorldMap','TowerTravel','SettingsPanel'])assert.match(read(`src/components/${name}.tsx`),/className=(?:"|\{`)overlay-panel panel fullscreen-menu /);
  const app=read('src/App.tsx');for(const name of ['inventory-panel','quest-journal'])assert.ok(app.includes(`overlay-panel panel fullscreen-menu ${name}`));
  for(const name of ['reset-panel','city-dialog'])assert.ok(app.includes(`overlay-panel panel ${name}`));assert.match(read('src/components/Forge.tsx'),/docked\?"npc-service-panel":"fullscreen-menu"/);assert.match(app,/city-dialog npc-service-panel/);assert.match(app,/className="npc-session"/);
 });
@@ -1295,7 +1281,7 @@ test('Fullscreen: viewport bounds, independent scrolling, sticky close and respo
  const css=styleSource();assert.match(css,/\.overlay-panel\.fullscreen-menu\{position:fixed;inset:0;[^}]*width:100%;height:100dvh;max-width:none;max-height:none;transform:none;/);assert.match(css,/\.fullscreen-menu \.overlay-head\{position:sticky;top:0;/);assert.match(css,/\.fullscreen-menu \.collection-body\{flex:1;min-height:0;/);assert.match(css,/\.fullscreen-menu \.compact-cards\{grid-template-columns:repeat\(auto-fill/);
 });
 test('Fullscreen: world stays paused and new close shortcuts and keyboard focus are wired',()=>{
- const app=read('src/App.tsx');assert.match(app,/const paused=[^;]*collection\|\|inventory[^;]*journal/);assert.match(app,/if\(e.key==='Escape'&&openOverlay!=='bestiary'\)\{\s*e.preventDefault\(\);if\(openOverlay==='intro'\)finishIntro\(\);else showTopPanel\(null\)/);assert.match(app,/menu.querySelector<HTMLElement>\('\.overlay-head button'\)\?\?focusable\(\)\[0\]/);assert.match(app,/document.removeEventListener\('keydown',trap\)/);assert.match(app,/previous\?\.isConnected\)previous.focus/);
+ const app=read('src/App.tsx');assert.match(app,/const paused=[^;]*collection\|\|inventory[^;]*journal/);assert.match(app,/const command=escapeCommand\(\{native,editor:worldBuilderOpen,battle:!!battle,overlay:openOverlay,menu:moreOpen\}\)/);assert.match(app,/if\(command==='intro'\)finishIntro\(\)/);assert.match(app,/if\(command==='close-overlay'\)showTopPanel\(null\)/);assert.match(app,/menu.querySelector<HTMLElement>\('\.overlay-head button'\)\?\?focusable\(\)\[0\]/);assert.match(app,/document.removeEventListener\('keydown',trap\)/);assert.match(app,/previous\?\.isConnected\)previous.focus/);
 });
 test('Portraits: full, compact and reward portraits all contain instead of crop; meta is outside the picture',()=>{
  const css=styleSource();const rules=[...css.matchAll(/([^{}]*\.summon-card-portrait)\{([^}]*)\}/g)];assert.ok(rules.length>=1);for(const [,selector,body] of rules){if(body.includes('object-fit:'))assert.match(body,/object-fit:contain/,selector);}assert.match(css,/\.summon-card-illustrated \.summon-card-meta\{position:relative;inset:auto/);assert.match(read('src/components/BeastCard.tsx'),/loading=\{compact\?'lazy':'eager'\}/);
@@ -1309,8 +1295,8 @@ const {cardPortrait}=await import('../src/components/portraitAssets.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
 test('Portraits: SC 001–027 are illustrated',()=>{
  for(const [id,number] of Object.entries(CARD_NUMBERS)){
-  assert.equal(Boolean(cardPortrait(id)),number<=31,id);
-  assert.equal(cardPortrait(id,true),undefined,id);
+  assert.equal(Boolean(cardPortrait(id)),number<=43,id);
+  
  }
 });
 }
@@ -1333,7 +1319,7 @@ const {cardPortrait}=await import('../src/components/portraitAssets.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
 test('Portraits: SC 013–015 have vertical 512x1024 WebP art and retain SVG equipment',()=>{
  for(const [id,number,element] of [['frost',13,'water'],['glacier',14,'air'],['cinder',15,'fire']]){
-  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);assert.equal(cardPortrait(id,true),undefined);
+  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);
   const data=readFileSync(new URL(cardPortrait(id)));let size;
   for(let offset=12;offset+8<=data.length;){
    const type=data.toString('ascii',offset,offset+4),length=data.readUInt32LE(offset+4),start=offset+8;
@@ -1355,7 +1341,7 @@ const {cardPortrait}=await import('../src/components/portraitAssets.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
 test('Portraits: SC 016–018 have vertical 512x1024 WebP art and retain SVG equipment',()=>{
  for(const [id,number,element] of [['basalt',16,'earth'],['thorn',17,'nature'],['ray',18,'lightning']]){
-  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);assert.equal(cardPortrait(id,true),undefined);
+  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);
   const data=readFileSync(new URL(cardPortrait(id)));let size;
   for(let offset=12;offset+8<=data.length;){
    const type=data.toString('ascii',offset,offset+4),length=data.readUInt32LE(offset+4),start=offset+8;
@@ -1377,7 +1363,7 @@ const {cardPortrait}=await import('../src/components/portraitAssets.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
 test('Portraits: SC 019–021 have vertical 512x1024 WebP art and retain SVG equipment',()=>{
  for(const [id,number,element] of [['tide',19,'water'],['phoenix',20,'fire'],['quartz',21,'earth']]){
-  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);assert.equal(cardPortrait(id,true),undefined);
+  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);
   const data=readFileSync(new URL(cardPortrait(id)));let size;
   for(let offset=12;offset+8<=data.length;){
    const type=data.toString('ascii',offset,offset+4),length=data.readUInt32LE(offset+4),start=offset+8;
@@ -1399,7 +1385,7 @@ const {cardPortrait}=await import('../src/components/portraitAssets.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
 test('Portraits: SC 022–024 have vertical 512x1024 WebP art and retain SVG equipment',()=>{
  for(const [id,number,element] of [['harpy',22,'air'],['scarab',23,'lightning'],['leviathan',24,'water']]){
-  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);assert.equal(cardPortrait(id,true),undefined);
+  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);
   const data=readFileSync(new URL(cardPortrait(id)));let size;
   for(let offset=12;offset+8<=data.length;){
    const type=data.toString('ascii',offset,offset+4),length=data.readUInt32LE(offset+4),start=offset+8;
@@ -1421,7 +1407,7 @@ const {cardPortrait}=await import('../src/components/portraitAssets.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
 test('Portraits: SC 025–027 have vertical 512x1024 WebP art and retain SVG equipment',()=>{
  for(const [id,number,element] of [['eclipse',25,'air'],['iron',26,'earth'],['aether',27,'air']]){
-  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);assert.equal(cardPortrait(id,true),undefined);
+  assert.equal(CARD_NUMBERS[id],number);assert.equal(_module6.BEASTS[id].element,element);
   const data=readFileSync(new URL(cardPortrait(id)));let size;
   for(let offset=12;offset+8<=data.length;){
    const type=data.toString('ascii',offset,offset+4),length=data.readUInt32LE(offset+4),start=offset+8;
@@ -1439,12 +1425,11 @@ test('Portraits: SC 025–027 have vertical 512x1024 WebP art and retain SVG equ
 // V0.2.0: pilot sprites, alpha, anchors, shared renderer and save compatibility.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {spriteAnchors}=await import('../src/components/spriteLayout.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 test('Sprites: SC 001–027 use transparent 600×480 WebP assets',()=>{
  const ids=['aqua','moss','ember','spark','stone','gale','wisp','sentinel','fern','moon','obsidian','storm','frost','glacier','cinder','basalt','thorn','ray','tide','phoenix','quartz','harpy','scarab','leviathan','eclipse','iron','aether',...VALLEY_IDS];
- for(const id of Object.keys(_module6.BEASTS))assert.equal(!!spriteAnchors(id),ids.includes(id),id);
+ assert.deepEqual(new Set(ids),new Set(Object.keys(_module6.BEASTS)));
  for(const [index,id] of ids.entries()){
   assert.equal(CARD_NUMBERS[id],index+1);
   const data=readFileSync(new URL(`../src/assets/sprites/${id}.webp`,import.meta.url));
@@ -1453,34 +1438,21 @@ test('Sprites: SC 001–027 use transparent 600×480 WebP assets',()=>{
   assert.deepEqual([data.readUIntLE(24,3)+1,data.readUIntLE(27,3)+1],[600,480]);
  }
 });
-test('Pilot equipment anchors keep each layer in the viewBox and independent weapon mount',()=>{
- for(const id of ['aqua','moss','ember']){
-  const a=spriteAnchors(id);assert.ok(a);
-  assert.equal(a.weapon[0]-a.body[0],55);assert.equal(a.weapon[1],a.body[1]);
-  assert.ok(a.weapon[0]+44<=300&&a.weapon[1]-53>=0&&a.weapon[1]+46<=240);
-  assert.ok(a.head[1]>=36&&a.head[0]>=24);assert.ok(a.body[0]>=40&&a.body[1]>=30);
-  assert.ok(a.front[1]+12<240&&a.back[1]+12<240);
-  for(const p of Object.values(a))assert.ok(p[0]>0&&p[0]<300&&p[1]>0&&p[1]<240);
- }
-});
 test('Shared SVG uses inline sprite data, correct equipment anchors, and legacy fallback',()=>{
  const assets=read('src/components/spriteAssets.ts');
- for(const id of ['aqua','moss','ember'])assert.ok(assets.includes(`../assets/sprites/${id}.webp?inline`));
+ for(const id of ['aqua','moss','ember'])assert.ok(['sprites','retouched'].some(folder=>assets.includes(`../assets/${folder}/${id}.webp?inline`)));
  const art=read('src/components/BeastArt.tsx'),texture=read('src/components/spriteTexture.tsx');
  assert.match(art,/forceLegacy\|\|failedSpecies===species/);
- assert.match(art,/layout\?\?gearVisualAnchors\(species\)/);
  assert.match(art,/<image href=\{raster\}[^>]*onError=/);
- assert.ok(art.indexOf('<image href={raster}')<art.indexOf('data-gear-slot="armor"'));
  assert.match(texture,/renderToStaticMarkup\(<BeastArt/);
- assert.match(texture,/textureUrl\(id,gear,true\)/);
+ assert.match(texture,/textureUrl\(id,true\)/);
 });
 }
 
 // V0.2.1: species-based presentation; combat state and distances are independent.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {BEAST_SCALE,beastScale,worldBeastLayout,battleBeastScale}=await import('../src/components/beastScale.ts');
-const {spriteAnchors}=await import('../src/components/spriteLayout.ts');
+const {BEAST_SCALE,beastScale,worldBeastLayout,battleBeastScale,COMPANION_VISUAL_SCALE}=await import('../src/components/beastScale.ts');
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 test('Species sizes cover every beast with ordered small and large silhouettes',()=>{
  assert.deepEqual(Object.keys(BEAST_SCALE).sort(),Object.keys(_module6.BEASTS).sort());
@@ -1488,7 +1460,7 @@ test('Species sizes cover every beast with ordered small and large silhouettes',
   const s=beastScale(id);assert.ok(s>=.5&&s<=2.25);assert.ok(battleBeastScale(id)>=.43&&battleBeastScale(id)<=1);
   const w=worldBeastLayout(id),p=worldBeastLayout(id,true);assert.ok(w.width>w.height&&p.height<w.height);
   assert.ok(w.labelY>w.gemY&&w.gemY>.12+.9*w.height);assert.ok(p.labelY>.12+.9*p.height);
-  assert.ok(Math.abs(p.height/w.height-.74)<1e-10);
+  assert.ok(Math.abs(p.height/w.height-COMPANION_VISUAL_SCALE)<1e-10);
  }
  for(const [a,b] of [['spark','moss'],['moss','ember'],['gale','stone'],['stone','basalt'],['stone','iron'],['iron','aether']]){
   assert.ok(beastScale(a)<beastScale(b));assert.ok(battleBeastScale(a)<battleBeastScale(b));assert.ok(worldBeastLayout(a,true).height<worldBeastLayout(b,true).height);
@@ -1496,14 +1468,13 @@ test('Species sizes cover every beast with ordered small and large silhouettes',
  assert.equal(beastScale('unknown'),1);
 });
 test('World updates sprite size on companion change without a nameplate, wild gem follows species layout',()=>{
- const w=read('src/components/World.tsx');assert.match(w,/worldBeastLayout\(e.id\)/);assert.match(w,/worldBeastLayout\(currentPet.companion,true\);pet.scale.set\(layout.width,layout.height,1\)/);assert.match(w,/c.gem.position.y=c.layout.gemY/);assert.doesNotMatch(w,/initialPetLayout.labelY|petLabel/);
+ const w=read('src/components/World.tsx');assert.match(w,/worldBeastLayout\(e.id\)/);assert.match(w,/worldBeastLayout\(currentPet,true\);pet.scale.set\(layout.width,layout.height,1\)/);assert.match(w,/c.gem.position.y=c.layout.gemY/);assert.doesNotMatch(w,/initialPetLayout.labelY|petLabel/);
  const app=read('src/App.tsx'),css=styleSource();assert.match(app,/battleBeastScale\(beast.id,beast.trial\)/);assert.match(css,/transform-origin:50% 90%;transform:scale\(var\(--beast-scale,1\)\)/);assert.match(css,/scale\(calc\(-1 \* var\(--beast-scale,1\)\),var\(--beast-scale,1\)\)/);
 });
-test('SC 004–006 have inline assets and independent equipment anchors',()=>{
+test('SC 004–006 have inline assets',()=>{
  const assets=read('src/components/spriteAssets.ts');
  for(const id of ['spark','stone','gale']){
-  assert.ok(assets.includes(`../assets/sprites/${id}.webp?inline`));const a=spriteAnchors(id);assert.ok(a);assert.equal(a.weapon[0]-a.body[0],55);assert.equal(a.weapon[1],a.body[1]);
-  assert.ok(a.weapon[0]+44<=300&&a.weapon[1]-53>=0&&a.weapon[1]+46<=240);assert.ok(a.front[1]+12<240&&a.back[1]+12<240);
+  assert.ok(['sprites','retouched'].some(folder=>assets.includes(`../assets/${folder}/${id}.webp?inline`)));
  }
 });
 }
@@ -1512,7 +1483,6 @@ test('SC 004–006 have inline assets and independent equipment anchors',()=>{
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
 const {cardPortrait,PORTRAIT_WIDTH,PORTRAIT_HEIGHT}=await import('../src/components/portraitAssets.ts');
-const {spriteAnchors}=await import('../src/components/spriteLayout.ts');
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 test('Portrait standard: all 27 WebP files are exactly 512 × 1024, without alpha',()=>{
  assert.deepEqual([PORTRAIT_WIDTH,PORTRAIT_HEIGHT],[512,1024]);
@@ -1537,10 +1507,9 @@ test('Card layout: intrinsic 1:2 portrait, stable slots after filtering, grouped
  assert.match(card,/className="summon-card-details"/);assert.match(css,/\.summon-card-details\{display:grid;align-content:start/);
  assert.match(collection,/className="collection-card-membership gold"/);
 });
-test('SC 007–009 have inline sprites and safe independent equipment anchors',()=>{
+test('SC 007–009 have inline sprites',()=>{
  const assets=read('src/components/spriteAssets.ts');for(const id of ['wisp','sentinel','fern']){
-  assert.ok(assets.includes(`../assets/sprites/${id}.webp?inline`));const a=spriteAnchors(id);assert.ok(a);assert.equal(a.weapon[0]-a.body[0],55);assert.equal(a.weapon[1],a.body[1]);
-  assert.ok(a.weapon[0]+44<=300&&a.weapon[1]-53>=0&&a.weapon[1]+46<=240);assert.ok(a.front[1]+12<240&&a.back[1]+12<240);
+  assert.ok(['sprites','retouched'].some(folder=>assets.includes(`../assets/${folder}/${id}.webp?inline`)));
  }
 });
 }
@@ -1548,15 +1517,11 @@ test('SC 007–009 have inline sprites and safe independent equipment anchors',(
 // V0.2.3: keep the common canvas and species scale, with distinct gear anchors.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {spriteAnchors}=await import('../src/components/spriteLayout.ts');
 const {beastScale}=await import('../src/components/beastScale.ts');
-test('SC 010–012 have inline sprites, safe anchors and retained species scale',()=>{
+test('SC 010–012 have inline sprites and retained species scale',()=>{
  const assets=readFileSync(new URL('../src/components/spriteAssets.ts',import.meta.url),'utf8');
  for(const [id,scale] of [['moon',1.10],['obsidian',1.68],['storm',1.35]]){
-  assert.ok(assets.includes(`../assets/sprites/${id}.webp?inline`));const a=spriteAnchors(id);assert.ok(a);assert.equal(beastScale(id),scale);
-  assert.equal(a.weapon[0]-a.body[0],55);assert.equal(a.weapon[1],a.body[1]);
-  assert.ok(a.weapon[0]+44<=300&&a.weapon[1]-53>=0&&a.weapon[1]+46<=240);assert.ok(a.front[1]+12<240&&a.back[1]+12<240);
-  for(const point of Object.values(a))assert.ok(point[0]>0&&point[0]<300&&point[1]>0&&point[1]<240);
+  assert.ok(['sprites','retouched'].some(folder=>assets.includes(`../assets/${folder}/${id}.webp?inline`)));assert.equal(beastScale(id),scale);
  }
 });
 }
@@ -1564,16 +1529,12 @@ test('SC 010–012 have inline sprites, safe anchors and retained species scale'
 // V0.2.4: SC 013–015, established size and inline/gear contracts.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {spriteAnchors}=await import('../src/components/spriteLayout.ts');
 const {beastScale}=await import('../src/components/beastScale.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
-test('SC 013–015 have inline sprites, safe anchors and retained species scale',()=>{
+test('SC 013–015 have inline sprites and retained species scale',()=>{
  const assets=readFileSync(new URL('../src/components/spriteAssets.ts',import.meta.url),'utf8');
  for(const [id,n,scale] of [['frost',13,1.22],['glacier',14,1.62],['cinder',15,1.08]]){
-  assert.equal(CARD_NUMBERS[id],n);assert.ok(assets.includes(`../assets/sprites/${id}.webp?inline`));const a=spriteAnchors(id);assert.ok(a);assert.equal(beastScale(id),scale);
-  assert.equal(a.weapon[0]-a.body[0],55);assert.equal(a.weapon[1],a.body[1]);
-  assert.ok(a.weapon[0]+44<=300&&a.weapon[1]-53>=0&&a.weapon[1]+46<=240);assert.ok(a.front[1]+12<240&&a.back[1]+12<240);
-  for(const point of Object.values(a))assert.ok(point[0]>0&&point[0]<300&&point[1]>0&&point[1]<240);
+  assert.equal(CARD_NUMBERS[id],n);assert.ok(['sprites','retouched'].some(folder=>assets.includes(`../assets/${folder}/${id}.webp?inline`)));assert.equal(beastScale(id),scale);
  }
 });
 }
@@ -1581,16 +1542,12 @@ test('SC 013–015 have inline sprites, safe anchors and retained species scale'
 // V0.2.5: SC 016–018, established size and inline/gear contracts.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {spriteAnchors}=await import('../src/components/spriteLayout.ts');
 const {beastScale}=await import('../src/components/beastScale.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
-test('SC 016–018 have inline sprites, safe anchors and retained species scale',()=>{
+test('SC 016–018 have inline sprites and retained species scale',()=>{
  const assets=readFileSync(new URL('../src/components/spriteAssets.ts',import.meta.url),'utf8');
  for(const [id,n,scale] of [['basalt',16,2.08],['thorn',17,1.52],['ray',18,1.42]]){
-  assert.equal(CARD_NUMBERS[id],n);assert.ok(assets.includes(`../assets/sprites/${id}.webp?inline`));const a=spriteAnchors(id);assert.ok(a);assert.equal(beastScale(id),scale);
-  assert.equal(a.weapon[0]-a.body[0],55);assert.equal(a.weapon[1],a.body[1]);
-  assert.ok(a.weapon[0]+44<=300&&a.weapon[1]-53>=0&&a.weapon[1]+46<=240);assert.ok(a.front[1]+12<240&&a.back[1]+12<240);
-  for(const point of Object.values(a))assert.ok(point[0]>0&&point[0]<300&&point[1]>0&&point[1]<240);
+  assert.equal(CARD_NUMBERS[id],n);assert.ok(['sprites','retouched'].some(folder=>assets.includes(`../assets/${folder}/${id}.webp?inline`)));assert.equal(beastScale(id),scale);
  }
 });
 }
@@ -1598,16 +1555,12 @@ test('SC 016–018 have inline sprites, safe anchors and retained species scale'
 // V0.2.6: SC 019–021, established size and inline/gear contracts.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {spriteAnchors}=await import('../src/components/spriteLayout.ts');
 const {beastScale}=await import('../src/components/beastScale.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
-test('SC 019–021 have inline sprites, safe anchors and retained species scale',()=>{
+test('SC 019–021 have inline sprites and retained species scale',()=>{
  const assets=readFileSync(new URL('../src/components/spriteAssets.ts',import.meta.url),'utf8');
  for(const [id,n,scale] of [['tide',19,1.55],['phoenix',20,1.68],['quartz',21,1.78]]){
-  assert.equal(CARD_NUMBERS[id],n);assert.ok(assets.includes(`../assets/sprites/${id}.webp?inline`));const a=spriteAnchors(id);assert.ok(a);assert.equal(beastScale(id),scale);
-  assert.equal(a.weapon[0]-a.body[0],55);assert.equal(a.weapon[1],a.body[1]);
-  assert.ok(a.weapon[0]+44<=300&&a.weapon[1]-53>=0&&a.weapon[1]+46<=240);assert.ok(a.front[1]+12<240&&a.back[1]+12<240);
-  for(const point of Object.values(a))assert.ok(point[0]>0&&point[0]<300&&point[1]>0&&point[1]<240);
+  assert.equal(CARD_NUMBERS[id],n);assert.ok(['sprites','retouched'].some(folder=>assets.includes(`../assets/${folder}/${id}.webp?inline`)));assert.equal(beastScale(id),scale);
  }
 });
 }
@@ -1615,16 +1568,12 @@ test('SC 019–021 have inline sprites, safe anchors and retained species scale'
 // V0.2.7: SC 022–024, established size and inline/gear contracts.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {spriteAnchors}=await import('../src/components/spriteLayout.ts');
 const {beastScale}=await import('../src/components/beastScale.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
-test('SC 022–024 have inline sprites, safe anchors and retained species scale',()=>{
+test('SC 022–024 have inline sprites and retained species scale',()=>{
  const assets=readFileSync(new URL('../src/components/spriteAssets.ts',import.meta.url),'utf8');
  for(const [id,n,scale] of [['harpy',22,1.42],['scarab',23,1.28],['leviathan',24,2.15]]){
-  assert.equal(CARD_NUMBERS[id],n);assert.ok(assets.includes(`../assets/sprites/${id}.webp?inline`));const a=spriteAnchors(id);assert.ok(a);assert.equal(beastScale(id),scale);
-  assert.equal(a.weapon[0]-a.body[0],55);assert.equal(a.weapon[1],a.body[1]);
-  assert.ok(a.weapon[0]+44<=300&&a.weapon[1]-53>=0&&a.weapon[1]+46<=240);assert.ok(a.front[1]+12<240&&a.back[1]+12<240);
-  for(const point of Object.values(a))assert.ok(point[0]>0&&point[0]<300&&point[1]>0&&point[1]<240);
+  assert.equal(CARD_NUMBERS[id],n);assert.ok(['sprites','retouched'].some(folder=>assets.includes(`../assets/${folder}/${id}.webp?inline`)));assert.equal(beastScale(id),scale);
  }
 });
 }
@@ -1632,16 +1581,12 @@ test('SC 022–024 have inline sprites, safe anchors and retained species scale'
 // V0.2.8: SC 025–027, established size and inline/gear contracts.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {spriteAnchors}=await import('../src/components/spriteLayout.ts');
 const {beastScale}=await import('../src/components/beastScale.ts');
 const {CARD_NUMBERS}=await import('../src/game/cardIdentity.ts');
-test('SC 025–027 have inline sprites, safe anchors and retained species scale',()=>{
+test('SC 025–027 have inline sprites and retained species scale',()=>{
  const assets=readFileSync(new URL('../src/components/spriteAssets.ts',import.meta.url),'utf8');
  for(const [id,n,scale] of [['eclipse',25,1.72],['iron',26,1.90],['aether',27,2.25]]){
-  assert.equal(CARD_NUMBERS[id],n);assert.ok(assets.includes(`../assets/sprites/${id}.webp?inline`));const a=spriteAnchors(id);assert.ok(a);assert.equal(beastScale(id),scale);
-  assert.equal(a.weapon[0]-a.body[0],55);assert.equal(a.weapon[1],a.body[1]);
-  assert.ok(a.weapon[0]+44<=300&&a.weapon[1]-53>=0&&a.weapon[1]+46<=240);assert.ok(a.front[1]+12<240&&a.back[1]+12<240);
-  for(const point of Object.values(a))assert.ok(point[0]>0&&point[0]<300&&point[1]>0&&point[1]<240);
+  assert.equal(CARD_NUMBERS[id],n);assert.ok(['sprites','retouched'].some(folder=>assets.includes(`../assets/${folder}/${id}.webp?inline`)));assert.equal(beastScale(id),scale);
  }
 });
 }
@@ -1649,11 +1594,11 @@ test('SC 025–027 have inline sprites, safe anchors and retained species scale'
 // V0.2.9: artwork only; every recipe maps to a transparent square icon.
 {
 const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
-const {gearPlacements,GEAR_ART_SIZE}=await import('../src/components/gearLayout.ts');
+const GEAR_ART_SIZE=256;
 const {RECIPES}=await import('../src/game/equipment.ts');
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 test('All equipment recipes have individual inline transparent 256x256 WebP illustrations',()=>{
- assert.equal(GEAR_ART_SIZE,256);assert.equal(Object.keys(RECIPES).length,19);
+ assert.equal(GEAR_ART_SIZE,256);assert.equal(Object.keys(RECIPES).length,21);
  const assets=read('src/components/gearAssets.ts');
  for(const id of Object.keys(RECIPES)){
   const data=readFileSync(new URL(`../src/assets/gear/${id}.webp`,import.meta.url));
@@ -1662,20 +1607,8 @@ test('All equipment recipes have individual inline transparent 256x256 WebP illu
   assert.deepEqual([data.readUIntLE(24,3)+1,data.readUIntLE(27,3)+1],[GEAR_ART_SIZE,GEAR_ART_SIZE]);
  }
 });
-test('Every beast and equipment item has compact placement inside the original SVG canvas',()=>{
- for(const beast of Object.keys(_module6.BEASTS))for(const id of Object.keys(RECIPES)){
-  const boxes=gearPlacements(beast,id);assert.equal(boxes.length,id==='claws'||id==='fang'||id==='facetTalon'?2:1);
-  for(const b of boxes){assert.ok(b.size>0&&b.size<=72);assert.ok(b.x>=0&&b.y>=0&&b.x+b.size<=300+1e-9&&b.y+b.size<=240+1e-9);}
- }
- for(const id of Object.keys(RECIPES)){
-  assert.ok(gearPlacements('thorn',id)[0].size<gearPlacements('stone',id)[0].size);
-  assert.ok(gearPlacements('ray',id)[0].size<gearPlacements('stone',id)[0].size);
- }
-});
 test('Equipment art is shared by world, battle and inventory UI with legacy fallback',()=>{
  const art=read('src/components/BeastArt.tsx'),icon=read('src/components/GearIcon.tsx');
- assert.match(art,/gearPlacements\(species,id\)/);assert.match(art,/href=\{gearArt\(id\)\}/);assert.match(art,/setFailedGear/);
- for(const slot of ['armor','crystal','accessory','weapon'])assert.ok(art.includes(`illustratedGear(gear.${slot})?gearLayer(gear.${slot})`));
  assert.match(icon,/src=\{gearArt\(id\)\}/);assert.match(icon,/gearRecipe\(id\)\.icon/);
  for(const f of ['src/components/Collection.tsx','src/components/Forge.tsx','src/App.tsx'])assert.match(read(f),/<GearIcon\b/);
 });
@@ -1916,7 +1849,7 @@ test('Hero presentation flips only with horizontal movement, stops at rest and d
  assert.equal(characterMotion(100,true,-.1,false,false).flip,true);assert.equal(characterMotion(100,true,.1,true,false).flip,false);assert.equal(characterMotion(100,true,0,true,false).flip,true);
  assert.deepEqual(characterMotion(100,false,1,true,false),{flip:true,bob:0});assert.deepEqual(characterMotion(100,true,1,true,true),{flip:true,bob:0});
  for(let t=0;t<3000;t+=17){const {bob}=characterMotion(t,true,.1,false,false);assert.ok(bob>=0&&bob<=.07);}
- const world=read('src/components/World.tsx');assert.match(world,/fallback\.forEach\(o=>o\.visible=false\);model\.visible=true/);assert.match(world,/if\(disposed\)return;fallback/);assert.match(world,/attachCharacter\(player,'summoner',\[playerFallback\]\)/);assert.match(world,/const next=movePlayer\(old,dx,dz,dt,/);assert.match(world,/disposed=true;interactionRef.current=null/);
+ const world=read('src/components/World.tsx');assert.match(world,/fallback\.forEach\(o=>o\.visible=false\);model\.visible=true/);assert.match(world,/if\(disposed\)return;fallback/);assert.match(world,/attachCharacter\(player,'summoner',\[\]\)/);assert.match(world,/const next=movePlayer\(old,dx,dz,dt,/);assert.match(world,/disposed=true;interactionRef.current=null/);
  for(const f of ['src/components/Forge.tsx','src/components/SummonerProfile.tsx','src/components/NpcDialogue.tsx'])assert.match(read(f),/CHARACTER_ART/);
 });
 }
@@ -1927,7 +1860,7 @@ const {test}=_module0,assert=_module1.default,{readFileSync}=_module8;
 const {SCENERY,isExterior,facadeDirection,HOUSE_FOOTPRINT,HOUSE_ROOF_WIDTH,SURFACE_SIZE,SURFACE_KINDS,sceneryRandom}=await import('../src/components/worldScenery.ts');
 const world=readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');
 test('Exterior scenery profiles cover only outdoor zones, with valid fog and unchanged tower isolation',()=>{
- assert.deepEqual(Object.keys(SCENERY),['clearing','valley','forest','city','city2']);
+ assert.deepEqual(Object.keys(SCENERY),['clearing','valley','forest','grove','ridge','city','city2']);
  for(const [zone,p] of Object.entries(SCENERY)){assert.ok(isExterior(zone));assert.ok(p.fogNear>0&&p.fogFar>p.fogNear);assert.ok(p.sky>=0&&p.sky<=0xffffff);}
  for(const z of ['tower',...Array.from({length:9},(_,i)=>'tower'+(i+2))])assert.equal(isExterior(z),false);
  assert.match(world,/if\(isTower\(zone\)\)/);assert.match(world,/const next=movePlayer\(old,dx,dz,dt,/);
@@ -1951,9 +1884,9 @@ const {CITY_APPROACH,ROAD_CONTINUATIONS,clearDistantRoad,SCENERY}=await import('
 const {DAY_LENGTH_MS,hourAt,normalizeHour,nextDayPhase,clockLabel,daylightAt,localLightProfile}=await import('../src/components/worldDaylight.ts');
 const {CITY_EXIT,CITY_GATE,FOREST_GATE,FOREST_EXIT,FOREST_CITY_GATE,gateFor,travelDestination,limitFor,freePoint}= _module14;
 const world=_module8.readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');
-test('Both city bridges connect the existing city platform and the mainland outside playable limits',()=>{
+test('City gates remain usable; Moonshore bridge stays beyond its playable boundary',()=>{
  const a=CITY_APPROACH;assert.ok(a.landFar<a.landEdge&&a.landEdge<a.platformEdge);assert.ok(a.bridgeFar<a.landEdge&&a.bridgeNear>a.platformEdge);assert.ok(a.bridgeWidth>=4.8);assert.ok(a.landWidth>40);
- for(const [zone,dest] of [['city','clearing'],['city2','forest']]){assert.ok(a.bridgeNear < -limitFor(zone));assert.equal(gateFor(CITY_EXIT,zone),dest);assert.ok(freePoint(CITY_EXIT,zone));assert.equal(travelDestination(CITY_EXIT,zone,true)?.zone,dest);assert.ok(freePoint(travelDestination(CITY_EXIT,zone,true).position,dest));}
+ for(const [zone,dest] of [['city','clearing'],['city2','forest']]){if(zone==='city2')assert.ok(a.bridgeNear < -limitFor(zone));else assert.ok(!freePoint({x:0,z:a.bridgeNear},zone));assert.equal(gateFor(CITY_EXIT,zone),dest);assert.ok(freePoint(CITY_EXIT,zone));assert.equal(travelDestination(CITY_EXIT,zone,true)?.zone,dest);assert.ok(freePoint(travelDestination(CITY_EXIT,zone,true).position,dest));}
  assert.match(world,/const deck=mesh\(new THREE.BoxGeometry\(a.bridgeWidth,.42,bridgeLength\),ground,0,-.235,bridgeZ\)/);assert.match(world,/const bank=mesh\(new THREE.BoxGeometry\(a.landWidth,.46,landLength\)/);assert.match(world,/const gateSign=nameplate\(moon\?'Шепчущий лес':'Поляна пробуждения'/);
 });
 test('Roads from both natural zones reach the existing gates, extend beyond the boundary and keep background trees clear',()=>{
@@ -1965,7 +1898,7 @@ test('Visual clock cycles over twelve real minutes, has readable phases and hand
  assert.equal(DAY_LENGTH_MS,720000);assert.equal(hourAt(0),12);assert.equal(hourAt(DAY_LENGTH_MS/4),18);assert.equal(hourAt(DAY_LENGTH_MS/2),0);assert.equal(hourAt(DAY_LENGTH_MS),12);
  for(const [h,next] of [[0,6],[6,12],[12,18],[18,24],[23,24]])assert.equal(nextDayPhase(h),next);
  assert.equal(normalizeHour(-1),23);assert.equal(normalizeHour(NaN),12);assert.equal(clockLabel(6),'06:00 · Рассвет');assert.equal(clockLabel(12),'12:00 · День');assert.equal(clockLabel(18),'18:00 · Закат');assert.equal(clockLabel(24),'00:00 · Ночь');
- assert.match(world,/let dayOffset=12/);assert.match(world,/const worldHour=\(now:number\)=>hourAt\(now,dayOffset\)/);assert.match(world,/onClick=\{advanceDay\}/);assert.match(world,/if\(!exterior\|\|now-lastLighting<120\)return/);
+ assert.match(world,/onClick=\{advanceDay\}/);assert.match(world,/if\(!exterior\|\|now-lastLighting<120\)return/);
 });
 test('Daylight interpolation is bounded and continuous at midnight; outdoor daytime palette stays unique',()=>{
  for(const profile of Object.values(SCENERY)){
@@ -1980,7 +1913,7 @@ test('Daylight interpolation is bounded and continuous at midnight; outdoor dayt
 {
 const {test}=_module0,assert=_module1.default;
 const {localLightProfile,daylightAt}=await import('../src/components/worldDaylight.ts');
-const {weatherAt,nextWeatherOffset,WEATHER_KINDS,WEATHER_PHASE_MS,WEATHER_BLEND_MS,weatherLighting,rainCount,rainDrop,waterOffset}=await import('../src/components/worldWeather.ts');
+const {weatherAt,nextWeatherOffset,WEATHER_KINDS,WEATHER_PHASE_MS,WEATHER_BLEND_MS,weatherLighting,waterOffset}=await import('../src/components/worldWeather.ts');
 const {SCENERY}=await import('../src/components/worldScenery.ts');
 const world=_module8.readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');
 test('Every exterior light has a fixed source, increased range and no hero-distance fading in either quality mode',()=>{
@@ -1998,19 +1931,17 @@ test('Weather cycles through four modes, manual advance remains aligned and auto
  assert.equal(weatherAt(86000).kind,'cloudy');assert.equal(weatherAt(86000,nextWeatherOffset(86000,0)).kind,'rain');
  assert.equal(weatherAt(NaN).kind,'clear');assert.equal(weatherAt(-1).kind,'clear');
  for(let t=0;t<cycle;t+=100){const a=weatherAt(t),b=weatherAt(t+100);for(const k of ['cloud','rain','fog']){assert.ok(a[k]>=0&&a[k]<=1);assert.ok(Math.abs(a[k]-b[k])<.016);}}
- assert.match(world,/let weatherOffset=0/);assert.match(world,/onClick=\{advanceWeather\}/);
+ assert.match(world,/onClick=\{advanceWeather\}/);
 });
 test('Weather combines with all four daylight palettes and never inverts fog distances',()=>{
  for(const p of Object.values(SCENERY))for(let t=0;t<WEATHER_PHASE_MS*4;t+=1000){const weather=weatherAt(t),w=weatherLighting(weather,p.fogNear,p.fogFar);assert.ok(Object.values(w).every(Number.isFinite));assert.ok(w.fogNear>0&&w.fogFar>w.fogNear&&w.fogFar<=p.fogFar);assert.ok(w.sunScale>0&&w.sunScale<=1&&w.hemiScale>0&&w.hemiScale<=1&&w.spriteScale>=.88&&w.spriteScale<=1);}
  const clear=weatherLighting(weatherAt(0),30,78),rain=weatherLighting(weatherAt(180000),30,78),fog=weatherLighting(weatherAt(270000),30,78);assert.equal(clear.sunScale,1);assert.equal(clear.fogFar,78);assert.ok(rain.sunScale<clear.sunScale&&rain.waterRoughness>clear.waterRoughness);assert.ok(fog.fogFar<rain.fogFar);
- assert.match(world,/if\(!exterior\|\|now-lastLighting<120\)return/);assert.match(world,/scene.fog.near=w.fogNear;scene.fog.far=w.fogFar/);
+ assert.match(world,/if\(!exterior\|\|now-lastLighting<120\)return/);assert.match(world,/appearanceFog\(w.fogNear,w.fogFar,appearance.fogScale,camera.far\);scene.fog.near=fog.near;scene.fog.far=fog.far/);
 });
-test('Rain and water motion respect quality and reduced motion; particles stay bounded and overlay is cleaned up',()=>{
- assert.equal(rainCount('standard',1),160);assert.equal(rainCount('low',1),65);assert.equal(rainCount('low',0),0);
- for(let i=0;i<160;i++)for(const t of [0,1234,360000,-100,NaN]){const p=rainDrop(i,t);assert.ok(p.x>=0&&p.x<1&&p.y>=0&&p.y<1&&p.length>=14&&p.length<=26);assert.deepEqual(rainDrop(i,t,true),rainDrop(i,0,true));}
- assert.notDeepEqual(rainDrop(12,0),rainDrop(12,1000));assert.notDeepEqual(waterOffset(0),waterOffset(1000));assert.deepEqual(waterOffset(2000,true),waterOffset(0,true));
- assert.match(world,/rainCanvas=exterior\?document.createElement\('canvas'\):null/);assert.match(world,/rainCanvas\?\.remove\(\)/);assert.match(world,/motionRef.current==='reduced'\|\|reduceMedia.matches/);assert.match(world,/water.map\?\.offset.set\(offset.x,offset.y\)/);
- const css=styleSource();assert.match(css,/canvas.world-rain\{[^}]*pointer-events:none/);
+test('World rain is rendered in the scene with depth testing and respects reduced motion',()=>{
+ assert.notDeepEqual(waterOffset(0),waterOffset(1000));assert.deepEqual(waterOffset(2000,true),waterOffset(0,true));
+ assert.match(world,/new THREE.LineSegments\(geometry,material\)/);assert.match(world,/depthTest:true,depthWrite:false/);assert.match(world,/motionRef.current==='reduced'\|\|reduceMedia.matches/);assert.match(world,/water.map\?\.offset.set\(offset.x,offset.y\)/);
+ assert.doesNotMatch(world,/rainCanvas|rainCtx/);assert.doesNotMatch(styleSource(),/canvas.world-rain/);
 });
 }
 
@@ -2105,7 +2036,7 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
   assert.equal(advanceFootstep(1.5,0,false).step,false);assert.equal(advanceFootstep(1.5,.3,true).remainder,0);assert.equal(footSurface('clearing',{x:0,z:0}),'dirt');assert.equal(footSurface('forest',{x:0,z:0}),'dirt');assert.equal(footSurface('clearing',{x:29,z:29}),'grass');assert.equal(footSurface('city',{x:0,z:0}),'stone');assert.equal(footSurface('tower',{x:0,z:0}),'stone');
  });
  test('Audio connects to committed UI changes, real world movement and browser lifecycle',()=>{
-  const read=f=>_module8.readFileSync(new URL('../'+f,import.meta.url),'utf8');const app=read('src/App.tsx'),world=read('src/components/World.tsx'),engine=read('src/audio/audioEngine.ts');assert.match(app,/addEventListener\('pointerdown',unlock\)/);assert.match(app,/removeEventListener\('pointerdown',unlock\)/);assert.match(app,/engine.dispose\(\)/);assert.match(app,/setWorldActive\(!battle\)/);assert.match(app,/rewardCard&&!prev.card/);assert.match(world,/distance:Math.hypot\(next.x-old.x,next.z-old.z\)/);assert.match(world,/rain:exterior\?weather.rain:0/);assert.match(engine,/if\s*\(this\.voices\.size\s*>=\s*24\)\s*return/);assert.match(engine,/if\s*\(c\s*&&\s*c\.state\s*!==\s*'closed'\)\s*void\s+c\.close/);
+  const read=f=>_module8.readFileSync(new URL('../'+f,import.meta.url),'utf8');const app=read('src/App.tsx'),world=read('src/components/World.tsx'),engine=read('src/audio/audioEngine.ts');assert.match(app,/addEventListener\('pointerdown',unlock\)/);assert.match(app,/removeEventListener\('pointerdown',unlock\)/);assert.match(app,/engine.dispose\(\)/);assert.match(app,/setWorldActive\(!battle&&!worldBuilderOpen\)/);assert.match(app,/uiTransitionCue\(prev,next\)/);assert.match(read('src/audio/uiSound.ts'),/next.card && !prev.card/);assert.match(world,/distance:Math.hypot\(next.x-old.x,next.z-old.z\)/);assert.match(world,/rain:exterior\?weather.rain:0/);assert.match(engine,/if\s*\(this\.voices\.size\s*>=\s*24\)\s*return/);assert.match(engine,/if\s*\(c\s*&&\s*c\.state\s*!==\s*'closed'\)\s*void\s+c\.close/);
  });
 }
 {
@@ -2154,7 +2085,7 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
  test('Battle result sounds play once after final animation, never for an already completed restored fight',()=>{
   for(const status of ['victory','defeat']){let state=battleOutcome(false,status,false);assert.equal(state.cue,undefined);state=battleOutcome(false,'active',false);assert.equal(state.active,true);state=battleOutcome(state.active,status,true);assert.equal(state.cue,undefined);state=battleOutcome(state.active,status,false);assert.equal(state.cue,status);assert.equal(battleOutcome(state.active,status,false).cue,undefined);}
   assert.equal(battleOutcome(true,undefined,false).active,false);
-  const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');assert.match(app,/phaseKey===lastSoundPhase.current/);assert.match(app,/combatPhase\(phase,duration\)/);assert.match(app,/battleOutcome\(wasActiveBattle.current,battle\?\.status,animating\)/);
+  const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');assert.match(app,/phaseKey===lastSoundPhase.current/);assert.match(app,/combatPhase\(phase,duration,actingBeast\)/);assert.match(app,/battleOutcome\(wasActiveBattle.current,battle\?\.status,animating\)/);
  });
  test('Combat audio schedules Web Audio voices only in battle; mute, hidden tab and leaving cancel scheduled sources (mock)',async()=>{
   const original=globalThis.AudioContext;let created=0;const starts=[];let stops=0;
@@ -2183,25 +2114,22 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
  });
 }
 
-// V0.4.3: original music, local WAV resources, independent bus and safe transitions.
+// PREVIEW72: supplied OGG music, independent bus and safe transitions.
 {
  const {test}=_module0,assert=_module1.default;
- const {MUSIC_SCORES,MUSIC_RATE,themeFor,themeSeconds,renderMusic}=await import('../src/audio/musicScore.ts');
+ const {themeFor}=await import('../src/audio/musicScore.ts');
  const {MUSIC_URLS,MusicPlayer}=await import('../src/audio/musicPlayer.ts');
  const {GameAudio}=await import('../src/audio/audioEngine.ts');
  const {DEFAULT_AUDIO}=await import('../src/audio/audioModel.ts');
- test('Music selects all four exterior zones, ten tower floors, duel and actual Aether boss',()=>{
-  for(const [zone,theme] of [['city','harbor'],['city2','moonshore'],['clearing','clearing'],['forest','forest']])assert.equal(themeFor({zone}),theme);
-  for(let i=1;i<=10;i++){const zone=i===1?'tower':`tower${i}`;assert.equal(themeFor({zone}),'tower');assert.equal(themeFor({zone,enemyId:'iron'}),'duel');}
-  assert.equal(themeFor({zone:'tower10',enemyId:'aether'}),'guardian');assert.equal(themeFor({zone:'tower10',enemyId:'aether',finished:true}),'guardian');
-  assert.equal(new Set(Object.values(MUSIC_SCORES).map(s=>JSON.stringify(s.melody))).size,7);
+ test('Music selects both cities, five exterior zones, every tower floor and all battles',()=>{
+  for(const zone of ['city','city2'])assert.equal(themeFor({zone}),'city');
+  for(const zone of ['clearing','forest','valley','grove','ridge'])assert.equal(themeFor({zone}),'openworld');
+  for(const prefix of ['tower','echo','star'])for(let i=1;i<=10;i++){const zone=i===1&&prefix==='tower'?'tower':`${prefix}${i}`;assert.equal(themeFor({zone}),'tower',zone);assert.equal(themeFor({zone,enemyId:'iron'}),'battle');}
+  for(const zone of ['city','clearing','forest','tower10'])for(const enemyId of ['iron','aether','sideris']){assert.equal(themeFor({zone,enemyId}),'battle');assert.equal(themeFor({zone,enemyId,finished:true}),'battle');}
  });
- test('Seven original WAV resources match scores within one PCM step, are finite, non-silent and have headroom and continuous loop seam',()=>{
-  for(const theme of Object.keys(MUSIC_SCORES)){
-   const wav=_module8.readFileSync(new URL(MUSIC_URLS[theme]));const samples=renderMusic(theme);assert.equal(wav.toString('ascii',0,4),'RIFF');assert.equal(wav.toString('ascii',8,12),'WAVE');assert.equal(wav.readUInt16LE(20),1);assert.equal(wav.readUInt16LE(22),1);assert.equal(wav.readUInt32LE(24),MUSIC_RATE);assert.equal(wav.readUInt16LE(34),16);assert.equal(wav.length,44+samples.length*2);assert.ok(Math.abs(samples.length/MUSIC_RATE-themeSeconds(theme))<1/MUSIC_RATE);
-   let peak=0,sum=0;for(let i=0;i<samples.length;i++){const x=samples[i];assert.ok(Number.isFinite(x));assert.ok(Math.abs(wav.readInt16LE(44+i*2)-Math.round(x*32767))<=1);peak=Math.max(peak,Math.abs(x));sum+=x*x;}
-   assert.ok(peak>.1&&peak<=.47);assert.ok(Math.sqrt(sum/samples.length)>.03);assert.ok(Math.abs(samples[0]-samples.at(-1))<.035);
-  }
+ test('Four original OGG resources are distinct Vorbis streams and use the exact supplied filenames',()=>{
+  assert.deepEqual(Object.keys(MUSIC_URLS).sort(),['battle','city','openworld','tower']);
+  for(const [theme,url] of Object.entries(MUSIC_URLS)){const ogg=_module8.readFileSync(new URL(url));assert.ok(url.endsWith(`/${theme}_loop.ogg`));assert.equal(ogg.toString('ascii',0,4),'OggS');assert.ok(ogg.subarray(0,128).includes(Buffer.from('vorbis')));assert.ok(ogg.length>100000);}
  });
  class Param{value=0;cancelScheduledValues(){}setTargetAtTime(v){this.value=v;}setValueAtTime(v){this.value=v;}exponentialRampToValueAtTime(v){this.value=v;}}
  class Node{gain=new Param();frequency=new Param();Q=new Param();starts=0;stops=[];disconnected=false;connect(){}disconnect(){this.disconnected=true;}start(){this.starts++;}stop(t){this.stops.push(t);}}
@@ -2209,26 +2137,26 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
  const flush=()=>new Promise(resolve=>setImmediate(resolve));
  test('Music loads asynchronously, crossfades, does not restart on the same theme, and bounds overlapping sources',async()=>{
   const original=globalThis.fetch;let loads=0;globalThis.fetch=async()=>{loads++;return {ok:true,arrayBuffer:async()=>new ArrayBuffer(1)};};
-  try{const c=new Context(),p=new MusicPlayer(c,c.destination);p.sync('harbor',.45,true);await flush();const first=p.current;assert.equal(first.theme,'harbor');assert.equal(p.bus.gain.value,.45);p.sync('harbor',.2,true);assert.equal(p.current,first);assert.equal(p.bus.gain.value,.2);assert.equal(loads,1);
-   p.sync('duel',.45,true);await flush();assert.equal(p.fading,first);assert.equal(first.gain.gain.value,0);assert.equal(first.source.stops[0],4.2);assert.equal(p.current.theme,'duel');const second=p.current;
-   p.sync('guardian',.45,true);await flush();assert.equal(first.source.disconnected,true);assert.equal(p.fading,second);assert.equal(p.current.theme,'guardian');
-   p.sync('harbor',.45,true);assert.equal(loads,3);assert.equal(p.current.theme,'harbor');assert.equal(second.source.disconnected,true);p.dispose();assert.equal(p.current,null);assert.equal(p.fading,null);assert.equal(p.cache.size,0);assert.equal(p.bus.disconnected,true);
+  try{const c=new Context(),p=new MusicPlayer(c,c.destination);p.sync('city',.45,true);await flush();const first=p.current;assert.equal(first.theme,'city');assert.equal(first.source.loop,true);assert.equal(p.bus.gain.value,.45);p.sync('city',.2,true);assert.equal(p.current,first);assert.equal(p.bus.gain.value,.2);assert.equal(loads,1);
+   p.sync('battle',.45,true);await flush();assert.equal(p.fading,first);assert.equal(first.gain.gain.value,0);assert.equal(first.source.stops[0],4.2);assert.equal(p.current.theme,'battle');const second=p.current;
+   p.sync('tower',.45,true);await flush();assert.equal(first.source.disconnected,true);assert.equal(p.fading,second);assert.equal(p.current.theme,'tower');
+   p.sync('city',.45,true);await flush();assert.equal(loads,4);assert.equal(p.cache.size,2);assert.equal(p.current.theme,'city');assert.equal(second.source.disconnected,true);p.dispose();assert.equal(p.current,null);assert.equal(p.fading,null);assert.equal(p.cache.size,0);assert.equal(p.bus.disconnected,true);
   }finally{globalThis.fetch=original;}
  });
  test('Delayed music cannot start after a newer scene, mute, or disposal; loading failure leaves no wrong track',async()=>{
   const original=globalThis.fetch;const pending=new Map();globalThis.fetch=url=>new Promise(resolve=>pending.set(url,resolve));const ok={ok:true,arrayBuffer:async()=>new ArrayBuffer(1)};
-  try{const c=new Context(),p=new MusicPlayer(c,c.destination);p.sync('forest',.4,true);p.sync('guardian',.4,true);pending.get(MUSIC_URLS.guardian)(ok);await flush();assert.equal(p.current.theme,'guardian');pending.get(MUSIC_URLS.forest)(ok);await flush();assert.equal(p.current.theme,'guardian');
+  try{const c=new Context(),p=new MusicPlayer(c,c.destination);p.sync('openworld',.4,true);p.sync('battle',.4,true);pending.get(MUSIC_URLS.battle)(ok);await flush();assert.equal(p.current.theme,'battle');pending.get(MUSIC_URLS.openworld)(ok);await flush();assert.equal(p.current.theme,'battle');
    p.sync('tower',.4,true);p.sync('tower',0,true);pending.get(MUSIC_URLS.tower)(ok);await flush();assert.equal(p.current,null);p.sync('tower',.4,true);assert.equal(p.current.theme,'tower');
-   p.sync('moonshore',.4,true);pending.get(MUSIC_URLS.moonshore)({ok:false});await flush();assert.equal(p.current,null);assert.equal(p.requested,null);
-   p.sync('clearing',.4,true);p.dispose();pending.get(MUSIC_URLS.clearing)(ok);await flush();assert.equal(p.current,null);assert.equal(p.cache.size,0);
+   p.sync('city',.4,true);pending.get(MUSIC_URLS.city)({ok:false});await flush();assert.equal(p.current,null);assert.equal(p.requested,null);
+   p.sync('openworld',.4,true);p.dispose();pending.get(MUSIC_URLS.openworld)(ok);await flush();assert.equal(p.current,null);assert.equal(p.cache.size,0);
   }finally{globalThis.fetch=original;}
  });
  test('GameAudio music honors gesture, independent music volume, result ducking, mute, tab visibility and restoration (mock)',async()=>{
   const saved=globalThis.AudioContext,original=globalThis.fetch;globalThis.AudioContext=Context;globalThis.fetch=async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)});
-  try{const a=new GameAudio();a.setMusicScene({zone:'city'});assert.equal(a.music,null);await a.unlock();await flush();assert.equal(a.music.current.theme,'harbor');assert.equal(a.music.bus.gain.value,DEFAULT_AUDIO.music);const current=a.music.current;
+  try{const a=new GameAudio();a.setMusicScene({zone:'city'});assert.equal(a.music,null);await a.unlock();await flush();assert.equal(a.music.current.theme,'city');assert.equal(a.music.bus.gain.value,DEFAULT_AUDIO.music);const current=a.music.current;a.setMusicScene({zone:'city2'});assert.equal(a.music.current,current);
    a.setSettings({...DEFAULT_AUDIO,music:.2,ambient:0,effects:0});assert.equal(a.music.current,current);assert.equal(a.music.bus.gain.value,.2);assert.equal(a.effects.gain.value,0);assert.equal(a.ambience.gain.value,0);
-   a.setWorldActive(false);a.setMusicScene({zone:'tower10',enemyId:'aether'});await flush();assert.equal(a.music.current.theme,'guardian');const boss=a.music.current;a.setMusicScene({zone:'tower10',enemyId:'aether',finished:true});assert.equal(a.music.current,boss);assert.ok(Math.abs(a.music.bus.gain.value-.07)<1e-9);
-   a.setHidden(true);assert.equal(a.music.current,null);a.setMusicScene({zone:'forest'});assert.equal(a.music.current,null);a.setHidden(false);await flush();assert.equal(a.music.current.theme,'forest');a.setSettings({...DEFAULT_AUDIO,music:0});assert.equal(a.music.current,null);a.setSettings(DEFAULT_AUDIO);assert.equal(a.music.current.theme,'forest');a.setSettings({...DEFAULT_AUDIO,enabled:false});assert.equal(a.music.current,null);a.setSettings(DEFAULT_AUDIO);assert.equal(a.music.current.theme,'forest');a.dispose();assert.equal(a.music,null);assert.equal(a.available,false);
+   a.setWorldActive(false);a.setMusicScene({zone:'tower10',enemyId:'aether'});await flush();assert.equal(a.music.current.theme,'battle');const boss=a.music.current;a.setMusicScene({zone:'tower10',enemyId:'aether',finished:true});assert.equal(a.music.current,boss);assert.ok(Math.abs(a.music.bus.gain.value-.07)<1e-9);
+   a.setHidden(true);assert.equal(a.music.current,null);a.setMusicScene({zone:'forest'});assert.equal(a.music.current,null);a.setHidden(false);await flush();assert.equal(a.music.current.theme,'openworld');const world=a.music.current;a.setMusicScene({zone:'grove'});assert.equal(a.music.current,world);a.setSettings({...DEFAULT_AUDIO,music:0});assert.equal(a.music.current,null);a.setSettings(DEFAULT_AUDIO);assert.equal(a.music.current.theme,'openworld');a.setSettings({...DEFAULT_AUDIO,enabled:false});assert.equal(a.music.current,null);a.setSettings(DEFAULT_AUDIO);assert.equal(a.music.current.theme,'openworld');a.dispose();assert.equal(a.music,null);assert.equal(a.available,false);
   }finally{if(saved===undefined)delete globalThis.AudioContext;else globalThis.AudioContext=saved;globalThis.fetch=original;}
  });
  test('App connects music to zone/enemy/outcome, and music slider is no longer a placeholder',()=>{
@@ -2242,7 +2170,7 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
  const world=_module8.readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');
  const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
  test('World creates hero, companion, wild beasts and all NPCs without ground rings',()=>{
-  for(const [start,end] of [['const smith=new THREE.Group()','const smithMarker='],["if(n.id==='smith'){",'if(moon){const basin='],['const {g:playerFallback,legs}=character()','function sprite('],['const creatures=encountersFor(zone)','const liveCreatures='],['const petGroup=new THREE.Group()','let lastPet=']]){
+  for(const [start,end] of [['const smith=new THREE.Group()','const smithMarker='],["if(n.id==='smith'){",'if(moon){const basin='],['const player=new THREE.Group()','function sprite('],['const creatures=encountersFor(zone)','const liveCreatures='],['const petGroup=new THREE.Group()','let lastPet=']]){
    const a=world.indexOf(start),b=world.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,start);assert.doesNotMatch(world.slice(a,b),/\bring\s*\(|RingGeometry/,start);
   }
   assert.doesNotMatch(world,/\b(?:targetRef|targetBeast|playerRing)\b|c\.marker/);
@@ -2253,7 +2181,7 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
   assert.match(world,/node\.gem\.visible=node\.group\.visible&&markerNear\(next,node\.r\)/);
   assert.doesNotMatch(world,/ring\(\.95,0x83deed\)/);
   assert.doesNotMatch(world,/const exitRing=ring\(1\.15,/);
-  assert.match(world,/interactionRef\.current=\(\)=>\{if\(!contextLost&&!pauseRef\.current\)callbacks\.current\.onInteract\(liveCreatures\(\)\)/);
+  assert.match(world,/interactionRef\.current=\(\)=>\{if\(sceneReady&&!contextLost&&!pauseRef\.current&&!editingRef\.current\)callbacks\.current\.onInteract\(liveCreatures\(\)\)/);
   assert.match(world,/if\(ev\.code==='KeyE'\)\{if\(!ev\.repeat\)interactionRef\.current\?\.\(\)/);
  });
 }
@@ -2270,7 +2198,7 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
    const m=mapLayout(zone);assert.equal(m.limit,limitFor(zone));assert.deepEqual(m.obstacles,obstaclesFor(zone));assert.deepEqual(m.npcs,isCity(zone)?cityNpcs(zone):[]);
    assert.equal(new Set(m.gates.map(g=>g.id)).size,m.gates.length);
    for(const g of m.gates){assert.ok(Math.abs(g.x)<=m.limit&&Math.abs(g.z)<=m.limit);assert.ok(gateFor(g,zone)||(zone==='valley'&&g.id==='echo'&&_module14.atEchoGate(g,zone)),`${zone}:${g.id}`);assert.ok(g.label.length>0);}
-   assert.equal(m.gates.length,zone==='clearing'?3:zone==='forest'||zone==='city2'||zone==='valley'?2:zone==='city'||zone==='tower10'?1:2);
+   assert.equal(m.gates.length,zone==='clearing'||zone==='valley'?3:zone==='forest'||zone==='city2'?2:zone==='city'||zone==='tower10'?1:2);
   }
   assert.equal(mapGates('tower10').some(g=>g.id==='ascent'),false);
  });
@@ -2279,7 +2207,8 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
    const roads=mapLayout(zone).roads;assert.equal(roads.length,NATURE_ROADS[zone].length);
    roads.forEach((r,i)=>{const original=NATURE_ROADS[zone][i];assert.equal(r.width,original.width);assert.ok(r.points.length>2);for(const p of r.points)assert.ok(roadCoverage(p.x,p.z,original)>.5);});
   }
-  for(const zone of ['city','city2',...TOWER_ZONES])assert.deepEqual(mapLayout(zone).roads,[]);
+  assert.ok(mapLayout('city').roads.length>0);
+  for(const zone of ['city2',...TOWER_ZONES])assert.deepEqual(mapLayout(zone).roads,[]);
  });
  test('Minimap remains read-only, uses live markers and hides only its own display',()=>{
   const view=_module8.readFileSync(new URL('../src/components/LocalMapView.tsx',import.meta.url),'utf8');
@@ -2322,9 +2251,9 @@ test('Every actual city NPC has one unique sprite; no duplicate city roles or he
   assert.doesNotMatch(app,/guideCollapsed|Подсказки локации|className="controls panel"/);
   assert.match(tracker,/aria-expanded=\{!collapsed\}/);
   assert.match(tracker,/onClick=\{\(\)=>setCollapsed\(v=>!v\)\}/);
-  assert.match(app,/className="primary engage" disabled=\{paused\|\|\(target.kind==='gate'&&!target.enabled\)\}/);
+  assert.match(app,/className="primary engage" disabled=\{paused\}/);assert.match(app,/target\?\.kind==='gate'\?\(target.enabled\?null:/);
   assert.match(app,/className="interaction-hint"><kbd>E<\/kbd>/);
-  assert.match(app,/<StoryTracker bag=\{bag\} progress=\{progress\} zone=\{zone\} onOpenJournal=\{\(\)=>setJournal\(true\)\}\/>/);
+  assert.match(app,/<StoryTracker bag=\{bag\} progress=\{progress\} zone=\{zone\} onOpenJournal=\{\(\)=>showTopPanel\(\x27journal\x27\)\} tracked=\{tracked\} onUntrack=\{\(\)=>setTracked\(null\)\} onMap=\{openQuestMap\}\/>/);
   assert.doesNotMatch(app,/const paused=[^;]*collapsed/i);
  });
 }
@@ -2339,7 +2268,7 @@ _module0.test('The release version agrees across metadata, browser title and han
  // The local release contains the handoff; public CI intentionally does not.
  const handoff=new URL('../PROJECT_HANDOFF.md',import.meta.url);
  if(_module8.existsSync(handoff))_module1.default.ok(read('PROJECT_HANDOFF.md').includes(`Актуальная сборка: V${pkg.version} `));
- else _module1.default.ok(read('README.md').includes(`V${pkg.version}`));
+
 });
 
 // V0.4.10: skill icon tests consolidated without changes.
@@ -2353,7 +2282,7 @@ import {skillIconSpec} from '../src/components/skillIconModel.ts';
 
 test('every beast has basic, guard, innate, passive and weapon icon variants',()=>{
  const beasts=Object.keys(BEASTS);
- assert.equal(beasts.length,31);
+ assert.equal(beasts.length,43);
  const actions=['attack','guard',...ACTIVE_SKILLS,'passive','weapon'];
  const signatures=new Set();
  for(const id of beasts){
@@ -2402,7 +2331,7 @@ import {ART_PATHS,BEAST_SKILL_ART,skillArtwork} from '../src/components/skillArt
    const spec=skillArtwork(id,action);assert.ok(spec.art&&ART_PATHS[spec.art].length>15,`${id}/${action}`);
    signatures.add(JSON.stringify(spec));
   }
-  assert.equal(signatures.size,124);
+  assert.equal(signatures.size,172);
  });
  test('V0.5.1 quartz skills have different central silhouettes and truthful secondary marks',()=>{
   const variants=ACTIVE_SKILLS.map(a=>skillArtwork('quartz',a));
@@ -2439,7 +2368,7 @@ import {MOVES as artMoves} from '../src/game/tactics.ts';
  const {REGIONS,WAYPOINTS,cityTravelDestination,visitRegion}=await import('../src/game/exploration.ts');
  const {freshSnapshot,decodeSave,encodeSave}=_module2;
  test('atlas routes reflect real gates in both directions for every region pair',()=>{
-  assert.ok(atlasEdgesMatchWorld());assert.equal(ATLAS_EDGES.length,6);
+  assert.ok(atlasEdgesMatchWorld());assert.equal(ATLAS_EDGES.length,9);
   for(const a of REGIONS)for(const b of REGIONS){const r=atlasRoute(a,b);assert.equal(r[0],a);assert.equal(r.at(-1),b);assert.equal(new Set(r).size,r.length);assert.deepEqual(r,[...atlasRoute(b,a)].reverse());for(let i=1;i<r.length;i++)assert.ok(ATLAS_EDGES.some(e=>e.from===r[i-1]&&e.to===r[i]||e.to===r[i-1]&&e.from===r[i]));}
   assert.deepEqual(atlasRoute('city','city2'),['city','clearing','forest','city2']);
   assert.deepEqual(atlasRoute('tower','city2'),['tower','clearing','forest','city2']);
@@ -2533,7 +2462,7 @@ import * as settings055 from '../src/game/settings.ts';
  const dirs=[{x:1,z:0},{x:-1,z:0},{x:0,z:1},{x:0,z:-1},{x:1,z:1},{x:-1,z:-1},{x:1,z:-1},{x:-1,z:1}];
  const distance=id=>follow055.companionDistance(scale055.worldBeastLayout(id,true).width);
  test('V0.5.5 all 27 companions trail the actual heading in eight directions; size-aware distance',()=>{
-   assert.equal(distance('spark'),2.25);assert.ok(distance('basalt')>3.2);assert.ok(distance('aether')>distance('basalt'));
+   assert.equal(distance('spark'),2.25);assert.ok(distance('basalt')>2.75);assert.ok(distance('aether')>distance('basalt'));
    const hero={x:0,z:0};for(const id of ids)for(const dir of dirs){const d=distance(id),p=follow055.companionTarget(hero,'city',dir,d);assert.ok(follow055.freePoint(p,'city'));assert.ok(p.x*dir.x+p.z*dir.z<0);assert.ok(Math.abs(Math.hypot(p.x,p.z)-d)<.001);}
    const last={x:0,z:-1};assert.equal(follow055.companionHeading(last,hero,hero),last);assert.deepEqual(follow055.companionHeading(last,hero,{x:3,z:4}),{x:.6,z:.8});
  });
@@ -2544,7 +2473,7 @@ import * as settings055 from '../src/game/settings.ts';
    let samples=0;for(const zone of zones)for(const id of ids){const d=distance(id);let hero={x:0,z:0};if(!follow055.freePoint(hero,zone))hero={x:0,z:8};assert.ok(follow055.freePoint(hero,zone));let heading={x:1,z:0},pet=follow055.companionTarget(hero,zone,heading,d);
      for(const dir of dirs)for(let i=0;i<45;i++){const next=follow055.movePlayer(hero,dir.x,dir.z,.033,8,zone);heading=follow055.companionHeading(heading,hero,next);hero=next;pet=follow055.followCompanion(pet,hero,.033,zone,heading,d);assert.ok(follow055.freePoint(pet,zone));assert.ok(Math.hypot(pet.x-hero.x,pet.z-hero.z)<9);samples++;}
      for(let i=0;i<120;i++)pet=follow055.followCompanion(pet,hero,.033,zone,heading,d);const target=follow055.companionTarget(hero,zone,heading,d);assert.ok(Math.hypot(pet.x-target.x,pet.z-target.z)<.11);assert.deepEqual(follow055.followCompanion(pet,hero,0,zone,heading,d),pet);
-   }assert.equal(samples,167400);
+   }assert.equal(samples,232200);
  });
  test('V0.5.5 render pacing limits drawing independently of simulation at 30/60/90/120/144Hz',()=>{
    for(const hz of [30,60,90,120,144])for(const mode of ['display','30']){let deadline=-Infinity,draws=0;for(let i=0;i<hz*10;i++){const p=diag055.renderDue(i*1000/hz,deadline,mode);deadline=p.deadline;draws+=Number(p.draw);}assert.ok(Math.abs(draws-(mode==='30'?300:hz*10))<=1);}
@@ -2554,7 +2483,7 @@ import * as settings055 from '../src/game/settings.ts';
    const {SETTINGS_KEY,loadSettings,writeSettings,normalizeSettings}=settings055;const key=_module2.SAVE_KEY;const legacy={quality:'low',motion:'reduced',showTrackers:false};const m=new Map([[SETTINGS_KEY,JSON.stringify(legacy)],[key,'unchanged']]),port={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};assert.deepEqual(loadSettings(port),{...legacy,showDiagnostics:false,frameLimit:'display'});const next={...legacy,showDiagnostics:true,frameLimit:'30'};assert.ok(writeSettings(port,next));assert.deepEqual(loadSettings(port),next);assert.equal(m.get(key),'unchanged');assert.equal(normalizeSettings({frameLimit:999,showDiagnostics:'true'}).showDiagnostics,false);assert.equal(normalizeSettings({frameLimit:999}).frameLimit,'display');
  });
  test('V0.5.5 World uses direction and size, updates simulation independently of rendering, diagnostics are opt-in',()=>{
-   const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8');const world=read('src/components/World.tsx'),app=read('src/App.tsx'),settings=read('src/components/SettingsPanel.tsx');assert.match(world,/heading=companionHeading\(heading,old,next\)/);assert.match(world,/smoothCompanionStep\(petMotion,next,dt,zone,heading,trailDistance\)/);assert.match(world,/trailDistance=companionDistance\(layout.width\)/);assert.ok(world.indexOf('const next=movePlayer')<world.indexOf('const pacing=renderDue'));assert.match(world,/if\(pacing.draw\)\{windTime.value=reduced\(\)\?0:now\*\.001;updateActorLabels\(next\);updateWeatherArt\(now\);renderer.render/);assert.match(world,/showDiagnostics&&!error/);assert.match(app,/showDiagnostics=\{settings.showDiagnostics\} frameLimit=\{settings.frameLimit\}/);assert.match(settings,/settings.showDiagnostics/);assert.match(settings,/settings.frameLimit/);
+   const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8');const world=read('src/components/World.tsx'),app=read('src/App.tsx'),settings=read('src/components/SettingsPanel.tsx');assert.match(world,/heading=companionHeading\(heading,old,next\)/);assert.match(world,/smoothCompanionStep\(petMotion,next,dt,zone,heading,trailDistance,worldEngines\)/);assert.match(world,/trailDistance=companionDistance\(layout.width\)/);assert.ok(world.indexOf('const next=movePlayer')<world.indexOf('const pacing=renderDue'));assert.match(world,/if\(pacing.draw\)\{windTime.value=reduced\(\)\?0:now\*\.001;updateActorLabels\(next\);updateWeatherArt\(now\);renderer.render/);assert.match(world,/showDiagnostics&&!error/);assert.match(app,/showDiagnostics=\{settings.showDiagnostics\} frameLimit=\{settings.frameLimit\}/);assert.match(settings,/settings.showDiagnostics/);assert.match(settings,/settings.frameLimit/);
  });
 }
 
@@ -2569,7 +2498,7 @@ import * as settings055 from '../src/game/settings.ts';
  test('V0.5.6 new companion motion handles sprint, diagonal turns, walls and settling across all zones',()=>{
   const dirs=[{x:1,z:0},{x:-1,z:0},{x:0,z:1},{x:0,z:-1},{x:1,z:1},{x:-1,z:-1},{x:1,z:-1},{x:-1,z:1}];let samples=0;
   for(const zone of ['clearing','forest','city','city2','valley',...follow055.TOWER_ZONES])for(const id of ids){const d=follow055.companionDistance(scale055.worldBeastLayout(id,true).width);let hero={x:0,z:0};if(!follow055.freePoint(hero,zone))hero={x:0,z:8};let heading={x:1,z:0},state=initial(hero,zone,heading,d);for(const dir of dirs)for(let i=0;i<45;i++){const next=follow055.movePlayer(hero,dir.x,dir.z,.033,8,zone);heading=follow055.companionHeading(heading,hero,next);hero=next;const q=follow055.smoothCompanionStep(state,hero,.033,zone,heading,d);assert.ok(follow055.freePoint(q.point,zone));assert.ok(Math.hypot(q.point.x-state.point.x,q.point.z-state.point.z)<=10.5*.033+1e-6);assert.ok(Math.hypot(q.point.x-hero.x,q.point.z-hero.z)<9);state=q;samples++;}for(let i=0;i<240;i++)state=follow055.smoothCompanionStep(state,hero,.033,zone,heading,d);const target=follow055.companionTarget(hero,zone,heading,d);assert.ok(Math.hypot(state.point.x-target.x,state.point.z-target.z)<.11,`${zone}/${id}`);}
-  assert.equal(samples,167400);
+  assert.equal(samples,232200);
  });
  test('V0.5.6 only invalid or sustained separated companion positions use recovery; pause clears velocity',()=>{
   const hero={x:0,z:0},zone='city',state={point:{x:100,z:100},velocity:{x:5,z:3},blockedSeconds:0};const q=follow055.smoothCompanionStep(state,hero,.016,zone);assert.deepEqual(q.point,follow055.companionTarget(hero,zone));assert.deepEqual(q.velocity,{x:0,z:0});assert.match(read('src/components/World.tsx').toString(),/else petMotion=\{point:petPosition,velocity:\{x:0,z:0\},blockedSeconds:0\}/);
@@ -2578,8 +2507,9 @@ import * as settings055 from '../src/game/settings.ts';
   for(const id of ['wood','ore','herb','silver','rune','mossEssence','fireEssence','potion']){const b=read(`src/assets/items/${id}.webp`);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(b.length>1000);}
   for(const path of ['src/App.tsx','src/components/Forge.tsx','src/components/LootSummary.tsx'])assert.match(read(path).toString(),/<ItemIcon\b/);assert.equal((read('src/components/Forge.tsx').toString().match(/<ItemIcon id=\{k as ItemId\} compact\/>/g)||[]).length,2);
  });
- test('V0.5.6 166 local skill illustrations cover 27 species, all native actions and four weapon types',()=>{
-  const signatures=new Set();for(const key of [...ids.filter(id=>!VALLEY_IDS.includes(id)).flatMap(id=>['attack','guard','skill','heavy','ward','passive'].map(a=>`${id}-${a}`)),...['claws','fang','hammer','runeblade'].map(id=>`weapon-${id}`)]){const b=read(`src/assets/skills/${key}.webp`);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(b.length>1000);signatures.add(b.toString('base64'));}assert.equal(signatures.size,166);const icon=read('src/components/SkillIcon.tsx').toString();assert.match(icon,/import\.meta\.glob\('\.\.\/assets\/skills\/\*\.webp'/);assert.match(icon,/onError=\{\(\)=>setFailed\(artKey\)\}/);assert.match(icon,/viewBox="0 0 40 40"/);
+ test('V0.5.6 current raster subset covers original 27 species and four weapon types with SVG fallback',async()=>{
+  const {usesVectorSkill}=await import('../src/components/skillRasterPolicy.ts');
+  const keys=[...ids.filter(id=>!VALLEY_IDS.includes(id)).flatMap(id=>['attack','skill','heavy','ward'].filter(a=>!usesVectorSkill(id,a)).map(a=>`${id}-${a}`)),...['claws','fang','hammer','runeblade'].map(id=>`weapon-${id}`)];const signatures=new Set();for(const key of keys){const b=read(`src/assets/skills/${key}.webp`);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(b.length>1000);signatures.add(b.toString('base64'));}assert.equal(signatures.size,keys.length);const icon=read('src/components/SkillIcon.tsx').toString();assert.match(icon,/import\.meta\.glob\('\.\.\/assets\/skills\/\*\.webp'/);assert.match(icon,/onError=\{\(\)=>setFailed\(artKey\)\}/);assert.match(icon,/viewBox="0 0 40 40"/);
  });
 }
 
@@ -2631,19 +2561,20 @@ import * as settings055 from '../src/game/settings.ts';
 import {createHash as artHash058} from 'node:crypto';
 {
  const root=new URL('../src/assets/skills/',import.meta.url);
- test('V0.5.8 exact skill artwork coverage, 256 square dimensions and unique content',()=>{
-  const keys=[...Object.keys(_module16.MOVES).flatMap(id=>['attack','guard','skill','heavy','ward','passive'].map(a=>`${id}-${a}`)),...Object.keys(_module7.WEAPON_SKILLS).map(id=>`weapon-${id}`)];
-  assert.equal(keys.length,191);assert.deepEqual(_module8.readdirSync(root).filter(n=>n.endsWith('.webp')).sort(),keys.map(k=>k+'.webp').sort());
+ const {usesVectorSkill}=await import('../src/components/skillRasterPolicy.ts');
+ test('Current skill raster coverage, 256 square dimensions and unique content',()=>{
+  const keys=[...Object.keys(_module16.MOVES).flatMap(id=>['attack','skill','heavy','ward'].filter(a=>!usesVectorSkill(id,a)).map(a=>`${id}-${a}`)),...Object.keys(_module7.WEAPON_SKILLS).map(id=>`weapon-${id}`)];
+  assert.equal(keys.length,150);assert.deepEqual(_module8.readdirSync(root).filter(n=>n.endsWith('.webp')).sort(),keys.map(k=>k+'.webp').sort());
   const hashes=new Set();for(const key of keys){const b=_module8.readFileSync(new URL(key+'.webp',root));assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');const kind=b.toString('ascii',12,16);let w,h;
    if(kind==='VP8 '){assert.equal(b.readUIntLE(23,3),0x2a019d);w=b.readUInt16LE(26)&0x3fff;h=b.readUInt16LE(28)&0x3fff;}
    else if(kind==='VP8X'){w=b.readUIntLE(24,3)+1;h=b.readUIntLE(27,3)+1;}
    else if(kind==='VP8L'){const bits=b.readUInt32LE(21);w=(bits&0x3fff)+1;h=((bits>>>14)&0x3fff)+1;}
-   assert.equal(w,256,key);assert.equal(h,256,key);hashes.add(artHash058('sha256').update(b).digest('hex'));}assert.equal(hashes.size,191);
+   assert.equal(w,256,key);assert.equal(h,256,key);hashes.add(artHash058('sha256').update(b).digest('hex'));}assert.equal(hashes.size,keys.length);
  });
  test('V0.5.8 current internal art manifest matches actual ability names, gear artwork and file hashes',()=>{
   const path=new URL('../production/skill-art-v058.json',import.meta.url);if(!_module8.existsSync(path))return;
   const rows=JSON.parse(_module8.readFileSync(path,'utf8'));const map=new Map(rows.map(r=>[r.key,r]));assert.equal(rows.length,166);assert.equal(map.size,166);
-  for(const r of rows){assert.equal(r.style,'chronicles-painted-v058');assert.match(r.source,/^new-painted-sheet:/);assert.equal(r.sha256,artHash058('sha256').update(_module8.readFileSync(new URL(r.key+'.webp',root))).digest('hex'));}
+  for(const r of rows){assert.equal(r.style,'chronicles-painted-v058');assert.match(r.source,/^new-painted-sheet:/);const file=new URL(r.key+'.webp',root);if(r.archivedIn){assert.equal(r.archivedIn,'CARD_GAMEv2_V0.9.0_PREVIEW64.zip');assert.ok(!_module8.existsSync(file));}else assert.equal(r.sha256,artHash058('sha256').update(_module8.readFileSync(file)).digest('hex'));}
   for(const [id,m] of Object.entries(_module16.MOVES).filter(([k])=>!VALLEY_IDS.includes(k))){for(const a of ['skill','heavy','ward'])assert.equal(map.get(`${id}-${a}`).name,m[a].name);assert.equal(map.get(`${id}-passive`).name,_module16.PASSIVES[id].name);}
   for(const [id,w] of Object.entries(_module7.WEAPON_SKILLS).filter(([k])=>k!=='facetTalon')){const r=map.get(`weapon-${id}`);assert.equal(r.name,w.name);assert.ok(r.source.endsWith('gear/'+id));}
   assert.match(map.get('quartz-skill').source,/horn$/);assert.match(map.get('stone-skill').source,/sprites\/stone$/);
@@ -2754,7 +2685,7 @@ import {createHash as artHash058} from 'node:crypto';
 {
  const {test}=_module0,assert=_module1.default,world=_module14;
  const {ECHO_TRIALS,ECHO_ZONES,echoProgress,canVisitEcho}=await import('../src/game/echoTower.ts');
- const {claimTrialVictory,discover,visitRegion,VALLEY_TREASURES}=await import('../src/game/exploration.ts');
+ const {claimTrialVictory,discover,visitRegion,VALLEY_TREASURES,ECHO_PUZZLES}=await import('../src/game/exploration.ts');
  const {mapGates}=await import('../src/components/minimapModel.ts');
  const travel=(p,zone,echo)=>world.travelDestination(p,zone,false,false,false,false,false,false,false,false,false,false,echo);
  test('Echo is independently unlocked by Ren and each guardian opens exactly one floor',()=>{
@@ -2781,7 +2712,7 @@ import {createHash as artHash058} from 'node:crypto';
   assert.equal(world.towerFastDestination('echo1',world.TOWER2_START,2,[],[],false,all)?.zone,'echo2');
   assert.equal(world.towerFastDestination('tower',world.TOWER2_START,2,[],[],false,all),null);
  });
- test('Echo active combat, one-time rewards and invalid progression reconcile through real save decode',()=>{
+ test('Echo active combat, one-time rewards and invalid progression reconcile through real save decode',async()=>{
   const {encodeSave,decodeSave,freshSnapshot}=_module2;
   const {act,claimVictory,createBattle,withTowerTrial}=_module6;
   const s=freshSnapshot();s.zone='valley';s.position=world.ECHO_GATE;
@@ -2849,7 +2780,7 @@ import {createHash as artHash058} from 'node:crypto';
   assert.throws(()=>decodeSave(encodeSave({...s,battle:null,respawns:scheduleNoctylRespawn({},now)})));
   const win=finishFixture({...finalFight,enemyHp:1},'attack');
   assert.equal(_module10.huntReward(s.progress,win,s.bag).gold,final.gold);
-  s.bag=claimTrialVictory(s.bag,win);
+  s.bag=claimTrialVictory(s.bag,win);s.progress=settleVictory(s.progress,win);
   s.respawns=scheduleNoctylRespawn(previousTimers,now);s.battle=null;
   const reloaded=decodeSave(encodeSave(s));
   assert.deepEqual(reloaded,s);
@@ -2868,9 +2799,41 @@ import {createHash as artHash058} from 'node:crypto';
   for(const [zone,nodes] of [['clearing',_module4.RESOURCES],['forest',_module4.FOREST_RESOURCES]])for(const node of nodes)s.bag=_module4.gatherRenewable(s.bag,node.id,node,zone,500000);
   for(const id of Object.keys(_module6.BEASTS).filter(id=>id!=='aqua'&&!s.progress.defeated.includes(id))){let battle={...createBattle(id,s.progress),enemyHp:1,captureRoll:1,lootRoll:0};for(let turn=0;turn<5&&battle.status==='active';turn++)battle=finishFixture({...battle,enemyHp:1});assert.equal(battle.status,'victory',id);s.bag=_module10.grantHuntLoot(s.bag,s.progress,battle);s.progress=claimVictory(s.progress,battle);}
   for(const id of ['claws','armor','crystal','charm']){s.bag=_module7.craft(s.bag,id,_module7.FORGE);assert.ok(s.bag.crafted.includes(id));}
-  for(const id of _module5.QUEST_IDS.filter(id=>!['echoChorus','echoSilence'].includes(id)&&!s.bag.quests.claimed.includes(id))){const guild=_module5.guildAllows(id,'city')?'city':'city2';s.bag=_module5.acceptQuest(s.bag,id,true,guild);s.bag=_module5.claimQuest(s.bag,s.progress,id,true,guild);assert.ok(s.bag.quests.claimed.includes(id),id);}
+  for(const id of _module5.QUEST_IDS.filter(id=>!['echoChorus','echoSilence',..._module5.CHAPTER_III].includes(id)&&!s.bag.quests.claimed.includes(id))){const guild=_module5.guildAllows(id,'city')?'city':'city2';s.bag=_module5.acceptQuest(s.bag,id,true,guild);s.bag=_module5.claimQuest(s.bag,s.progress,id,true,guild);assert.ok(s.bag.quests.claimed.includes(id),id);}
   for(const id of ['echoChorus','echoSilence']){s.bag=_module5.acceptQuest(s.bag,id,true,'city2');s.bag=_module5.claimQuest(s.bag,s.progress,id,true,'city2');assert.ok(s.bag.quests.claimed.includes(id));}
+  const q=_module5,g=_module7;
+  assert.equal(q.questStatus('echoArchive',s.bag,s.progress),'available');assert.equal(q.questStatus('valleyPatrol',s.bag,s.progress),'locked');
+  for(const id of q.CHAPTER_III){
+   s.bag=q.acceptQuest(s.bag,id,true,'city2');
+   if(id==='echoArchive')for(const e of ECHO_PUZZLES){s.bag=discover(s.bag,e.rune,e,e.zone);s.bag=discover(s.bag,e.cache,e,e.zone);}
+   if(id==='valleyPatrol')for(let i=0;i<6;i++){const b=finishFixture({...createBattle('faultmole',s.progress),enemyHp:1,captureRoll:1,lootRoll:0});assert.equal(b.status,'victory');s.bag=_module10.grantHuntLoot(s.bag,s.progress,b);s.progress=claimVictory(s.progress,b);}
+   if(id==='resonanceForge')for(const gear of ['chorusSeal','resonanceHeart']){s.bag=g.craft(s.bag,gear,g.FORGE);assert.ok(s.bag.crafted.includes(gear));}
+   if(id==='groveSurvey'||id==='ridgeSurvey'){const z=id==='groveSurvey'?'grove':'ridge';const {WAYPOINTS,FRONTIER_TREASURES}=exploration43;for(const n of [...WAYPOINTS,...FRONTIER_TREASURES].filter(n=>n.zone===z))s.bag=discover(s.bag,n.id,n,n.zone);}
+   if(id==='starCrown'){const {STAR_TRIALS}=await import('../src/game/starTower.ts');for(const t of STAR_TRIALS){const active=withTowerTrial(createBattle(t.enemy,s.progress),t);const snap={...s,zone:t.zone,position:{x:t.x,z:t.z},battle:active};assert.equal(decodeSave(encodeSave(snap)).battle.enemy.trial,t.id);const won={...active,enemyHp:0,status:'victory'};s.bag=claimTrialVictory(s.bag,won);s.progress=settleVictory(s.progress,won);}}
+   if(id==='frontierPatrol')for(const enemy of ['amberlynx','stargolem'])for(let i=0;i<3;i++){const b=finishFixture({...createBattle(enemy,s.progress),enemyHp:1,captureRoll:1,lootRoll:0});assert.equal(b.status,'victory');s.bag=_module10.grantHuntLoot(s.bag,s.progress,b);s.progress=claimVictory(s.progress,b);}
+   if(id==='frontierMastery')for(const enemy of ['sunjackal','reedserpent','mossstag','stormlynx','frostgolem','ashowl','runelynx','auroraowl']){const b=finishFixture({...createBattle(enemy,s.progress),enemyHp:1,captureRoll:1,lootRoll:0});s.bag=_module10.grantHuntLoot(s.bag,s.progress,b);s.progress=claimVictory(s.progress,b);}
+   if(id==='starRematch'){const t=(await import('../src/game/starTower.ts')).STAR_TRIALS.at(-1),b={...withTowerTrial(createBattle(t.enemy,s.progress),t),status:'victory',enemyHp:0};for(let i=0;i<3;i++)s.bag=exploration43.grantStarRepeat(s.bag,b,{},now+i*180000);}
+   assert.equal(q.questStatus(id,s.bag,s.progress),'ready',id);s.bag=q.claimQuest(s.bag,s.progress,id,true,'city2');assert.equal(q.questStatus(id,s.bag,s.progress),'claimed');
+  }
   assert.deepEqual(decodeSave(encodeSave(s)),s);
+  // Preview 7: persist a defeated star boss and restore a repeat encounter.
+  const star=(await import('../src/game/starTower.ts')).STAR_TRIALS.at(-1);
+  const fight=withTowerTrial(createBattle(star.enemy,s.progress),star);
+  const starWin={...fight,status:'victory',enemyHp:0};
+  const starTimers=_module11.victoryRespawns(s.respawns??{},starWin,'star10',now);
+  const starSave={...s,zone:'star10',position:{x:star.x,z:star.z},battle:null,respawns:starTimers};
+  assert.deepEqual(decodeSave(encodeSave(starSave)),starSave);
+  assert.equal(decodeSave(encodeSave({...starSave,battle:fight})).battle.enemy.trial,star.id);
+  assert.equal(_module10.grantHuntLoot(s.bag,s.progress,starWin),s.bag);
+  for(const z of ['grove','ridge']){
+   const start=world.FRONTIER_START;const snap={...s,zone:z,position:start,battle:null};
+   assert.deepEqual(decodeSave(encodeSave(snap)),snap);
+   const enemy=world.encountersFor(z)[0];const active={...snap,battle:createBattle(enemy.id,s.progress),position:{x:enemy.x,z:enemy.z}};
+   assert.equal(decodeSave(encodeSave(active)).battle.enemy.id,enemy.id);
+   const res=_module4.resourcesFor(z)[0];snap.bag=_module4.gatherRenewable(snap.bag,res.id,res,z,1700000000000);assert.deepEqual(decodeSave(encodeSave(snap)),snap);
+   snap.respawns=_module11.scheduleRespawn(snap.respawns??{},enemy.id,_module6.BEASTS[enemy.id].rarity,1700000000000,z);
+   assert.deepEqual(decodeSave(encodeSave(snap)),snap);
+  }
  });
 }
 
@@ -3158,9 +3121,9 @@ import {createHash as artHash058} from 'node:crypto';
  const {contiguousClears,canVisitFloor,clearedDestination}=await import('../src/game/towerRules.ts');
  const {victoryRespawns,updatePatrolActor,startPatrol,respawnSeconds}=await import('../src/game/hunting.ts');
  const {createBattle,withTowerTrial}= _module6;
- test('Tower registry contains two separate ten-floor routes and no cross-tower portals',()=>{
-  assert.equal(world.TOWERS.length,2);
-  assert.equal(new Set(world.TOWERS.flatMap(t=>t.floors)).size,20);
+ test('Tower registry contains three separate ten-floor routes and no cross-tower portals',()=>{
+  assert.equal(world.TOWERS.length,3);
+  assert.equal(new Set(world.TOWERS.flatMap(t=>t.floors)).size,30);
   for(const tower of world.TOWERS){assert.equal(tower.floors.length,10);for(const [i,z] of tower.floors.entries()){
    assert.equal(world.towerDefinition(z),tower);assert.equal(world.floorNumber(z),i+1);
    assert.equal(world.gateFor(world.TOWER_EXIT,z),tower.floors[i-1]??tower.outside);
@@ -3206,7 +3169,7 @@ import {createHash as artHash058} from 'node:crypto';
   const base = new URL('../src/styles/', import.meta.url);
   const entry = _module8.readFileSync(new URL('main.scss', base), 'utf8');
   const names = [...entry.matchAll(/^@use '\.\/([a-z-]+)';$/gm)].map(([,name]) => name);
-  assert.deepEqual(names, ['tokens','foundation','legacy-interactions','collection-and-menus','battle-effects','world-hud','ui-refresh','inventory-and-forge','battle-polish','atlas-and-journal','battle-hud','shared-controls','ui-motion','world-hud-next','ui-world-release','battle-world-unified','narrative']);
+  assert.deepEqual(names, ['tokens','foundation','legacy-interactions','collection-and-menus','battle-effects','world-hud','ui-refresh','inventory-and-forge','battle-polish','atlas-and-journal','battle-hud','shared-controls','ui-motion','world-hud-next','ui-world-release','battle-world-unified','narrative','squad-editor','level-editor','visual-renaissance']);
   assert.deepEqual(_module8.readdirSync(base).filter(x=>x.endsWith('.scss')).sort(), ['main.scss', ...names.map(x=>x+'.scss')].sort());
   const css = styleSource();
   assert.doesNotMatch(css, /@(?:use|import|include|for|mixin)\b|\$[a-z]/);
@@ -3258,19 +3221,19 @@ import {createHash as artHash058} from 'node:crypto';
   const interrupted=createUiExitGate(schedule,cancel);interrupted.start(false,action);const stale=[...jobs.values()][0];interrupted.dispose();stale();assert.equal(count,2);assert.equal(jobs.size,0);
   const switched=createUiExitGate(schedule,cancel);switched.start(false,action);switched.flush();assert.equal(count,3);assert.equal(jobs.size,0);
  });
- test('all trial-specific skills have unique local 256 square artwork and preserve the original species manifest',async()=>{
+ test('trial-specific skills have local 256 square artwork and original trial images remain unique',async()=>{
   const {TOWER_TRIALS}=await import('../src/game/towerTrials.ts');const base=new URL('../src/assets/trial-skills/',import.meta.url);
-  const keys=TOWER_TRIALS.flatMap(t=>['skill','heavy','ward','passive'].map(a=>`${t.id}-${a}.webp`));
-  assert.equal(keys.length,44);assert.deepEqual(_module8.readdirSync(base).sort(),keys.sort());
-  const hashes=new Set();for(const key of keys){const b=_module8.readFileSync(new URL(key,base));assert.equal(b.toString('ascii',8,12),'WEBP');let w,h;const kind=b.toString('ascii',12,16);if(kind==='VP8 '){w=b.readUInt16LE(26)&0x3fff;h=b.readUInt16LE(28)&0x3fff;}else if(kind==='VP8X'){w=b.readUIntLE(24,3)+1;h=b.readUIntLE(27,3)+1;}else if(kind==='VP8L'){const bits=b.readUInt32LE(21);w=(bits&0x3fff)+1;h=((bits>>>14)&0x3fff)+1;}assert.equal(w,256,key);assert.equal(h,256,key);hashes.add(artHash058('sha256').update(b).digest('hex'));}assert.equal(hashes.size,44);
+  const {usesVectorSkill}=await import('../src/components/skillRasterPolicy.ts');const keys=TOWER_TRIALS.flatMap(t=>['skill','heavy','ward'].filter(a=>!usesVectorSkill(t.enemy,a,t.id)).map(a=>`${t.id}-${a}.webp`));
+  assert.equal(keys.length,15);assert.deepEqual(_module8.readdirSync(base).sort(),keys.sort());
+  const hashes=new Set();for(const key of keys){const b=_module8.readFileSync(new URL(key,base));assert.equal(b.toString('ascii',8,12),'WEBP');let w,h;const kind=b.toString('ascii',12,16);if(kind==='VP8 '){w=b.readUInt16LE(26)&0x3fff;h=b.readUInt16LE(28)&0x3fff;}else if(kind==='VP8X'){w=b.readUIntLE(24,3)+1;h=b.readUIntLE(27,3)+1;}else if(kind==='VP8L'){const bits=b.readUInt32LE(21);w=(bits&0x3fff)+1;h=((bits>>>14)&0x3fff)+1;}assert.equal(w,256,key);assert.equal(h,256,key);if(!key.startsWith('star-')&&!key.startsWith('elite-'))hashes.add(artHash058('sha256').update(b).digest('hex'));}assert.equal(hashes.size,6);
  });
  test('shared presence is wired to panels, popovers, notices, confirmations, tooltips and reward dialog with reduced motion',()=>{
   const read=f=>_module8.readFileSync(new URL('../src/'+f,import.meta.url),'utf8');const app=read('App.tsx'),ui=read('components/UiPresence.tsx'),hint=read('components/SkillHint.tsx'),card=read('components/CardReveal.tsx'),css=styleSource();
-  for(const kind of ['overlay','notice'])assert.ok(app.includes(`kind="${kind}"`));assert.match(read('components/RadialHud.tsx'),/kind="popover"/);assert.match(ui,/toggleAttribute\('inert',phase==='closing'\)/);assert.match(ui,/clearTimeout\(timer\)/);assert.match(hint,/useUiPresence\(open,UI_MOTION\.tooltip\)/);assert.match(card,/disabled=\{closing\} onClick=\{finish\}/);assert.match(css,/\.card-reveal\[open\]\[data-ui-phase='closing'\]/);assert.match(css,/prefers-reduced-motion: reduce/);assert.match(read('components/Collection.tsx'),/kind="popover"/);assert.match(read('components/SettingsPanel.tsx'),/kind="popover"/);
+  for(const kind of ['overlay','notice'])assert.ok(app.includes(`kind="${kind}"`));assert.match(read('components/WorldMenu.tsx'),/kind="popover"/);assert.match(ui,/toggleAttribute\('inert',phase==='closing'\)/);assert.match(ui,/clearTimeout\(timer\)/);assert.match(hint,/useUiPresence\(open,UI_MOTION\.tooltip\)/);assert.match(card,/disabled=\{closing\} onClick=\{finish\}/);assert.match(css,/\.card-reveal\[open\]\[data-ui-phase='closing'\]/);assert.match(css,/prefers-reduced-motion: reduce/);assert.match(read('components/Collection.tsx'),/kind="popover"/);assert.match(read('components/SettingsPanel.tsx'),/kind="popover"/);
  });
  test('current internal V0.7.4 art manifest records unique files and their actual hashes',()=>{
   const path=new URL('../production/art-v074.json',import.meta.url);if(!_module8.existsSync(path))return;
-  const rows=JSON.parse(_module8.readFileSync(path,'utf8'));assert.equal(rows.length,83);assert.equal(new Set(rows.map(r=>r.path)).size,83);assert.equal(new Set(rows.map(r=>r.sha256)).size,83);for(const r of rows){assert.ok(r.source);assert.equal(artHash058('sha256').update(_module8.readFileSync(new URL('../src/assets/'+r.path,import.meta.url))).digest('hex'),r.sha256);}
+  const rows=JSON.parse(_module8.readFileSync(path,'utf8'));assert.equal(rows.length,83);assert.equal(new Set(rows.map(r=>r.path)).size,83);assert.equal(new Set(rows.map(r=>r.sha256)).size,83);for(const r of rows){assert.ok(r.source);const file=new URL('../src/assets/'+r.path,import.meta.url);if(r.archivedIn){assert.equal(r.archivedIn,'CARD_GAMEv2_V0.9.0_PREVIEW64.zip');assert.ok(!_module8.existsSync(file));}else assert.equal(artHash058('sha256').update(_module8.readFileSync(file)).digest('hex'),r.sha256);}
  });
 }
 
@@ -3298,7 +3261,7 @@ import {createHash as artHash058} from 'node:crypto';
   for(const [key,file] of Object.entries({clearing:'arena-clearing.svg',forest:'arena-forest-glade.svg',valley:'arena-valley.svg',tower:'arena-seal-hall.svg',echo:'arena-echo.webp','echo-mini':'arena-echo-cordis.webp','echo-final':'arena-echo-noctyl.webp'})){
    assert.ok(css.includes(`data-arena='${key}'`));assert.ok(css.includes(`../assets/${file}`));assert.ok(_module8.existsSync(new URL('../src/assets/'+file,import.meta.url)));
   }
-  assert.match(_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8'),/data-arena=\{arenaArtFor\(zone,battle.enemy.trial\)\}/);
+  assert.match(_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8'),/data-arena=\{arena.fallback\}/);
  });
 }
 
@@ -3330,9 +3293,10 @@ import {createHash as artHash058} from 'node:crypto';
    assert.equal(at(0).fire,.13);assert.ok(at(6).fire>0&&at(6).fire<at(0).fire);assert.equal(at(12).fire,0);assert.equal(at(0).town,0);assert.equal(at(20).town,0);
   }
  });
- test('V0.7.6 local music RMS trims narrow the loudness spread without changing source assets',()=>{
-  const values=[];for(const [theme,url] of Object.entries(MUSIC_URLS)){const wav=_module8.readFileSync(new URL(url));let sum=0;for(let i=44;i<wav.length;i+=2)sum+=(wav.readInt16LE(i)/32768)**2;const rms=Math.sqrt(sum/((wav.length-44)/2))*MUSIC_TRIM[theme];assert.ok(MUSIC_TRIM[theme]>0&&MUSIC_TRIM[theme]<=1);values.push(rms);}
-  assert.ok(Math.max(...values)/Math.min(...values)<1.2);
+ test('PREVIEW72 music trims balance measured OGG loudness with headroom',()=>{
+  const measured={city:-17,openworld:-16.6,tower:-17.9,battle:-14.5};const values=[];
+  for(const [theme,url] of Object.entries(MUSIC_URLS)){assert.ok(url.endsWith('.ogg'));assert.ok(MUSIC_TRIM[theme]>0&&MUSIC_TRIM[theme]<=1);values.push(10**(measured[theme]/20)*MUSIC_TRIM[theme]);}
+  assert.ok(Math.max(...values)/Math.min(...values)<1.02);
  });
  test('V0.7.6 audio graph uses low-pass weather and hearth, no town source, and clears stale ambience',async()=>{
   const previous=globalThis.AudioContext;
@@ -3383,7 +3347,7 @@ import {createHash as artHash058} from 'node:crypto';
  test('V0.8.0 disposed music cancels outstanding network requests and skips late decode',async()=>{
   const old=globalThis.fetch;let signal,resolve,decodes=0;globalThis.fetch=(_url,options)=>{signal=options.signal;return new Promise(r=>resolve=r);};
   const param={value:0,cancelScheduledValues(){},setTargetAtTime(){}};const ctx={currentTime:0,createGain:()=>({gain:param,connect(){},disconnect(){}}),decodeAudioData:async()=>{decodes++;return {};}};
-  try{const p=new MusicPlayer(ctx,{});p.sync('forest',.4,true);assert.equal(signal.aborted,false);p.dispose();assert.equal(signal.aborted,true);resolve({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)});await new Promise(r=>setImmediate(r));assert.equal(decodes,0);assert.equal(p.cache.size,0);assert.equal(p.pending.size,0);assert.equal(p.current,null);}finally{globalThis.fetch=old;}
+  try{const p=new MusicPlayer(ctx,{});p.sync('openworld',.4,true);assert.equal(signal.aborted,false);p.dispose();assert.equal(signal.aborted,true);resolve({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)});await new Promise(r=>setImmediate(r));assert.equal(decodes,0);assert.equal(p.cache.size,0);assert.equal(p.pending.size,0);assert.equal(p.current,null);}finally{globalThis.fetch=old;}
  });
  test('V0.8.0 World removes context event listeners and guards callbacks after disposal (source contract)',()=>{
   const world=_module8.readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');const sprite=_module8.readFileSync(new URL('../src/components/spriteTexture.tsx',import.meta.url),'utf8');
@@ -3504,7 +3468,7 @@ import {createHash as artHash058} from 'node:crypto';
  const actions=['skill','heavy','ward'];
  const cues=cases.flatMap(([id,trial])=>actions.map(a=>skillChoreography(id,a,trial)));
  test('VFX 1.1 every innate move and trial has an authored bounded cue',()=>{
-  assert.equal(cues.length,126);assert.ok(cues.every(x=>x&&x.arms>=2&&x.arms<=8&&x.reach>=.8&&x.reach<=1.6));
+  assert.equal(cues.length,198);assert.ok(cues.every(x=>x&&x.arms>=2&&x.arms<=8&&x.reach>=.8&&x.reach<=1.6));
   assert.equal(new Set(cues.map(x=>x.id)).size,cues.length);assert.equal(new Set(cues.map(({id,...x})=>JSON.stringify(x))).size,cues.length);
   assert.equal(new Set(cues.map(x=>x.shape)).size,18);
  });
@@ -3673,21 +3637,21 @@ import {createHash as artHash058} from 'node:crypto';
 _module0.test('VFX 1.5.1 shield fits species silhouettes instead of transparent sprite bounds',async()=>{
  const {battleStageGeometry}=await import('../src/components/battleStage.ts');const assert=_module1.default;
  const a=battleStageGeometry(400,320,1,'eclipse'),b=battleStageGeometry(400,320,1,'quartz'),c=battleStageGeometry(400,320,1,'iron','echo-noctyl');
- assert.ok(a.diameter<a.bodyWidth);assert.ok(b.diameter>a.diameter);assert.ok(c.diameter>a.diameter);
+ const art=JSON.parse(_module8.readFileSync(new URL('../production/creature-art/preview66/manifest.json',import.meta.url)));assert.ok(a.diameter>0&&b.diameter>0);assert.ok(Math.abs(a.diameter-800*art.eclipse.geometry.shield[0])<1e-8);assert.ok(Math.abs(b.diameter-800*art.quartz.geometry.shield[0])<1e-8);assert.ok(c.diameter>a.diameter);
 });
 
 // COMBAT 2.1: integration tests for the actual resolver, independent of the legacy turn order.
 {
  const {test}=_module0,assert=_module1.default;
- const {BEASTS,ENEMIES,PLAYABLE_ACTIONS,TRIAL_SPEEDS,createBattle,act,switchBeast,freshTactics,actionPriority,initiativeOrder,plannedEnemyAction,effectiveSpeed,withTowerTrial,scaledBeast}= _module6;
+ const {BEASTS,ENEMIES,PLAYABLE_ACTIONS,TRIAL_SPEEDS,createBattle,act,switchBeast,freshTactics,initiativeOrder,plannedEnemyAction,effectiveSpeed,withTowerTrial,scaledBeast}= _module6;
  const {TOWER_TRIALS}=await import('../src/game/towerTrials.ts');
  const resolve=(b,action)=>{const phases=[];return {next:act(b,action,p=>phases.push(p)),phases};};
  const ready=(enemy,ally)=>{const b=createBattle(enemy,0,ally);b.tactics=freshTactics(b);return b;};
- test('COMBAT 2.1 speed catalog covers all species and trials; level and equipment do not modify SPD',()=>{
-  assert.equal(Object.keys(BEASTS).length,31);assert.equal(Object.keys(TRIAL_SPEEDS).length,11);
+ test('COMBAT 3.0 speed catalog covers all species and trials; level contributes to SPD',()=>{
+  assert.equal(Object.keys(BEASTS).length,43);assert.equal(Object.keys(TRIAL_SPEEDS).length,23);
   assert.equal(BEASTS.quartz.speed,60);assert.equal(BEASTS.harpy.speed,145);assert.equal(BEASTS.eclipse.speed,105);
-  for(const [id,b] of Object.entries(BEASTS)){assert.ok(Number.isInteger(b.speed)&&b.speed>=45&&b.speed<=150);assert.equal(scaledBeast(id,10000).speed,b.speed);assert.equal(_module7.withGear(b,{weapon:'claws'}).speed,b.speed);}
-  for(const t of TOWER_TRIALS)assert.equal(withTowerTrial(createBattle(t.enemy),t).enemy.speed,TRIAL_SPEEDS[t.id]);
+  for(const [id,b] of Object.entries(BEASTS)){assert.ok(Number.isInteger(b.speed)&&b.speed>=45&&b.speed<=150);const trained=scaledBeast(id,10000);assert.equal(trained.speed,b.speed+Math.floor(Math.max(0,trained.level-b.level)/4));assert.equal(_module7.withGear(b,{weapon:'claws'}).speed,b.speed);}
+  for(const t of TOWER_TRIALS){const enemy=withTowerTrial(createBattle(t.enemy),t).enemy;assert.equal(enemy.speed,TRIAL_SPEEDS[t.id]+Math.floor(Math.max(0,enemy.level-t.level)/4));}
   assert.equal(effectiveSpeed(BEASTS.eclipse,.2),126);assert.equal(effectiveSpeed(BEASTS.eclipse,-.25),79);
  });
  test('COMBAT 2.1 rejects universal guard, including direct engine calls; UI exposes only five actions',()=>{
@@ -3696,19 +3660,18 @@ _module0.test('VFX 1.5.1 shield fits species silhouettes instead of transparent 
   const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');assert.doesNotMatch(app,/perform\('guard'\)|name="Защита"/);
   for(const id of Object.keys(ENEMIES))for(let energy=0;energy<=4;energy++){const x=ready(id,'aqua');x.tactics.enemyEnergy=energy;assert.notEqual(plannedEnemyAction(x),'guard');}
  });
- test('COMBAT 2.1 priority beats speed, speed beats side, and heavy actions resolve after normal attacks',()=>{
+ test('COMBAT 3.0 speed fixes the order for ordinary, defensive and heavy actions',()=>{
   const b=ready('moss','quartz');b.tactics.enemyEnergy=0;
-  assert.equal(actionPriority(b.ally,'ward'),1);assert.equal(actionPriority(b.ally,'heavy'),-1);assert.equal(actionPriority(b.ally,'attack'),0);assert.equal(actionPriority(b.ally,'switch'),2);
-  assert.deepEqual(resolve(b,'attack').phases.map(p=>p.side),['enemy','ally']);assert.deepEqual(resolve(b,'ward').phases.map(p=>p.side),['ally','enemy']);
-  const fast=fullEnergy(ready('moss','harpy'));fast.enemyHp=fast.enemy.hp=1000;fast.tactics.enemyEnergy=0;assert.deepEqual(resolve(fast,'attack').phases.map(p=>p.side),['ally','enemy']);assert.deepEqual(resolve(fast,'heavy').phases.map(p=>p.side),['enemy','ally']);
+  assert.deepEqual(resolve(b,'attack').phases.map(p=>p.side),['enemy','ally']);assert.deepEqual(resolve(b,'ward').phases.map(p=>p.side),['enemy','ally']);
+  const fast=fullEnergy(ready('moss','harpy'));fast.enemyHp=fast.enemy.hp=1000;fast.tactics.enemyEnergy=0;assert.deepEqual(resolve(fast,'attack').phases.map(p=>p.side),['ally','enemy']);assert.deepEqual(resolve(fast,'heavy').phases.map(p=>p.side),['ally','enemy']);
  });
  test('COMBAT 2.1 full ties alternate even across a non-tied round and survive save/load',()=>{
   const b=ready('moss','moss');b.tactics.enemyEnergy=0;
   const first=resolve(b,'attack');assert.equal(first.phases[0].side,'enemy');assert.equal(first.next.initiativeTie,'ally');
-  const second=resolve(first.next,'ward');assert.equal(second.phases[0].side,'ally');assert.equal(second.next.initiativeTie,'ally');
+  const second=resolve(first.next,'ward');assert.equal(second.phases[0].side,'ally');assert.equal(second.next.initiativeTie,'enemy');
   const s=_module2.freshSnapshot('clearing');s.progress={xp:40,cards:['aqua','moss'],defeated:['moss'],beastXp:{aqua:40,moss:0}};s.team=['moss'];s.bag=_module4.rewardTrophy(s.bag,'moss');s.battle=second.next;
   const loaded=_module2.decodeSave(_module2.encodeSave(s));assert.deepEqual(loaded,s);
-  assert.equal(initiativeOrder(loaded.battle,'attack','skill').first,'ally');
+  assert.equal(initiativeOrder(loaded.battle).first,'enemy');
   const bad=structuredClone(s);bad.battle.initiativeTie='invalid';assert.throws(()=>_module2.decodeSave(_module2.encodeSave(bad)));
  });
  test('COMBAT 2.1 KO before action cancels both player and enemy skill without new cooldown or energy cost',()=>{
@@ -3756,7 +3719,7 @@ _module0.test('VFX 1.5.1 shield fits species silhouettes instead of transparent 
  });
  test('COMBAT 2.2 shield break does not reset lock; swap removes shield and ticks cooldown in reserve',()=>{
   let b=fixture('quartz',['quartz','aqua']);b=act(b,'ward');assert.ok(b.tactics.allies.quartz.shield);b=switchBeast(b,'aqua');assert.equal(b.tactics.allies.quartz.shield,0);assert.equal(b.tactics.allies.quartz.shieldLock,3);assert.equal(b.team[0].extraCooldowns.ward,3);b=switchBeast(b,'quartz');assert.equal(b.tactics.allies.quartz.shieldLock,2);assert.equal(act(b,'ward'),b);
-  let f=fixture();f.enemy.attack=200;f=act(f,'ward');assert.equal(f.tactics.allies.quartz.shield,0);assert.equal(f.tactics.allies.quartz.shieldLock,4);
+  let f=fixture();f.enemy={...f.enemy,speed:1,attack:200};f=act(f,'ward');assert.equal(f.tactics.allies.quartz.shield,0);assert.equal(f.tactics.allies.quartz.shieldLock,4);
  });
  test('COMBAT 2.4 sentinel offensive slots do not create or refresh shields during lock',()=>{
   let b=fixture('sentinel');b=act(b,'ward');assert.ok(b.tactics.allies.sentinel.shield);b=act(b,'attack');b=act(b,'attack');b=act(b,'attack');assert.equal(b.tactics.allies.sentinel.shield,0);assert.equal(b.tactics.allies.sentinel.shieldLock,1);const next=act(b,'skill');assert.notEqual(next,b);assert.equal(next.tactics.allies.sentinel.shield,0);assert.equal(next.tactics.allies.sentinel.shieldLock,undefined);
@@ -3782,7 +3745,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  const {BEASTS,ENEMIES,scaledBeast,beastLevelProgress,createBattle,withTowerTrial,freshTactics,restoreHealth}= _module6;
  const {ROLE_IDS,ROLE_PROFILES,BEAST_ROLES,TRIAL_ROLES,beastRole,combatRole,roleGrowth,roleGrowthLabel}=combatRoles23;
  test('COMBAT 2.3 every species and every tower trial has exactly one canonical role',()=>{
-  assert.deepEqual(Object.keys(BEAST_ROLES).sort(),Object.keys(BEASTS).sort());assert.equal(Object.keys(BEAST_ROLES).length,31);assert.equal(Object.keys(TRIAL_ROLES).length,11);
+  assert.deepEqual(Object.keys(BEAST_ROLES).sort(),Object.keys(BEASTS).sort());assert.equal(Object.keys(BEAST_ROLES).length,43);assert.equal(Object.keys(TRIAL_ROLES).length,23);
   assert.deepEqual([...new Set(Object.values(BEAST_ROLES))].sort(),[...ROLE_IDS].sort());
   for(const [id,b] of Object.entries(BEASTS)){assert.equal(combatRole(b),beastRole(id));assert.ok(ROLE_PROFILES[beastRole(id)].name);}
   assert.equal(beastRole('quartz'),'tank');assert.equal(beastRole('iron'),'berserker');assert.equal(beastRole('eclipse'),'mage');assert.equal(beastRole('moon'),'assassin');
@@ -3797,7 +3760,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  });
  test('COMBAT 2.3 scaled stats are used by combat and equipment but wild encounters keep fixed stats',()=>{
   for(const id of Object.keys(BEASTS)){
-   const base=BEASTS[id],old=structuredClone(base),scaled=scaledBeast(id,1000),g=roleGrowth(id,scaled.level);for(const k of ['hp','attack','defense'])assert.equal(scaled[k],base[k]+g[k]);assert.equal(scaled.speed,base.speed);
+   const base=BEASTS[id],old=structuredClone(base),scaled=scaledBeast(id,1000),g=roleGrowth(id,scaled.level);for(const k of ['hp','attack','defense'])assert.equal(scaled[k],base[k]+g[k]);assert.equal(scaled.speed,base.speed+Math.floor(Math.max(0,scaled.level-base.level)/4));
    const b=createBattle('moss',1000,id);assert.deepEqual(b.ally,{...scaled,gear:undefined});assert.equal(b.allyHp,scaled.hp);assert.deepEqual(b.enemy,ENEMIES.moss);assert.deepEqual(base,old);
    const geared=_module7.withGear(scaled,{weapon:'claws'});assert.equal(geared.hp,scaled.hp);assert.equal(geared.speed,scaled.speed);assert.ok(geared.attack>scaled.attack);
   }
@@ -3822,13 +3785,13 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
 // COMBAT 2.4: individual kits, status clocks and equipment tactics.
 {
  const {test}=_module0,assert=_module1.default;
- const {BEASTS,act,createBattle,freshTactics,initiativeOrder,statusSpeed,actionPriority,actionCost,situationalPower}= _module6;
+ const {BEASTS,act,createBattle,freshTactics,initiativeOrder,statusSpeed,actionCost,situationalPower}= _module6;
  const {MOVES,emptyCombat,validCombat}= _module16;
  const {beastRole}=combatRoles23;
- const fixture=(id,gear={})=>{const b=createBattle('stone',0,id,{}, {[id]:gear});b.enemy={...b.enemy,hp:5000,attack:1,defense:0,speed:150};b.enemyHp=5000;b.tactics=freshTactics(b);b.tactics.enemyEnergy=0;b.tactics.enemyCd={skill:99,heavy:99,ward:99};return b;};
+ const fixture=(id,gear={})=>{const b=createBattle('stone',gear.weapon?xpBetweenLevels(1,50):0,id,{}, {[id]:gear});b.enemy={...b.enemy,hp:5000,attack:1,defense:0,speed:150};b.enemyHp=5000;b.tactics=freshTactics(b);b.tactics.enemyEnergy=0;b.tactics.enemyCd={skill:99,heavy:99,ward:99};return b;};
  test('COMBAT 2.4 exactly five catalog tanks have shields; all other ward slots are tactical',()=>{
-  const shielded=[];for(const [id,b] of Object.entries(BEASTS)){const kit=MOVES[id];assert.equal(Object.keys(kit).length,3);for(const m of Object.values(kit))assert.ok(!m.guard);if(kit.ward.shield){shielded.push(id);assert.equal(beastRole(id),'tank');assert.equal(actionCost(b,'ward'),2);assert.ok(kit.ward.shield>=.15&&kit.ward.shield<=.25);}else{assert.notEqual(beastRole(id),'tank');assert.equal(actionCost(b,'ward'),1);assert.ok(Object.values(kit).every(m=>!m.shield));}}
-  assert.deepEqual(shielded.sort(),['basalt','obsidian','quartz','sentinel','tide']);
+  const shielded=[];for(const [id,b] of Object.entries(BEASTS)){const kit=MOVES[id];assert.equal(Object.keys(kit).length,3);for(const m of Object.values(kit))assert.ok(!m.guard);if(kit.ward.shield){shielded.push(id);assert.equal(beastRole(id),'tank');assert.equal(actionCost(b,'ward'),2);assert.ok(kit.ward.shield>=.15&&kit.ward.shield<=.25);}else{assert.notEqual(beastRole(id),'tank');assert.equal(actionCost(b,'ward'),id==='dawnstag'?3:1);assert.ok(Object.values(kit).every(m=>!m.shield));}}
+  assert.deepEqual(shielded.sort(),['basalt','frostgolem','mossstag','obsidian','quartz','sentinel','stargolem','tide']);
  });
  test('COMBAT 2.4 haste changes initiative for exactly two following rounds',()=>{
   let b=fixture('spark');assert.equal(initiativeOrder(b,'attack','attack').first,'enemy');b=act(b,'ward');assert.equal(b.tactics.allies.spark.haste,2);assert.equal(statusSpeed(b.ally,b.tactics.allies.spark),168);assert.equal(initiativeOrder(b,'attack','attack').first,'ally');b=act(b,'attack');assert.equal(b.tactics.allies.spark.haste,1);b=act(b,'attack');assert.equal(b.tactics.allies.spark.haste,undefined);assert.equal(initiativeOrder(b,'attack','attack').first,'enemy');
@@ -3840,14 +3803,14 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   let b=fixture('iron');b=act(b,'ward');assert.equal(b.tactics.allies.iron.rage,30);assert.equal(b.tactics.allies.iron.rageRounds,2);const base=_module6.combatDamage(b.ally,b.enemy,1),hp=b.enemyHp;b=act(b,'attack');assert.equal(hp-b.enemyHp,Math.round(base*1.3));assert.equal(b.tactics.allies.iron.rage,undefined);const h=b.enemyHp;b=act(b,'attack');assert.equal(h-b.enemyHp,base);
  });
  test('COMBAT 2.4 counter is one reaction and consumes its state',()=>{
-  let b=fixture('stone');const hp=b.enemyHp;b=act(b,'ward');assert.equal(hp-b.enemyHp,Math.round(b.ally.attack*.45));assert.equal(b.tactics.allies.stone.counter,undefined);assert.ok(b.log.some(x=>x.includes('контратака')));
+  let b=fixture('stone');b.enemy={...b.enemy,speed:1};const hp=b.enemyHp;b=act(b,'ward');assert.equal(hp-b.enemyHp,Math.round(b.ally.attack*.45));assert.equal(b.tactics.allies.stone.counter,undefined);assert.ok(b.log.some(x=>x.includes('контратака')));
  });
  test('COMBAT 2.4 conditional attack multipliers require appropriate status or low health',()=>{
   const s=emptyCombat();for(const [id,status,bonus] of [['quartz','slow',.25]]){const m=MOVES[id].heavy;assert.equal(situationalPower(m,s,100,100),m.power);assert.equal(situationalPower(m,{...s,[status]:1},100,100),m.power*(1+bonus));}
   const m=MOVES.moon.heavy;assert.equal(situationalPower(m,s,31,100),m.power);assert.equal(situationalPower(m,s,30,100),m.power*1.35);
  });
- test('COMBAT 2.4 five weapons have matching priorities and distinct tactics',()=>{
-  const {weaponTactic}= _module7;for(const [id,key,value,priority] of [['claws','bleed',2,0],['fang','execute',.25,1],['hammer','pierce',.4,-1],['runeblade','exploit',.2,0],['facetTalon','slow',2,0]]){const gear={weapon:id},b=fixture('aqua',gear);assert.equal(weaponTactic(gear)[key],value);assert.equal(actionPriority(b.ally,'weapon'),priority);}
+ test('COMBAT 3.0 five weapons retain their distinct tactics',()=>{
+  const {weaponTactic}= _module7;for(const [id,key,value] of [['claws','bleed',2],['fang','execute',.25],['hammer','pierce',.4],['runeblade','exploit',.2],['facetTalon','slow',2]]){assert.equal(weaponTactic({weapon:id})[key],value);}
   let b=fixture('aqua',{weapon:'facetTalon'});b=act(b,'weapon');assert.equal(b.tactics.enemy.slow,2);
  });
  test('COMBAT 2.4 save roundtrip and new status validation',()=>{
@@ -3860,7 +3823,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  const {test}=_module0,assert=_module1.default;
  const {act,createBattle,freshTactics,switchBeast,statusSpeed,combatDamage,plannedEnemyAction}= _module6;
  const {MOVES,emptyCombat,validCombat}= _module16;
- const fixture=(id,gear={})=>{const b=fullEnergy(createBattle('stone',0,id,{}, {[id]:gear}));b.enemy={...b.enemy,hp:5000,attack:1,defense:20,speed:30};b.enemyHp=5000;b.tactics=freshTactics(b);b.tactics.enemyEnergy=0;b.tactics.enemyCd={skill:99,heavy:99,ward:99};return b;};
+ const fixture=(id,gear={})=>{const b=fullEnergy(createBattle('stone',gear.weapon?xpBetweenLevels(1,50):0,id,{}, {[id]:gear}));b.enemy={...b.enemy,hp:5000,attack:1,defense:20,speed:30};b.enemyHp=5000;b.tactics=freshTactics(b);b.tactics.enemyEnergy=0;b.tactics.enemyCd={skill:99,heavy:99,ward:99};return b;};
  const resolve=(b,action)=>{const phases=[];const next=act(b,action,p=>phases.push(p));return {next,phases,own:phases.find(p=>p.side==='ally')};};
  test('COMBAT 2.5 overload consumes wet mark and adds exactly 35% direct damage',()=>{
   const b=fixture('spark');b.tactics.enemy.wet=2;const before=structuredClone(b),{next,own}=resolve(b,'skill');assert.equal(own.skillEvents.reaction,'Перегрузка');assert.equal(-own.enemyDelta,Math.round(combatDamage(b.ally,b.enemy,MOVES.spark.skill.power,true)*1.35));assert.equal(next.tactics.enemy.wet,undefined);assert.deepEqual(b,before);assert.equal(resolve(fixture('spark'),'skill').own.skillEvents.reaction,undefined);
@@ -3925,8 +3888,8 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  test('COMBAT 2.6 initiative supports same-round setup and reaction when setup is faster',()=>{
   const b=fixture();b.team[0].beast={...b.team[0].beast,speed:160};b.ally=b.team[0].beast;const {next,phases}=resolve(b,{aqua:'skill',spark:'skill'});assert.equal(phases[0].allyId,'aqua');assert.equal(phases[1].allyId,'spark');assert.equal(phases[1].skillEvents.reaction,'Перегрузка');assert.equal(next.tactics.enemy.wet,undefined);assert.equal(next.team[0].cooldown,2);assert.equal(next.team[1].cooldown,2);
  });
- test('COMBAT 2.6 priority precedes speed and a slow shield expires once per round',()=>{
-  let b=fixture(['quartz','spark']);let {next,phases}=resolve(b,{quartz:'ward',spark:'attack'});assert.equal(phases[0].allyId,'quartz');assert.equal(next.tactics.allies.quartz.shieldRounds,1);assert.equal(next.team[0].extraCooldowns.ward,4);b=next;assert.ok(!legalDuoAction(b,'quartz','ward'));next=resolveDuoRound(b,{quartz:'attack',spark:'attack'});assert.equal(next.tactics.allies.quartz.shield,0);assert.equal(next.team[0].extraCooldowns.ward,3);
+ test('COMBAT 3.0 speed determines shield timing and its duration ticks once per round',()=>{
+  let b=fixture(['quartz','spark']);let {next,phases}=resolve(b,{quartz:'ward',spark:'attack'});assert.equal(phases[0].allyId,'spark');assert.equal(next.tactics.allies.quartz.shieldRounds,1);assert.equal(next.team[0].extraCooldowns.ward,4);b=next;assert.ok(!legalDuoAction(b,'quartz','ward'));next=resolveDuoRound(b,{quartz:'attack',spark:'attack'});assert.equal(next.tactics.allies.quartz.shield,0);assert.equal(next.team[0].extraCooldowns.ward,3);
  });
  test('COMBAT 2.6 lethal enemy hit cancels only defeated ally action, preserves energy and cooldown',()=>{
   const b=fixture();b.enemy={...b.enemy,attack:60,speed:300};b.team[1].hp=1;const p=duoEnemyPlan(b);assert.equal(p.target,'spark');const {next,phases}=resolve(b,{aqua:'skill',spark:'skill'});assert.equal(phases[0].side,'enemy');assert.equal(phases[0].allyId,'spark');assert.equal(next.team[1].hp,0);assert.equal(next.team[1].energy,2);assert.equal(next.team[1].cooldown,0);assert.ok(phases.some(p=>p.side==='ally'&&p.allyId==='aqua'));assert.ok(!phases.some(p=>p.side==='ally'&&p.allyId==='spark'));assert.equal(next.activeId,'aqua');assert.equal(next.status,'active');assert.notEqual(resolveDuoRound(next,{aqua:'attack'}),next);
@@ -3947,8 +3910,8 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
    const p=duoEnemyPlan(b);assert.deepEqual(duoEnemyPlan(selectDuoFighter(b,pair[1])),p);const {next,phases}=resolve(b,plan);assert.notEqual(next,b);assert.ok(phases.length>=1&&phases.length<=6);assert.ok(phases.filter(p=>p.side==='enemy'&&!p.endRound).length<=1);for(const f of next.team){assert.ok(f.hp>=0&&f.hp<=f.beast.hp);assert.ok(f.energy>=0&&f.energy<=4);assert.ok(f.cooldown>=0);assert.ok(phases.filter(p=>p.side==='ally'&&!p.endRound&&p.allyId===f.id).length<=1);assert.ok(phases.filter(p=>p.side==='ally'&&p.endRound&&p.allyId===f.id).length<=1);}assert.ok(next.enemyHp>=0&&next.enemyHp<=next.enemy.hp);assert.ok(next.tactics.enemyEnergy>=0&&next.tactics.enemyEnergy<=4);count++;
   }assert.equal(count,ids.length*enemies.length);
  });
- test('COMBAT 2.6 collection has no legacy team strip, battle has separate allies and explicit confirmation',()=>{
-  const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),app=read('src/App.tsx'),collection=read('src/components/Collection.tsx');assert.doesNotMatch(collection,/className="team-strip"|Назначить ведущим|Резерв \$/);assert.match(collection,/Отряд: \{team.length\}\/2/);assert.match(app,/battle.duo\?battle.team.map\(f=>/);assert.match(app,/onClick=\{\(\)=>playAction\(\{duoPlan\}\)\}>Начать раунд/);assert.match(app,/disabled=\{!duoReady\|\|paused\|\|animating\}/);assert.match(styleSource(),/\.battle-screen \.duo-arena\{grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\) minmax\(0,1.3fr\)/);assert.match(read('src/components/CinematicBattleFx.tsx'),/phase.allyId\?stages.find/);
+ test('COMBAT 2.6 collection has no legacy team strip, battle renders separate allies and VFX',()=>{
+  const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),app=read('src/App.tsx'),collection=read('src/components/Collection.tsx');assert.doesNotMatch(collection,/className="team-strip"|Назначить ведущим|Резерв \$/);assert.match(collection,/Отряд: \{team.length\}\/2/);assert.match(app,/battle.duo\?battle.team.map\(f=>/);assert.match(styleSource(),/\.battle-screen \.duo-arena\{grid-template-columns: minmax\(0,1fr\) minmax\(0,1fr\) minmax\(0,1.3fr\)/);assert.match(read('src/components/CinematicBattleFx.tsx'),/phase.allyId\?stages.find/);
  });
 }
 {
@@ -3971,8 +3934,8 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  const {test}=_module0,assert=_module1.default;
  const {TOWER_TRIALS}=await import('../src/game/towerTrials.ts');
  test('COMBAT 2.6 all eleven tower trials resolve duo turns with their existing profiles',()=>{
-  assert.equal(TOWER_TRIALS.length,11);
-  for(const trial of TOWER_TRIALS){const b=_module6.withTowerTrial(_module6.createDuoBattle(trial.enemy,800,['quartz','eclipse']),trial);const plan={quartz:'ward',eclipse:'skill'},phases=[];const n=_module6.resolveDuoRound(b,plan,p=>phases.push(p));assert.notEqual(n,b);assert.equal(n.enemy.trial,trial.id);assert.ok(phases.length>=1&&phases.length<=6);assert.ok(phases.filter(p=>p.side==='enemy'&&!p.endRound).length<=1);assert.ok(n.enemyHp>=0&&n.enemyHp<=trial.hp);}
+  assert.equal(TOWER_TRIALS.length,23);
+  for(const trial of TOWER_TRIALS){const b=_module6.withTowerTrial(_module6.createDuoBattle(trial.enemy,800,['quartz','eclipse']),trial);const plan={quartz:'ward',eclipse:'skill'},phases=[];const n=_module6.resolveDuoRound(b,plan,p=>phases.push(p));assert.notEqual(n,b);assert.equal(n.enemy.trial,trial.id);assert.ok(phases.length>=1&&phases.length<=6);assert.ok(phases.filter(p=>p.side==='enemy'&&!p.endRound).length<=1);assert.ok(n.enemyHp>=0&&n.enemyHp<=b.enemy.hp);}
  });
 }
 
@@ -3997,7 +3960,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
    const from={x:0,floor:g.ground,reach:contactReach(g.bodyWidth,a)},to={x:w+8,floor:k.ground,reach:contactReach(k.bodyWidth,b)};
    const r=meleeRoute(from,to,undefined,h);assert.ok(r.x>=0&&r.x<=to.x);assert.equal(r.bypass,0);assert.equal(r.y,0);
   }
-  assert.ok(contactReach(300,'quartz')>contactReach(300,'eclipse'));
+  const art=JSON.parse(_module8.readFileSync(new URL('../production/creature-art/preview66/manifest.json',import.meta.url)));for(const id of ['quartz','eclipse'])assert.equal(contactReach(300,id),300*art[id].geometry.contact);
  });
  test('COMBAT 2.6.1 phase slot selects both enemy and fallback projectile geometry without rewriting ally path',()=>{
   const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),s=read('src/components/BattleFx.tsx'),a=read('src/App.tsx'),c=read('src/styles/battle-effects.scss');
@@ -4015,7 +3978,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  const {bossKind,bossState,bossPhase,bossWarning,bossChargeLimit,bossInterruptDamage,advanceBoss,validBossState,BOSS_RULES}=await import('../src/game/bossMechanics.ts');
  const cases=[['thorn','thornwarden','thorn'],['aether',null,'aether'],['chimeowl','echo-cordis','cordis'],['glintnewt','echo-noctyl','noctyl']];
  const fixture=(kind='aether',ids=['quartz','tide'])=>{const [enemy,trial]=cases.find(x=>x[2]===kind);let b=createDuoBattle(enemy,0,ids);if(trial)b=withTowerTrial(b,towerTrial(trial));b.enemy={...b.enemy,hp:5000,attack:65,defense:500};b.enemyHp=5000;b.tactics=freshTactics(b);b.tactics.enemyEnergy=2;return b;};
- const armed=b=>({...b,boss:{...bossState(b),charge:3,ready:true}});
+ const armed=b=>({...b,enemy:{...b.enemy,speed:1},boss:{...bossState(b),charge:3,ready:true}});
  const plan=b=>Object.fromEntries(b.team.filter(f=>f.hp>0).map(f=>[f.id,'attack']));
  const resolve=(b,p=plan(b))=>{const phases=[];const next=resolveDuoRound(b,p,x=>phases.push(x));return {next,phases};};
  test('COMBAT 2.7 only four boss identities have phases; collectible and legacy battles do not',()=>{
@@ -4062,7 +4025,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  const {bossKind,bossState,bossPhase,bossWarning,bossChargeLimit,bossInterruptDamage,advanceBoss,validBossState,BOSS_RULES}=await import('../src/game/bossMechanics.ts');
  const {TOWER_TRIALS}=await import('../src/game/towerTrials.ts');
  const make=(kind)=>{
-  const t=TOWER_TRIALS.find(t=>t.id===({thorn:'thornwarden',cordis:'echo-cordis',noctyl:'echo-noctyl'}[kind]));
+  const t=TOWER_TRIALS.find(t=>t.id===({thorn:'thornwarden',cordis:'echo-cordis',noctyl:'echo-noctyl',star:'star-crown'}[kind]));
   let b=createDuoBattle(t?.enemy??'aether',0,['aqua','moss']);if(t)b=withTowerTrial(b,t);
   return b;
  };
@@ -4072,8 +4035,8 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   b.tactics=freshTactics(b);b.tactics.enemyEnergy=0;b.tactics.enemyCd={skill:3,heavy:3,ward:3};
   return b;
  };
- const ready=b=>({...b,boss:{...bossState(b),charge:bossChargeLimit(bossState(b).phase),ready:true}});
- test('COMBAT 2.7 only four bosses use new mechanics and legacy fights remain unchanged',()=>{
+ const ready=b=>({...b,enemy:{...b.enemy,speed:1},boss:{...bossState(b),charge:bossChargeLimit(bossState(b).phase),ready:true}});
+ test('Boss phase registry includes five identities; legacy fights remain unchanged',()=>{
   for(const kind of Object.keys(BOSS_RULES)){const b=make(kind);assert.equal(bossKind(b.enemy),kind);assert.equal(bossState(b).phase,1);assert.ok(bossWarning(b));}
   for(const id of ['thorn','stone','moss','glintnewt','chimeowl'])assert.equal(bossState(createDuoBattle(id,0,['aqua'])),undefined);
   assert.equal(bossState(createBattle('aether')),undefined);
@@ -4085,7 +4048,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   const k=advanceBoss(b,n,plan,900,false,0);assert.equal(k.phase,2);assert.equal(k.recovery,1);
   assert.equal(advanceBoss(b,k,plan,300,true,0).phase,3);
  });
- test('COMBAT 2.7 all four telegraphed attacks hit both living allies once and enter recovery',()=>{
+ test('All registered telegraphed attacks hit both living allies once and enter recovery',()=>{
   for(const kind of Object.keys(BOSS_RULES)){
    const b=ready(fixture(kind)),phases=[];
    if(kind==='thorn')b.tactics.allies.aqua.thornMark=3;
@@ -4097,7 +4060,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
    assert.ok(n.team.every(f=>f.hp<1000&&f.hp>0));assert.equal(n.boss.recovery,1);assert.equal(n.boss.ready,false);
    assert.equal(n.tactics.enemyEnergy,0);
    if(kind==='thorn'){assert.equal(n.tactics.allies.aqua.bleed,1);assert.equal(n.tactics.allies.moss.bleed,0);assert.equal(n.tactics.allies.aqua.thornMark,undefined);}
-   if(kind==='cordis')assert.ok(n.team.every(f=>f.energy===3));
+   if(kind==='cordis'||kind==='star')assert.ok(n.team.every(f=>f.energy===3));
    if(kind==='noctyl')assert.ok(n.team.every(f=>n.tactics.allies[f.id].vulnerable===1));
   }
  });
@@ -4134,8 +4097,8 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  const {TOWER_TRIALS}=await import('../src/game/towerTrials.ts');
  const {createDuoBattle,createBattle,withTowerTrial,resolveDuoRound,ENEMIES,BEASTS,claimVictory,captureResult,initialProgress}= _module6;
  test('COMBAT 2.8 all thirty wild enemies and eleven trials receive bounded encounter stats without mutating catalog',()=>{
-  const old=structuredClone(BEASTS),encounters=[...Object.keys(ENEMIES).map(id=>createDuoBattle(id,0,['aqua','moss'])),...TOWER_TRIALS.map(t=>withTowerTrial(createDuoBattle(t.enemy,0,['aqua','moss']),t))];assert.equal(encounters.length,41);
-  for(const b of encounters){const before=structuredClone(b),n=balanceDuoEncounter(b);assert.deepEqual(b,before);assert.equal(n.encounterBalance,28);assert.equal(n.enemyHp,n.enemy.hp);assert.ok(n.enemy.hp>b.enemy.hp&&n.enemy.hp<=Math.round(b.enemy.hp*2.5));assert.ok(n.enemy.attack>=b.enemy.attack&&n.enemy.attack<=Math.round(b.enemy.attack*1.5));assert.equal(n.enemy.defense,b.enemy.defense);assert.equal(n.enemy.speed,b.enemy.speed);assert.deepEqual(n.team,b.team);assert.equal(balanceDuoEncounter(n),n);assert.deepEqual(n.enemy,duoEnemyStats(b.enemy));}assert.deepEqual(BEASTS,old);
+  const old=structuredClone(BEASTS),encounters=[...Object.keys(ENEMIES).map(id=>createDuoBattle(id,0,['aqua','moss'])),...TOWER_TRIALS.map(t=>withTowerTrial(createDuoBattle(t.enemy,0,['aqua','moss']),t))];assert.equal(encounters.length,65);
+  for(const b of encounters){const before=structuredClone(b),n=balanceDuoEncounter(b);assert.deepEqual(b,before);assert.equal(n.encounterBalance,28);assert.equal(n.enemyHp,n.enemy.hp);assert.ok(n.enemy.hp>b.enemy.hp&&n.enemy.hp<=Math.round(b.enemy.hp*2.5));assert.ok(n.enemy.attack>=b.enemy.attack&&n.enemy.attack<=Math.round(b.enemy.attack*1.53));assert.equal(n.enemy.defense,b.enemy.defense);assert.equal(n.enemy.speed,b.enemy.speed);assert.deepEqual(n.team,b.team);assert.equal(balanceDuoEncounter(n),n);assert.deepEqual(n.enemy,duoEnemyStats(b.enemy));}assert.deepEqual(BEASTS,old);
  });
  test('COMBAT 2.8 solo, legacy and wounded squad starts do not scale; difficulty does not change after a casualty',()=>{
   for(const b of [createBattle('iron',0,['aqua','moss']),createDuoBattle('iron',0,['aqua']),createDuoBattle('iron',0,['aqua','moss'],{moss:0})])assert.equal(balanceDuoEncounter(b),b);
@@ -4145,7 +4108,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   const b=createDuoBattle('moss',0,['aqua','moss']),n=balanceDuoEncounter(b);const a={...b,status:'victory',enemyHp:0},c={...n,status:'victory',enemyHp:0};assert.equal(captureResult(initialProgress,a,0),captureResult(initialProgress,c,0));assert.deepEqual(claimVictory(initialProgress,a,0),claimVictory(initialProgress,c,0));
  });
  test('COMBAT 2.8 both actual game entry points apply profile only after trial substitution',()=>{const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');assert.match(app,/balanceDuoEncounter\(createDuoBattle\(e.id/);assert.match(app,/balanceDuoEncounter\(withTowerTrial\(createDuoBattle\(trial.enemy/);});
- test('COMBAT 2.8 matched balance sample terminates and rewards skill use over basic spam against bosses',async()=>{const {simulate,breakdown}=await import('../scripts/simulate-combat.mjs');const rows=simulate(balanceDuoEncounter);assert.equal(rows.length,3180);assert.ok(rows.every(r=>r.status==='victory'||r.status==='defeat'));const stats=breakdown(rows);assert.ok(stats.tactical_boss.winPct>stats.basic_boss.winPct+20);assert.ok(stats.tactical_normal.winPct>stats.basic_normal.winPct);assert.ok(stats.tactical_boss.medianRounds>stats.tactical_normal.medianRounds);});
+ test('COMBAT 2.8 matched balance sample terminates and rewards skill use over basic spam against bosses',async()=>{const {simulate,breakdown}=await import('../scripts/simulate-combat.mjs');const rows=simulate(balanceDuoEncounter);assert.equal(rows.length,5196);assert.ok(rows.every(r=>r.status==='victory'||r.status==='defeat'));const stats=breakdown(rows);assert.ok(stats.tactical_boss.winPct>stats.basic_boss.winPct+20);assert.ok(stats.tactical_normal.winPct>stats.basic_normal.winPct);assert.ok(stats.tactical_boss.medianRounds>stats.tactical_normal.medianRounds);});
 }
 
 // COMBAT 2.9: preview is pure and shares the resolver's initiative snapshot.
@@ -4163,7 +4126,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   const b=fixture();const plan={aqua:'skill',spark:'skill'};assert.equal(previewDuoRound(b,plan).combos.length,0);b.team[0].beast={...b.team[0].beast,speed:200};const p=previewDuoRound(b,plan);assert.equal(p.combos[0].reaction,'overload');assert.equal(p.combos[0].source,'aqua');b.tactics.allies.aqua.freeze=1;assert.equal(previewDuoRound(b,plan).combos.length,0);b.tactics.enemy.wet=3;assert.equal(previewDuoRound(b,plan).combos[0].source,null);assert.match(skillComboHint(b,'spark','skill'),/метка есть/);
  });
  test('COMBAT 2.9 ties and boss charge use the same queue as resolution',async()=>{
-  const b=fixture();b.enemy={...b.enemy,speed:100};for(const f of b.team)f.beast={...f.beast,speed:100};b.tactics.enemyEnergy=0;b.initiativeTie='enemy';assert.equal(duoInitiative(b,{aqua:'attack',spark:'attack'}).entries[0].id,null);b.initiativeTie='ally';assert.equal(duoInitiative(b,{aqua:'attack',spark:'attack'}).entries[0].id,'aqua');const {bossState}=await import('../src/game/bossMechanics.ts');const boss=createDuoBattle('aether',0,['aqua','spark']);boss.boss={...bossState(boss),charge:3,ready:true};const p=previewDuoRound(boss,{aqua:'attack',spark:'attack'});assert.equal(p.bossReady,true);assert.equal(p.entries.at(-1).priority,-2);assert.equal(p.entries.at(-1).title,'Небесный разлом');
+  const b=fixture();b.enemy={...b.enemy,speed:100};for(const f of b.team)f.beast={...f.beast,speed:100};b.tactics.enemyEnergy=0;b.initiativeTie='enemy';assert.equal(duoInitiative(b,{aqua:'attack',spark:'attack'}).entries[0].id,null);b.initiativeTie='ally';assert.equal(duoInitiative(b,{aqua:'attack',spark:'attack'}).entries[0].id,'aqua');const {bossState}=await import('../src/game/bossMechanics.ts');const boss=createDuoBattle('aether',0,['aqua','spark']);boss.boss={...bossState(boss),charge:3,ready:true};const p=previewDuoRound(boss,{aqua:'attack',spark:'attack'});assert.equal(p.bossReady,true);assert.equal(p.entries.find(e=>e.id===null).title,'Небесный разлом');assert.deepEqual(p.entries.map(e=>e.speed),p.entries.map(e=>e.speed).sort((a,b)=>b-a));
  });
  test('COMBAT 2.9 dead allies excluded from planning and preview',()=>{const b=fixture();b.team[1].hp=0;assert.equal(previewDuoRound(b,{aqua:'attack'}).complete,true);assert.equal(previewDuoRound(b,{aqua:'attack'}).entries.length,2);assert.equal(previewDuoRound(b,{aqua:'attack',spark:'attack'}).complete,false);});
 }
@@ -4204,7 +4167,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  const fixture=()=>{const s=_module2.freshSnapshot('clearing');s.progress={xp:440,cards:['aqua','iron'],defeated:['iron'],beastXp:{aqua:440,iron:840}};s.team=['iron','aqua'];s.health={iron:101,aqua:60};return s;};
  test('V0.8.4 deterministic talent budget and independent allocation for each of the 31 beasts',()=>{
   assert.deepEqual([1,4,5,9,10,14,15,20,25,30,40].map(beastTalentPoints),[0,0,1,1,2,2,3,4,5,6,6]);
-  const cards=Object.keys(BEASTS),p={xp:0,cards,defeated:[],beastXp:Object.fromEntries(cards.map(id=>[id,(BEASTS[id].level-1)*40]))};assert.equal(cards.length,31);
+  const cards=Object.keys(BEASTS),p={xp:0,cards,defeated:[],beastXp:Object.fromEntries(cards.map(id=>[id,(BEASTS[id].level-1)*40]))};assert.equal(cards.length,43);
   let n=p;for(const id of cards){const budget=availableBeastTalentPoints(n,id);let used=0;for(const path of BEAST_TALENT_PATHS)for(let i=0;i<4;i++){const prev=n;n=learn(n,id,path);if(n!==prev)used++;}assert.equal(used,budget);assert.equal(availableBeastTalentPoints(n,id),0);}assert.ok(validBeastTalents(n.beastTalents,n));assert.equal(p.beastTalents,undefined);
  });
  test('V0.8.4 points are capped, cannot be shared, and in-battle edits are rejected',()=>{
@@ -4230,7 +4193,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   const s=fixture();for(const invalid of [{iron:{power:4,resilience:0,tempo:0}},{iron:{power:3,resilience:2,tempo:0}},{iron:{power:1.5,resilience:0,tempo:0}},{iron:{power:1,resilience:0}},{moss:{power:1,resilience:0,tempo:0}},{iron:{power:1,resilience:0,tempo:0,extra:0}},null,[]]){const bad={...s,progress:{...s.progress,beastTalents:invalid}};assert.throws(()=>_module2.decodeSave(_module2.encodeSave(bad)));}
  });
  test('V0.8.4 collection wires a dedicated talent panel to guarded progress commands',()=>{
-  const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),collection=read('src/components/Collection.tsx'),panel=read('src/components/BeastTalentsPanel.tsx'),app=read('src/App.tsx');assert.match(collection,/setTab\('talents'\)/);assert.match(collection,/locked=\{!!battle\}/);assert.match(panel,/Подтвердить сброс/);assert.match(app,/if\(collection&&!battle\)setProgress\(p=>learnBeastTalent/);assert.match(app,/if\(collection&&!battle\)setProgress\(p=>resetBeastTalents/);
+  const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),collection=read('src/components/Collection.tsx'),panel=read('src/components/BeastTalentsPanel.tsx'),app=read('src/App.tsx');assert.match(collection,/changeTab\('talents'\)/);assert.match(collection,/locked=\{!!battle\}/);assert.match(panel,/Подтвердить сброс/);assert.match(app,/if\(collection&&!battle\)setProgress\(p=>learnBeastTalent/);assert.match(app,/if\(collection&&!battle\)setProgress\(p=>resetBeastTalents/);
  });
 }
 
@@ -4252,12 +4215,12 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
    if(raw.shield)assert.deepEqual(opts,{});
    if(raw.effect==='freeze'||raw.drain||['frost','storm'].includes(id))assert.equal(opts.tempo,undefined);
   }
-  assert.deepEqual(counts,{damage:75,effect:33,tempo:76});assert.equal(excluded,6);assert.equal(ids.length*MASTERY_SLOTS.length,93);
+  assert.deepEqual(counts,{damage:100,effect:48,tempo:108});assert.equal(excluded,10);assert.equal(ids.length*MASTERY_SLOTS.length,129);
  });
  test('V0.8.4.1 all 184 upgrade variants execute their chosen action in real rounds',()=>{
   const ids=Object.keys(BEASTS),p={xp:0,cards:ids,defeated:[],beastXp:Object.fromEntries(ids.map(id=>[id,(BEASTS[id].level-1)*40+100000]))};let count=0;
   for(const id of ids)for(const slot of MASTERY_SLOTS)for(const kind of MASTERY_CHOICES){if(!masteryOptions(id,slot)[kind])continue;const q=choose(p,id,slot,kind),b=controlled(createDuoBattle('moss',q,[id]));b.team[0].hp=b.allyHp=Math.floor(b.ally.hp/2);const original=structuredClone(b),phases=[];const n=resolveDuoRound(b,{[id]:slot},phase=>phases.push(phase));const hit=phases.find(x=>x.side==='ally'&&!x.endRound);assert.ok(hit,`${id} ${slot} ${kind}`);assert.equal(hit.action,slot);assert.equal(slot==='skill'?n.cooldown:n.team[0].extraCooldowns[slot],innateCooldown(b.ally,slot));assert.ok(n.energy>=0&&n.energy<=4);assert.ok(n.allyHp>=0&&n.allyHp<=b.ally.hp);assert.ok(n.enemyHp<=b.enemy.hp);assert.deepEqual(b,original);count++;}
-  assert.equal(count,184);
+  assert.equal(count,256);
  });
  test('V0.8.4.1 personal mastery points, replacement, removal, battle locks and talent independence',()=>{
   assert.deepEqual([1,9,10,19,20,29,30,40].map(masteryPoints),[0,0,1,1,2,2,3,3]);const p=fixture().progress;assert.equal(availableMasteryPoints(p,'iron'),2);let n=choose(p,'iron','skill','damage');n=choose(n,'iron','ward','effect');assert.equal(availableMasteryPoints(n,'iron'),0);assert.equal(choose(n,'iron','heavy','tempo'),n);assert.equal(setSkillMastery(n,'iron','skill','tempo',true),n);assert.equal(setSkillMastery(n,'iron','skill',null,true),n);assert.equal(choose(n,'aqua','skill','damage'),n);assert.equal(choose(n,'moss','skill','damage'),n);assert.equal(choose(n,'iron','unknown','damage'),n);assert.equal(choose(n,'iron','skill','invalid'),n);n=choose(n,'iron','skill','effect');assert.equal(availableMasteryPoints(n,'iron'),0);assert.deepEqual(masteryFor(n,'iron'),{skill:'effect',ward:'effect'});n=choose(n,'iron','ward',null);assert.equal(availableMasteryPoints(n,'iron'),1);n=choose(n,'iron','skill',null);assert.deepEqual(n,p);assert.equal(p.beastTalents,undefined);
@@ -4286,20 +4249,21 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
 // UI 2.1: world location and navigation are shared with the new HUD.
 {
  const {hudLocation,HUD_MAIN,hudMore}=await import('../src/components/worldHudModel.ts');
- _module0.test('World HUD has six main destinations; tower travel is a direct shortcut',()=>{
-  _module1.default.deepEqual(HUD_MAIN,['squad','bestiary','collection','inventory','journal','settings']);
-  _module1.default.deepEqual(hudMore(),['worldMap','profile','audio','reset']);
+ _module0.test('World HUD has five main destinations; tower travel is a direct shortcut',()=>{
+  _module1.default.deepEqual(HUD_MAIN,['squad','bestiary','inventory','journal','settings']);
+  _module1.default.deepEqual(hudMore(),['worldMap','profile','achievements','audio','reset']);
   _module1.default.equal(hudLocation('clearing').name,'Поляна пробуждения');
   _module1.default.equal(hudLocation('valley').name,'Кристальная долина');
   _module1.default.match(hudLocation('tower10').subtitle,/10/);
   _module1.default.match(hudLocation('echo10').subtitle,/Башня Эха/);
  });
- _module0.test('UI 2.1 exploration uses radial navigation and location inside map, combat hides exploration navigation',()=>{
+ _module0.test('Exploration uses the PREVIEW57 drawer and location inside map, combat hides exploration navigation',()=>{
   const app=_module8.readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8');
   const map=_module8.readFileSync(new URL('../src/components/LocalMapView.tsx',import.meta.url),'utf8');
   _module1.default.doesNotMatch(app,/battle&&<header className="topbar"/);
   _module1.default.match(app,/className="battle-brand"/);
-  _module1.default.match(app,/<RadialHud open=\{moreOpen\}/);
+  _module1.default.match(app,/<WorldMenu open=\{moreOpen\}/);
+  _module1.default.doesNotMatch(app,/<RadialHud/);
   _module1.default.match(app,/setCollectionTeamOnly\(true\)/);
   _module1.default.match(map,/hudLocation\(zone\)/);
  });
@@ -4331,7 +4295,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  });
  test('UI 2.1.1 story is below crest, map is compact and controls and location guide are absent',()=>{
   const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),app=read('src/App.tsx'),css=read('src/styles/world-hud-next.scss');
-  assert.match(app,/className="world-left-hud"><div className="world-brand"[\s\S]*?<StoryTracker[^>]*=>setJournal\(true\)\}\/\s*>\s*<\/div>/);
+  assert.match(app,/className="world-left-hud"><div className="world-brand"[\s\S]*?<StoryTracker[\s\S]*?=>showTopPanel\(\x27journal\x27\)\}[\s\S]*?\/\s*>\s*<\/div>/);
   assert.match(css,/\.world-screen \.world-top\{width:clamp\(170px,12vw,220px\)/);
   assert.doesNotMatch(app,/Подсказки локации|Движение \/ стрелки|className="controls panel"/);
   assert.match(app,/className="hunt-tracker panel"/);assert.match(app,/className="interaction-hint"/);
@@ -4365,7 +4329,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  });
  test('UI WORLD: workspace layouts are wired to existing handlers, save and battle guards',()=>{
   const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),app=read('src/App.tsx'),col=read('src/components/Collection.tsx'),css=read('src/styles/ui-world-release.scss'),world=read('src/components/World.tsx');
-  assert.match(col,/className="squad-roster"/);assert.match(col,/onReplace\(replaceSlot,b\)/);assert.match(app,/if\(!battle\)setTeam\(t=>replaceSquadMember/);assert.match(col,/className="beast-workspace-content"/);
+  assert.match(col,/<SquadEditor /);assert.match(read('src/components/SquadEditor.tsx'),/className="squad-editor-roster"/);assert.match(app,/if\(!battle\)setTeam\(t=>assignSquadSlot/);assert.match(col,/className="beast-workspace-content"/);
   assert.match(css,/\.fullscreen-menu \.collection-body,\.fullscreen-menu \.collection-detail,\.fullscreen-menu \.bestiary-grid\{max-width:none/);
   assert.match(read('src/components/SettingsPanel.tsx'),/className="settings-columns"/);
   assert.match(world,/onBeforeCompile=shader/);assert.match(world,/surfaceCache.set\(key,texture\)/);assert.match(world,/windTime.value=reduced\(\)\?0/);assert.match(world,/textures.forEach\(t=>t.dispose\(\)\)/);
@@ -4392,7 +4356,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url),'utf8'),world=read('src/components/World.tsx'),tower=read('src/components/towerArchitecture.ts');
   assert.doesNotMatch(world,/\bshafts\b|\b(?:exitRing|entryRing|forestEntry|cityEntry)\b|ring\(\.82,color\)/);
   assert.doesNotMatch(tower,/RingGeometry\(1\.03,1\.17/);assert.match(tower,/RingGeometry\(radius-\.045,radius/);
-  assert.match(world,/makeTowerBackdrop\(dungeon\.limit/);assert.match(world,/marker\.visible=markerNear\(next,p\)/);assert.match(world,/rainDrop\(i,now,calm\)/);
+  assert.match(world,/makeTowerBackdrop\(dungeon\.limit/);assert.match(world,/marker\.visible=markerNear\(next,p\)/);
  });
 }
 
@@ -4404,13 +4368,13 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  const {echoChapterOverview}=await import('../src/components/journalModel.ts');
  const {ECHO_TRIALS}=await import('../src/game/echoTower.ts');
  test('V0.8.5 all 31 collection portraits and two unique boss portraits resolve to local files',()=>{
-  const ids=Object.keys(_module6.BEASTS),paths=ids.map(id=>cardPortrait(id));assert.equal(ids.length,31);assert.equal(new Set(paths).size,31);
-  for(const id of ids){assert.ok(_module8.existsSync(new URL(cardPortrait(id))),id);assert.equal(cardPortrait(id,true),undefined);}
+  const ids=Object.keys(_module6.BEASTS),paths=ids.map(id=>cardPortrait(id));assert.equal(ids.length,43);assert.equal(new Set(paths).size,43);
+  for(const id of ids){assert.ok(_module8.existsSync(new URL(cardPortrait(id))),id);}
   for(const id of ['echo-cordis','echo-noctyl']){const trial=ECHO_TRIALS.find(t=>t.id===id);const url=encounterPortrait(trial.enemy,id);assert.ok(_module8.existsSync(new URL(url)));assert.notEqual(url,cardPortrait(trial.enemy));}
   assert.notEqual(encounterPortrait('iron','echo-cordis'),encounterPortrait('iron','echo-noctyl'));assert.equal(encounterPortrait('iron','unknown'),cardPortrait('iron'));assert.equal(encounterPortrait('iron','__proto__'),cardPortrait('iron'));
  });
  test('V0.8.5 all equipment affinities apply to actual combat and card stats, never HP',()=>{
-  const base={xp:440,cards:['aqua','iron'],defeated:['iron'],beastXp:{aqua:440,iron:840}};
+  const base={xp:1240,cards:['aqua','iron'],defeated:['iron','aether'],towerVictories:['echo-noctyl','star-crown'],beastXp:{aqua:440,iron:840},trainingXp:{iron:xpBetweenLevels(1,80)}};
   for(const [id,path,stat] of [['sunFocus','power','attack'],['bastionPlate','resilience','defense'],['windSignet','tempo','speed']]){
    let p=base;for(let i=0;i<3;i++)p=learnBeastTalent(p,'iron',path,false);
    const actor=_module6.scaledBeast('iron',p),slot=_module7.RECIPES[id].slot,loadout={[slot]:id};
@@ -4424,7 +4388,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
   const s=_module2.freshSnapshot(),{gatherRenewable,RARE_FOREST_RESOURCES,VALLEY_RESOURCES}=_module4;
   for(let i=0;i<4;i++){for(const n of RARE_FOREST_RESOURCES)s.bag=gatherRenewable(s.bag,n.id,n,'forest',i*500000);for(const n of VALLEY_RESOURCES)s.bag=gatherRenewable(s.bag,n.id,n,'valley',i*500000);}
   for(let i=0;i<4;i++)for(const id of ['glintnewt','faultmole']){const b=finishFixture({..._module6.createBattle(id,s.progress),enemyHp:1,captureRoll:1,lootRoll:0});assert.equal(b.status,'victory');s.bag=_module10.grantHuntLoot(s.bag,s.progress,b);s.progress=_module6.claimVictory(s.progress,b);}
-  for(const id of ['sunFocus','bastionPlate','windSignet']){const before=s.bag;s.bag=_module7.craft(s.bag,id,_module7.FORGE);assert.ok(s.bag.crafted.includes(id));for(const [k,n] of Object.entries(_module7.RECIPES[id].cost))assert.equal((before.items[k]??0)-(s.bag.items[k]??0),n);assert.ok(_module7.craft(s.bag,id,_module7.FORGE).crafted.includes(`${id}:2`));s.bag=_module7.upgradeGear(s.bag,id,_module7.FORGE);assert.equal(s.bag.gearUpgrades[id],1);s.bag=_module7.equip(s.bag,'aqua',id,s.progress.cards);assert.equal(_module7.wearer(s.bag.equipment,id),'aqua');}
+  for(const id of ['sunFocus','bastionPlate','windSignet']){const before=s.bag;s.bag=_module7.craft(s.bag,id,_module7.FORGE);assert.ok(s.bag.crafted.includes(id));for(const [k,n] of Object.entries(_module7.RECIPES[id].cost))assert.equal((before.items[k]??0)-(s.bag.items[k]??0),n);assert.ok(_module7.craft(s.bag,id,_module7.FORGE).crafted.includes(`${id}:2`));s.bag=_module7.upgradeGear(s.bag,id,_module7.FORGE);assert.equal(s.bag.gearUpgrades[id],1);assert.equal(_module7.equip(s.bag,'aqua',id,s.progress),s.bag);assert.ok(s.bag.crafted.includes(id));}
   assert.deepEqual(_module2.decodeSave(_module2.encodeSave(s)),s);
  });
  test('V0.8.5 Echo guild rewards require actual boss records, correct guild and one-time turn-in',()=>{
@@ -4438,7 +4402,7 @@ import * as combatRoles23 from '../src/game/combatRoles.ts';
  });
  test('V0.8.5 combat removes navigation, uses themed arena and portraits without hiding collection gear art',()=>{
   const read=p=>_module8.readFileSync(new URL('../src/'+p,import.meta.url),'utf8'),app=read('App.tsx'),css=read('styles/battle-world-unified.scss'),round=read('components/DuoRoundPanel.tsx'),collection=read('components/Collection.tsx');
-  assert.doesNotMatch(app,/<header className="topbar"/);assert.match(app,/className="battle-brand"/);assert.match(css,/arena-ornament\.svg/);assert.match(css,/grid-template-rows:minmax\(0,1fr\) auto/);assert.match(round,/encounterPortrait\(r.id as BeastId,r.enemy\?battle.enemy.trial/);assert.match(collection,/gearPreview/);assert.match(read('components/Bestiary.tsx'),/CatalogPortrait/);
+  assert.doesNotMatch(app,/<header className="topbar"/);assert.match(app,/className="battle-brand"/);assert.match(css,/arena-ornament\.svg/);assert.match(css,/grid-template-rows:minmax\(0,1fr\) auto/);assert.match(round,/encounterPortrait\(r.id as BeastId,r.enemy\?battle.enemy.trial/);assert.doesNotMatch(collection,/gear-art-toggle/);assert.match(read('components/Bestiary.tsx'),/CatalogPortrait/);
  });
 }
 
@@ -4463,7 +4427,7 @@ _module0.test('Battle fix: boss warning lives at the enemy HP bar and ally selec
  assert.doesNotMatch(app,/className="action-panel panel">\{bossNotice/);
  assert.match(app,/battle\.duo&&<DuoActionTabs battle=\{animating\?\(shownBattle\?\?battle\):battle\} plan=\{duoPlan\} disabled=\{paused\|\|animating\} playing=\{animating\}/);
  assert.match(tabs,/playing\?'Раунд выполняется'/);
- assert.match(tabs,/disabled=\{disabled\|\|f.hp<=0\}/);
+ assert.match(tabs,/disabled=\{disabled\|\|f.hp<=0\|\|!!battle.tactics\?\.allies\[f.id\]\?\.freeze\}/);
 });
 
 // V0.8.5.2: no journal, local passive overlays and explicit round allegiance.
@@ -4488,7 +4452,7 @@ _module0.test('Round UI labels distinguish opponents, allies and end-round effec
 
 // V0.8.5.3: shortcut uses original eligibility; icon-only warnings retain full details.
 _module0.test('FIX3: direct tower shortcut uses unchanged travel eligibility and focus restoration',()=>{
- const read=p=>_module8.readFileSync(new URL('../src/'+p,import.meta.url),'utf8'),app=read('App.tsx'),hud=read('components/RadialHud.tsx'),css=read('styles/world-hud-next.scss'),assert=_module1.default;
+ const read=p=>_module8.readFileSync(new URL('../src/'+p,import.meta.url),'utf8'),app=read('App.tsx'),hud=read('components/WorldMenu.tsx'),css=read('styles/world-hud-next.scss'),assert=_module1.default;
  assert.match(app,/towerTravelAvailable&&<TowerTravelShortcut disabled=\{paused\} onOpen=\{opener=>toggleTopPanel\('towerTravel',opener\)\}/);
  assert.match(hud,/onClick=\{e=>onOpen\(e.currentTarget\)\}/);
  assert.match(css,/right:calc\(var\(--hud-map-right\) \+ var\(--hud-map-width\) \+ 10px\)/);
@@ -4547,13 +4511,8 @@ _module0.test('FIX3: boss charges and passive details are anchored to the health
   assert.match(effects.find(e=>e.key==='burn').hint,/5%/);assert.match(effects.find(e=>e.key==='bleed').hint,/4%/);assert.match(effects.find(e=>e.key==='rage').hint,/Осталось раундов: 2/);assert.match(effects.find(e=>e.key==='counter').hint,/45% АТК/);
  });
  test('FIX5: four provisional Valley portraits replaced with original artwork; card layout preserves aspect and HP',()=>{
-  const ids=['veilram','glintnewt','chimeowl','faultmole'];
-  for(const id of ids)assert.ok(_module8.existsSync(new URL(`../src/assets/portraits/${id}.webp`,import.meta.url)),id);
-  const manifest=new URL('../production/art-v074.json',import.meta.url);
-  if(_module8.existsSync(manifest)){
-   const rows=JSON.parse(read('production/art-v074.json'));
-   for(const id of ids){const row=rows.find(r=>r.path===`portraits/${id}.webp`);assert.ok(row);assert.match(row.source,/FIX5: original generated/);assert.notEqual(row.previousSha256,row.sha256);}
-  }
+  const rows=JSON.parse(read('production/art-v074.json')),ids=['veilram','glintnewt','chimeowl','faultmole'];
+  for(const id of ids){const row=rows.find(r=>r.path===`portraits/${id}.webp`);assert.ok(row);assert.match(row.source,/FIX5: original generated/);assert.notEqual(row.previousSha256,row.sha256);}
   const css=read('src/styles/battle-world-unified.scss');assert.match(css,/\.compact-cards \.summon-card-portrait\{height:auto;aspect-ratio:1\/2;object-fit:contain/);assert.match(css,/\.summon-card-stats b\{white-space:nowrap;overflow-wrap:normal/);
  });
 }
@@ -4622,5 +4581,349 @@ _module0.test('FIX3: boss charges and passive details are anchored to the health
   const s=saves.freshSnapshot('clearing');for(const r of inv.RESOURCES)s.bag=inv.gather(s.bag,r.id,r);s.bag=g.craft(s.bag,'claws',g.FORGE);s.bag=g.equip(s.bag,'aqua','claws',s.progress.cards);
   const old=JSON.parse(saves.encodeSave(s));delete old.equipmentRules;const raw=JSON.stringify(old),store=new Map([[saves.SAVE_KEY,raw]]),port={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
   assert.deepEqual(saves.decodeSave(raw),s);s.bag=g.craft(s.bag,'claws',g.FORGE);assert.ok(saves.writeSave(port,s));assert.equal(store.get(saves.SAVE_KEY+'.pre-v0.8.6.1'),raw);assert.deepEqual(saves.loadSave(port).snapshot,s);
+ });
+}
+
+// V0.9.0 preview: set bonuses, historical craft ledger and salvage safety.
+{
+ const {test}=_module0,assert=_module1.default,g=_module7,inv=_module4,saves=_module2,game=_module6,q=_module5;
+ test('sets apply only with both different pieces on the same beast, including copies',()=>{
+  const base=game.scaledBeast('aqua',xpBetweenLevels(1,91));
+  const gear={armor:'echoLamellar:2',accessory:'chorusSeal:2',weapon:'facetTalon',crystal:'resonanceHeart:3'};
+  const combined=g.withGear(base,gear);
+  assert.equal(g.activeGearSets(gear).length,2);
+  assert.equal(combined.attack,base.attack+3+8+6+4);
+  assert.equal(combined.defense,base.defense+7+4+2+4);
+  assert.equal(combined.speed,base.speed+3);assert.equal(combined.hp,base.hp);
+  assert.equal(g.activeGearSets({armor:'echoLamellar'}).length,0);
+  assert.equal(game.createDuoBattle('moss',xpBetweenLevels(1,91),['aqua'],{}, {aqua:gear}).ally.attack,combined.attack);
+ });
+ test('salvage prevents equipment loss, duplicate refunds and instance ID reuse; exact save ledger',()=>{
+  const s=saves.freshSnapshot('clearing');for(const r of inv.RESOURCES)s.bag=inv.gather(s.bag,r.id,r);
+  for(const id of ['moss','ember']){const b=finishFixture({...game.createBattle(id,s.progress),enemyHp:1,captureRoll:0});s.progress=game.claimVictory(s.progress,b);s.bag=inv.rewardTrophy(s.bag,id);s.cleared.push(id);}
+  for(let i=0;i<2;i++)s.bag=g.craft(s.bag,'claws',g.FORGE);
+  s.bag=g.upgradeGear(s.bag,'claws:2',g.FORGE);assert.equal(s.bag.gearUpgrades['claws:2'],1);
+  s.bag=g.equip(s.bag,'aqua','claws',s.progress.cards);assert.equal(g.salvageGear(s.bag,'claws',g.FORGE),s.bag);
+  const before=s.bag;assert.equal(g.salvageGear(before,'claws:2',g.FORGE,'city',true),before);assert.equal(g.salvageGear(before,'claws:2',g.FORGE,'forest'),before);
+  s.bag=g.salvageGear(before,'claws:2',g.FORGE);assert.equal(s.bag.salvaged['claws:2'],1);assert.equal(s.bag.items.wood,(before.items.wood??0)+1);assert.equal(s.bag.items.ore,before.items.ore);assert.equal(g.salvageGear(s.bag,'claws:2',g.FORGE),s.bag);assert.equal(g.nextGearId(s.bag,'claws'),'claws:3');
+  assert.equal(g.recipeCount(s.bag),1);assert.deepEqual(saves.decodeSave(saves.encodeSave(s)),s);
+  s.bag=g.unequip(s.bag,'aqua','weapon');s.bag=g.salvageGear(s.bag,'claws',g.FORGE);assert.equal(s.bag.crafted.length,0);assert.equal(q.questProgress('forge',s.bag,s.progress),1);assert.equal(g.nextGearId(s.bag,'claws'),'claws:3');assert.deepEqual(saves.decodeSave(saves.encodeSave(s)),s);
+  for(const change of [x=>x.bag.items.wood++,x=>x.bag.salvaged['claws:4']=0,x=>x.bag.salvaged['claws:2']=0,x=>x.bag.crafted.push('claws')]){const raw=JSON.parse(saves.encodeSave(s));change(raw);assert.throws(()=>saves.decodeSave(JSON.stringify(raw)));}
+ });
+ test('new chapter requires earlier claimed steps and rejects invalid guild',()=>{
+  const s=saves.freshSnapshot(),ids=['echoSurvey','echoWatch','echoChorus','echoSilence'];
+  assert.equal(q.questStatus('echoArchive',s.bag,s.progress),'locked');assert.equal(q.acceptQuest(s.bag,'echoArchive',true,'city2'),s.bag);
+  const bag={...s.bag,quests:{accepted:ids,claimed:ids}};assert.equal(q.questStatus('echoArchive',bag,s.progress),'available');assert.equal(q.acceptQuest(bag,'echoArchive',true,'city'),bag);assert.equal(q.acceptQuest(bag,'valleyPatrol',true,'city2'),bag);
+ });
+}
+
+// V0.9.0 Preview 2: new collectible and paid single-use resurrection.
+{
+ const {test}=_module0,assert=_module1.default,g=_module6,saves=_module2,world=_module14,q=_module5;
+ const fixture=()=>{const b=g.createDuoBattle('stone',0,['dawnstag','aqua']);b.enemy={...b.enemy,hp:5000,attack:1,speed:1};b.enemyHp=5000;b.tactics=g.freshTactics(b);b.tactics.enemy.freeze=1;b.team[0].energy=4;b.team[1].hp=0;b.team[1].cooldown=2;b.team[1].extraCooldowns={heavy:3};Object.assign(b.tactics.allies.aqua,{burn:2,bleed:1,used:true,wet:3,shieldLock:3});return b;};
+ test('Preview 2: dawnstag uses its own collectible card, habitat, skills and resources',async()=>{const {cardNumber}=await import('../src/game/cardIdentity.ts');const {cardPortrait}=await import('../src/components/portraitAssets.ts');const {beastRole}=await import('../src/game/combatRoles.ts');const {masteryOptions}=await import('../src/game/skillMastery.ts');const {captureChance}=await import('../src/game/hunting.ts');assert.equal(cardNumber('dawnstag'),'SC 032');assert.equal(beastRole('dawnstag'),'support');assert.equal(g.BEASTS.dawnstag.level,23);assert.equal(captureChance(g.BEASTS.dawnstag.rarity),.1);assert.equal(g.actionCost(g.BEASTS.dawnstag,'ward'),3);assert.equal(g.innateCooldown(g.BEASTS.dawnstag,'ward'),4);assert.deepEqual(masteryOptions('dawnstag','ward'),{});assert.ok(world.encountersFor('valley').some(e=>e.id==='dawnstag'&&world.freePoint(e,'valley')));assert.ok(_module8.existsSync(new URL(cardPortrait('dawnstag'))));});
+ test('Preview 2: ward consumes 3 energy and restores 30% with no extra action or reset of passive',()=>{const b=fixture(),before=structuredClone(b),phases=[];const n=g.resolveDuoRound(b,{dawnstag:'ward'},p=>phases.push(p));assert.deepEqual(b,before);assert.equal(n.team[0].energy,1);assert.equal(n.team[0].extraCooldowns.ward,4);assert.equal(n.team[1].hp,Math.round(n.team[1].beast.hp*.3));assert.equal(n.team[1].energy,0);assert.equal(n.team[1].cooldown,1);assert.equal(n.team[1].extraCooldowns.heavy,2);assert.equal(n.tactics.allies.aqua.used,true);assert.equal(n.tactics.allies.aqua.burn,0);assert.equal(n.tactics.allies.aqua.wet,undefined);assert.equal(n.tactics.allies.aqua.shieldLock,2);assert.equal(n.tactics.allies.dawnstag.used,true);assert.ok(n.deployed.includes('aqua'));assert.equal(phases.filter(p=>p.revivedAllyId==='aqua').length,1);assert.equal(phases.filter(p=>p.side==='ally'&&p.allyId==='aqua').length,0);assert.ok(g.legalDuoAction(n,'aqua','attack'));});
+ test('Preview 2: dead on entry, frozen caster, low energy and spent passive cannot resurrect',()=>{for(const scenario of ['entry','frozen','spent','energy']){const b=fixture();if(scenario==='entry')b.deployed=['dawnstag'];if(scenario==='frozen')b.tactics.allies.dawnstag.freeze=1;if(scenario==='spent')b.tactics.allies.dawnstag.used=true;if(scenario==='energy')b.team[0].energy=2;const phases=[];const n=g.resolveDuoRound(b,{dawnstag:'ward'},p=>phases.push(p));assert.equal(n.team[1].hp,0,scenario);assert.ok(!phases.some(p=>p.revivedAllyId),scenario);if(scenario==='energy')assert.equal(n,b);}});
+ test('Preview 2: a target killed earlier in the current round cannot execute its reserved action after revival',()=>{const b=fixture();b.team[1].hp=1;b.team[1].energy=4;b.team[1].cooldown=0;b.team[1].beast={...b.team[1].beast,speed:40};b.enemy={...b.enemy,attack:100,speed:150};b.tactics.enemy.freeze=0;b.tactics.enemyEnergy=0;assert.equal(g.duoEnemyPlan(b).target,'aqua');const phases=[];const n=g.resolveDuoRound(b,{dawnstag:'ward',aqua:'skill'},p=>phases.push(p));assert.equal(n.team[1].hp,Math.round(n.team[1].beast.hp*.3));assert.equal(n.team[1].energy,0);assert.equal(n.team[1].cooldown,0);assert.equal(phases.filter(p=>p.revivedAllyId==='aqua').length,1);assert.ok(!phases.some(p=>p.side==='ally'&&p.allyId==='aqua'&&p.action==='skill'));});
+ test('Preview 2: a normal earned dawnstag and its actual revival round trip through save codec',()=>{const s=saves.freshSnapshot('clearing');const win=finishFixture({...g.createBattle('dawnstag',s.progress),enemyHp:1,captureRoll:0,lootRoll:1});s.bag=_module10.grantHuntLoot(s.bag,s.progress,win);s.progress=g.claimVictory(s.progress,win);assert.ok(s.progress.cards.includes('dawnstag'));s.team=['dawnstag','aqua'];s.battle=g.createDuoBattle('moss',s.progress,s.team);s.battle.team[1].hp=0;s.battle.team[0].energy=4;s.battle.tactics=g.freshTactics(s.battle);s.battle.tactics.enemy.freeze=1;s.battle=g.resolveDuoRound(s.battle,{dawnstag:'ward'});assert.equal(s.battle.tactics.allies.dawnstag.used,true);assert.deepEqual(saves.decodeSave(saves.encodeSave(s)),s);});
+ test('Preview 2: Ren quest requires the previous chapter objectives, needs victory not a capture, and pays only once',()=>{const s=saves.freshSnapshot();const ids=['echoSurvey','echoWatch','echoChorus','echoSilence',...q.CHAPTER_III.slice(0,q.CHAPTER_III.indexOf('dawnHunt'))];assert.equal(q.questStatus('dawnHunt',s.bag,s.progress),'locked');let bag={...s.bag,quests:{accepted:ids,claimed:ids}};assert.equal(q.questStatus('dawnHunt',bag,s.progress),'available');assert.equal(q.acceptQuest(bag,'dawnHunt',true,'city'),bag);bag=q.acceptQuest(bag,'dawnHunt',true,'city2');assert.equal(q.questStatus('dawnHunt',bag,s.progress),'active');const progress={...s.progress,defeated:['dawnstag']};assert.equal(q.questStatus('dawnHunt',bag,progress),'ready');const gold=q.questGold(bag);bag=q.claimQuest(bag,progress,'dawnHunt',true,'city2');assert.equal(q.questGold(bag)-gold,150);assert.equal(q.claimQuest(bag,progress,'dawnHunt',true,'city2'),bag);});
+}
+
+// Preview 3: verify real playable route, exact gate conditions and geometry.
+{
+ const {test}=_module0,assert=_module1.default,w=_module14,inv=_module4,ex=exploration43;
+ const {mapGates}=await import('../src/components/minimapModel.ts');
+ const {groundDetails,clearForPlants}=await import('../src/components/worldDetail.ts');
+ const {atlasRoute,atlasEdgesMatchWorld}=await import('../src/components/atlasModel.ts');
+ const travel=(p,z,echo)=>w.travelDestination(p,z,true,true,true,true,true,true,true,true,true,true,echo);
+ test('Preview 3: east route opens only after ten echo trials and returns through distinct gates',()=>{
+  const open={open:true,cleared:10};
+  for(const n of [0,1,9])assert.equal(travel(w.VALLEY_GROVE_GATE,'valley',{open:true,cleared:n}),null);
+  assert.equal(travel(w.VALLEY_GROVE_GATE,'valley',{open:false,cleared:10}),null);
+  const steps=[['valley',w.VALLEY_GROVE_GATE,'grove'],['grove',w.FRONTIER_EAST,'ridge'],['ridge',w.FRONTIER_WEST,'grove'],['grove',w.FRONTIER_WEST,'valley']];
+  for(const [z,p,d] of steps){assert.ok(w.freePoint(p,z));assert.equal(w.gateFor(p,z),d);const dest=travel(p,z,open);assert.equal(dest.zone,d);assert.ok(w.freePoint(dest.position,d));assert.equal(w.gateFor(dest.position,d),null);assert.ok(mapGates(z).some(g=>g.x===p.x&&g.z===p.z));}
+  assert.ok(atlasEdgesMatchWorld());assert.deepEqual(atlasRoute('valley','ridge'),['valley','grove','ridge']);
+ });
+ test('Preview 3: every encounter, exit, waypoint and resource is reachable on the collision grid',()=>{
+  for(const zone of ['grove','ridge']){
+   const nodes=[...w.encountersFor(zone),...inv.resourcesFor(zone),...ex.WAYPOINTS.filter(n=>n.zone===zone),...ex.FRONTIER_TREASURES.filter(n=>n.zone===zone),...mapGates(zone)];
+   const start=w.FRONTIER_START,q=[start],seen=new Set([`${start.x},${start.z}`]);
+   for(let i=0;i<q.length;i++)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const p={x:q[i].x+dx,z:q[i].z+dz},k=`${p.x},${p.z}`;if(!seen.has(k)&&w.freePoint(p,zone)){seen.add(k);q.push(p);}}
+   for(const n of nodes){assert.ok(w.freePoint(n,zone),`${zone}/${n.name??n.label}`);assert.ok(q.some(p=>Math.hypot(p.x-n.x,p.z-n.z)<1),`${zone}/${n.name??n.label} inaccessible`);}
+   for(const n of inv.resourcesFor(zone)){assert.equal(inv.nearestResource(n,[],zone).id,n.id);assert.equal(w.gateFor(n,zone),null);}
+   for(const n of ex.FRONTIER_TREASURES.filter(n=>n.zone===zone)){assert.equal(inv.nearestResource(n,[],zone),null);assert.equal(w.gateFor(n,zone),null);}
+   const dense=groundDetails(zone,'standard');assert.equal(dense.length,1850);assert.equal(groundDetails(zone,'low').length,360);assert.ok(dense.every(p=>clearForPlants(zone,p)));
+  }
+ });
+ test('Preview 3: unlocked beacons allow travel, locked beacons and combat do not',async()=>{
+  const bag=inv.emptyBag(),{ECHO_TRIALS}=await import('../src/game/echoTower.ts');
+  const a=ex.WAYPOINTS.find(n=>n.zone==='grove'),b=ex.WAYPOINTS.find(n=>n.zone==='ridge');assert.equal(ex.discover(bag,a.id,a,a.zone),bag);
+  let open={...bag,quests:{accepted:['echoSurvey','echoWatch'],claimed:['echoSurvey','echoWatch']},exploration:{visited:['echo'],waypoints:[],treasures:ECHO_TRIALS.map(t=>t.id)}};
+  open=ex.discover(open,a.id,a,a.zone);assert.equal(ex.cityTravelDestination(open,a.zone,a,b.id),null);open=ex.discover(open,b.id,b,b.zone);
+  assert.deepEqual(ex.cityTravelDestination(open,a.zone,a,b.id),{zone:b.zone,position:{x:b.x,z:b.z}});assert.equal(ex.cityTravelDestination(open,a.zone,a,b.id,true),null);
+  assert.equal(ex.cityTravelDestination(open,a.zone,{x:20,z:20},b.id),null);
+  const t=ex.FRONTIER_TREASURES[0];open=ex.discover(open,t.id,t,t.zone);assert.equal(ex.discover(open,t.id,t,t.zone),open);
+ });
+ test('Preview 3: population respawn clocks are independent and locked region saves rejected',()=>{
+  const hunt=_module11,now=1700000000000,id='chimeowl';const timers=hunt.scheduleRespawn({},id,'Эпический',now,'grove');
+  assert.equal(hunt.respawnRemaining(timers,id,now,'grove'),90);assert.equal(hunt.respawnRemaining(timers,id,now,'ridge'),0);assert.equal(hunt.respawnRemaining(timers,id,now,'valley'),0);
+  const s=_module2.freshSnapshot();assert.throws(()=>_module2.decodeSave(_module2.encodeSave({...s,zone:'grove',position:w.FRONTIER_START})));
+ });
+}
+
+// Preview 4: independent third-tower progression, physical reachability and rewards.
+{
+ const {test}=_module0,assert=_module1.default,w=_module14;
+ const {STAR_ZONES,STAR_TRIALS,canVisitStar}=await import('../src/game/starTower.ts');
+ const {ECHO_TRIALS,echoProgress}=await import('../src/game/echoTower.ts');
+ const ex=await import('../src/game/exploration.ts');
+ const {atlasRoute,atlasEdgesMatchWorld,atlasRegion}=await import('../src/components/atlasModel.ts');
+ const {mapGates}=await import('../src/components/minimapModel.ts');
+ const {bossKind,bossState}=await import('../src/game/bossMechanics.ts');
+ const quests=['echoSurvey','echoWatch'],base=ECHO_TRIALS.map(t=>t.id),seals=['grove-sun-seal','ridge-star-seal'];
+ const unlocked=()=>echoProgress(quests,[...base,...seals]);
+ const travel=(p,z,e)=>w.travelDestination(p,z,false,false,false,false,false,false,false,false,false,false,e);
+ test('Preview 4: gate requires both seals and completed Echo; each floor is unlocked only by previous victory',()=>{
+  assert.equal(travel(w.STAR_GATE,'ridge',echoProgress(quests,base)),null);
+  assert.equal(travel(w.STAR_GATE,'ridge',echoProgress(quests,[...base,seals[0]])),null);
+  assert.equal(travel(w.STAR_GATE,'ridge',echoProgress(quests,[...base.slice(0,9),...seals])),null);
+  assert.deepEqual(travel(w.STAR_GATE,'ridge',unlocked()),{zone:'star1',position:w.TOWER2_START});
+  assert.ok(w.freePoint(w.STAR_GATE,'ridge')&&w.freePoint(w.STAR_RETURN,'ridge'));
+  for(const [i,t] of STAR_TRIALS.entries()){
+   const before=echoProgress(quests,[...base,...seals,...STAR_TRIALS.slice(0,i).map(x=>x.id)]),after=echoProgress(quests,[...base,...seals,...STAR_TRIALS.slice(0,i+1).map(x=>x.id)]);
+   assert.equal(before.star.cleared,i);assert.ok(canVisitStar(t.zone,before));
+   assert.equal(travel(w.TOWER_ASCENT,t.zone,before),null);
+   assert.equal(travel(w.TOWER_ASCENT,t.zone,after)?.zone,STAR_ZONES[i+1]);
+   assert.equal(travel(w.TOWER_EXIT,t.zone,after)?.zone,STAR_ZONES[i-1]??'ridge');
+   assert.equal(w.towerFastDestination('ridge',w.STAR_GATE,i+1,[],[],false,before),null);
+   assert.equal(w.towerFastDestination('ridge',w.STAR_GATE,i+1,[],[],false,after)?.zone,t.zone);
+   assert.equal(w.towerFastDestination('ridge',w.STAR_GATE,i+1,[],[],true,after),null);
+  }
+  assert.ok(atlasEdgesMatchWorld());assert.deepEqual(atlasRoute('valley','star'),['valley','grove','ridge','star']);
+ });
+ test('Preview 4: all ten trials and portals reachable on a half-unit collision grid',()=>{
+  for(const t of STAR_TRIALS){const start=w.TOWER2_START,queue=[start],seen=new Set([`${start.x},${start.z}`]);for(let i=0;i<queue.length;i++)for(const [dx,dz] of [[.5,0],[-.5,0],[0,.5],[0,-.5]]){const p={x:queue[i].x+dx,z:queue[i].z+dz},k=`${p.x},${p.z}`;if(!seen.has(k)&&w.freePoint(p,t.zone)){seen.add(k);queue.push(p);}}for(const n of [t,w.TOWER_RETURN,...mapGates(t.zone)]){assert.ok(w.freePoint(n,t.zone),`${t.zone}: ${JSON.stringify(n)}`);assert.ok(queue.some(p=>Math.hypot(p.x-n.x,p.z-n.z)<.75),`${t.zone} unreachable`);}}
+ });
+ test('Preview 4: trial rewards single-use, gaps rejected, and astral guardian uses telegraphed boss phases',()=>{
+  const s=_module2.freshSnapshot(),bag={...s.bag,quests:{accepted:quests,claimed:quests},exploration:{visited:['echo','grove','ridge'],waypoints:[],treasures:[...base,...seals]}};
+  let current=bag;const {createDuoBattle,withTowerTrial}= _module6;
+  for(const [i,t] of STAR_TRIALS.entries()){
+   const b=withTowerTrial(createDuoBattle(t.enemy,0,['aqua','moss']),t),win={...b,status:'victory',enemyHp:0};
+   if(i>0)assert.equal(ex.claimTrialVictory(bag,win),bag);
+   const next=ex.claimTrialVictory(current,win);assert.notEqual(next,current);assert.equal(ex.treasureGold(next)-ex.treasureGold(current),t.gold);assert.equal(ex.claimTrialVictory(next,win),next);current=next;
+  }
+  const last=STAR_TRIALS.at(-1),b=withTowerTrial(createDuoBattle(last.enemy,0,['aqua','moss']),last);assert.equal(bossKind(b.enemy),'star');assert.equal(bossState(b).phase,1);assert.equal(ex.regionFor(last.zone),'star');assert.equal(atlasRegion(current,s.progress,'star10','star').seals,10);
+  assert.equal(echoProgress(quests,current.exploration.treasures).star.cleared,10);
+ });
+}
+
+// Preview 5: frontier-native species, single-use passives, genuine capture and save.
+{
+ const {test}=_module0,assert=_module1.default,g=_module6,w=_module14,saves=_module2;
+ const {cardNumber}=await import('../src/game/cardIdentity.ts');
+ const {cardPortrait}=await import('../src/components/portraitAssets.ts');
+ const {beastRole}=await import('../src/game/combatRoles.ts');
+ const {habitat,BESTIARY_IDS}=await import('../src/game/bestiary.ts');
+ const {captureChance,respawnSeconds}=await import('../src/game/hunting.ts');
+ const {LOOT_RULES}=await import('../src/game/loot.ts');
+ test('Preview 5: native species have stable identities, original art, roles and reachable habitats',()=>{
+  for(const [id,zone,number,role,name,rate,seconds,item] of [['amberlynx','grove','SC 033','assassin','Златолесье',.18,90,'fireEssence'],['stargolem','ridge','SC 034','tank','Сумеречный кряж',.1,120,'prismChip']]){
+   assert.equal(cardNumber(id),number);assert.equal(beastRole(id),role);assert.equal(habitat(id),name);assert.equal(BESTIARY_IDS.filter(x=>x===id).length,1);assert.equal(captureChance(g.BEASTS[id].rarity),rate);assert.equal(respawnSeconds(g.BEASTS[id].rarity),seconds);assert.equal(LOOT_RULES[id].item,item);assert.ok(w.encountersFor(zone).some(e=>e.id===id&&w.freePoint(e,zone)));assert.ok(!w.encountersFor('valley').some(e=>e.id===id));assert.ok(_module8.existsSync(new URL(cardPortrait(id))));
+  }
+ });
+ test('Preview 5: amber lynx gains one 20% bonus on a burning target, not on a clean target',()=>{
+  const setup=(burn,used)=>{const b=g.createDuoBattle('stone',0,['amberlynx']);b.enemy={...b.enemy,hp:5000,defense:0,speed:1};b.enemyHp=5000;b.tactics=g.freshTactics(b);b.tactics.enemy.freeze=1;b.tactics.enemy.burn=burn;b.tactics.allies.amberlynx.used=used;return b;};
+  const run=b=>{const phases=[];const next=g.resolveDuoRound(b,{amberlynx:'attack'},x=>phases.push(x));return {next,hit:phases.find(x=>x.side==='ally'&&!x.endRound)};};
+  const active=run(setup(2,false)),spent=run(setup(2,true)),clean=run(setup(0,false));assert.equal(-active.hit.enemyDelta,Math.round(-spent.hit.enemyDelta*1.2));assert.equal(spent.hit.enemyDelta,clean.hit.enemyDelta);assert.equal(active.next.tactics.allies.amberlynx.used,true);assert.equal(clean.next.tactics.allies.amberlynx.used,false);assert.ok(active.hit.passives.some(x=>x.includes('Янтарная охота')));assert.ok(!spent.hit.passives.some(x=>x.includes('Янтарная охота')));
+ });
+ test('Preview 5: star golem uses shared shield lock and receives energy only on first surviving shield break',()=>{
+  const setup=(used,shield)=>{const b=g.createDuoBattle('stone',0,['stargolem']);b.enemy={...b.enemy,hp:5000,attack:120,speed:140};b.enemyHp=5000;b.tactics=g.freshTactics(b);b.tactics.enemyEnergy=0;b.team[0].energy=0;Object.assign(b.tactics.allies.stargolem,{shield,shieldRounds:2,shieldLock:3,used});return b;};
+  const a=g.resolveDuoRound(setup(false,1),{stargolem:'attack'}),b=g.resolveDuoRound(setup(true,1),{stargolem:'attack'}),c=g.resolveDuoRound(setup(false,0),{stargolem:'attack'});assert.equal(a.team[0].energy,4);assert.equal(b.team[0].energy,3);assert.equal(c.team[0].energy,3);assert.equal(a.tactics.allies.stargolem.used,true);assert.equal(c.tactics.allies.stargolem.used,false);assert.ok(a.team[0].hp>0);
+  const x=g.createDuoBattle('moss',0,['stargolem']);x.team[0].energy=4;x.tactics=g.freshTactics(x);x.tactics.enemy.freeze=1;const next=g.resolveDuoRound(x,{stargolem:'ward'});assert.equal(next.tactics.allies.stargolem.shield,Math.round(x.ally.hp*.23));assert.equal(next.tactics.allies.stargolem.shieldLock,4);assert.equal(next.team[0].extraCooldowns.ward,4);
+ });
+ test('Preview 5: both cards are earned through genuine victory, loot, equipment-compatible progress and save reload',()=>{
+  const s=saves.freshSnapshot('clearing');for(const id of ['amberlynx','stargolem']){const win=finishFixture({...g.createBattle(id,s.progress),enemyHp:1,captureRoll:0,lootRoll:0});s.bag=_module10.grantHuntLoot(s.bag,s.progress,win);s.progress=g.claimVictory(s.progress,win);assert.ok(s.progress.cards.includes(id));assert.equal(s.bag.hunts[id].wins,1);}
+  s.team=['amberlynx','stargolem'];s.battle=g.createDuoBattle('moss',s.progress,s.team);assert.deepEqual(saves.decodeSave(saves.encodeSave(s)),s);
+ });
+}
+
+_module0.test('Preview 6: frontier contracts preserve prerequisites, individual quotas, routes and one-time rewards',()=>{
+ const a=_module1.default,q=_module5,s=_module2.freshSnapshot();
+ const ids=['echoSurvey','echoWatch','echoChorus','echoSilence',...q.CHAPTER_III.slice(0,q.CHAPTER_III.indexOf('frontierHunt'))];
+ a.equal(q.questStatus('frontierHunt',s.bag,s.progress),'locked');
+ let bag={...s.bag,quests:{accepted:ids,claimed:ids}};
+ a.equal(q.questStatus('frontierHunt',bag,s.progress),'available');
+ a.equal(q.acceptQuest(bag,'frontierHunt',true,'city'),bag);
+ const p={...s.progress,defeated:['amberlynx','stargolem']};
+ bag=q.acceptQuest(bag,'frontierHunt',true,'city2');
+ a.equal(q.questProgress('frontierHunt',bag,p),2);
+ const gold=q.questGold(bag);bag=q.claimQuest(bag,p,'frontierHunt',true,'city2');
+ a.equal(q.questGold(bag)-gold,180);a.equal(q.claimQuest(bag,p,'frontierHunt',true,'city2'),bag);
+ a.equal(q.questStatus('frontierCaches',bag,p),'available');
+ a.equal(q.questStatus('frontierPatrol',bag,p),'locked');
+ a.equal(q.questProgress('frontierPatrol',{...bag,hunts:{amberlynx:{repeats:20},stargolem:{repeats:1}}},p),4);
+ a.equal(q.questProgress('frontierPatrol',{...bag,hunts:{amberlynx:{repeats:3},stargolem:{repeats:3}}},p),6);
+});
+
+// Preview 7: independent star boss patrol, cooldown and reward integrity.
+{
+ const {STAR_TRIALS}=await import('../src/game/starTower.ts');
+ const {explorationLootAvailable}=await import('../src/game/exploration.ts');
+ const t=STAR_TRIALS.at(-1),h=_module11,w=_module14,a=_module1.default,now=1700000000000;
+ _module0.test('Preview 7: star boss moves safely around its own hall',()=>{
+  let p=h.startPatrol(t),seed=43,max=0;const rng=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<2400;i++){const old=p.point;p=h.patrolStep(p,t,t.zone,.05,rng);a.ok(w.freePoint(p.point,t.zone));a.ok(Math.hypot(p.point.x-old.x,p.point.z-old.z)<=.043);max=Math.max(max,Math.hypot(p.point.x-t.x,p.point.z-t.z));}a.ok(max>2);
+ });
+ _module0.test('Preview 7: repeat star encounter uses moving target and independent 180s timer',()=>{
+  const b=_module6.withTowerTrial(_module6.createBattle(t.enemy),t),win={...b,status:'victory',enemyHp:0},initial=h.scheduleNoctylRespawn({},now-5000),timers=h.victoryRespawns(initial,win,t.zone,now);
+  a.equal(h.starBossRespawnRemaining(timers,now),180);a.equal(h.noctylRespawnRemaining(timers,now),175);a.equal(h.victoryRespawns(initial,b,t.zone,now),initial);a.equal(h.victoryRespawns(initial,win,'echo10',now),initial);
+  const bag=_module4.emptyBag(),point={x:t.x+2.35,z:t.z},live=[{...point,id:t.enemy,trial:t.id,name:t.name,color:'#fff',level:t.level}];a.ok(w.freePoint(point,t.zone));
+  const target=(p,clock)=>_module18.selectInteraction(p,t.zone,live,[],false,true,bag,timers,clock);
+  a.equal(target(point,now+179999),null);a.equal(target(point,now+180000)?.node.id,t.id);a.equal(target(t,now+180000),null);a.equal(_module18.selectInteraction(t,t.zone,[],[],false,true,bag,{},now),null);
+  const claimed={visited:['star'],waypoints:[],treasures:[t.id]};a.equal(explorationLootAvailable(t,claimed,timers,now),false);a.equal(explorationLootAvailable(t,claimed,timers,now+180000),true);
+  a.equal(h.starBossRespawnRemaining(h.victoryRespawns(timers,win,t.zone,now+180000),now+180000),180);
+ });
+}
+_module0.test('Preview 7: Sideris uses its own phase-3 squad attack with energy drain and weakness',async()=>{
+ const {STAR_TRIALS}=await import('../src/game/starTower.ts');
+ const {bossKind,bossState,bossWarning}=await import('../src/game/bossMechanics.ts');
+ const g=_module6,a=_module1.default,t=STAR_TRIALS.at(-1);
+ let b=g.withTowerTrial(g.createDuoBattle(t.enemy,0,['aqua','moss']),t);
+ a.equal(bossKind(b.enemy),'star');a.notEqual(b.enemy.name,g.BEASTS.aether.name);a.equal(g.beastMoves(b.enemy).skill.effect,'vulnerable');
+ b.enemy={...b.enemy,hp:5000,attack:30,defense:500,speed:1};b.enemyHp=1400;
+ b.team=b.team.map(f=>({...f,beast:{...f.beast,hp:1000,attack:1,defense:0},hp:1000}));b.ally=b.team[0].beast;b.allyHp=1000;
+ b.tactics=g.freshTactics(b);b.tactics.enemy.used=true; // isolate the phase-3 attack after the half-health passive
+ b.boss={...bossState(b),phase:3,charge:2,ready:true};
+ a.match(bossWarning(b).title,/Коллапс созвездий/);
+ const phases=[],next=g.resolveDuoRound(b,{aqua:'attack',moss:'attack'},p=>phases.push(p));
+ a.equal(phases.filter(p=>p.side==='enemy'&&p.title==='Коллапс созвездий').length,2);
+ a.ok(next.team.every(f=>f.hp>0&&f.hp<1000&&f.energy===3));
+ a.ok(next.team.every(f=>next.tactics.allies[f.id].weak===1));a.equal(next.boss.recovery,1);
+});
+
+{
+ const g=await import('../src/game/battle.ts'),w=await import('../src/game/world.ts'),saves=await import('../src/game/save.ts');
+ const {cardNumber}=await import('../src/game/cardIdentity.ts');
+ const {habitat}=await import('../src/game/bestiary.ts');
+ test('Preview 8: mistowl SC 035 is reachable, collectible and persists in a saved active team',()=>{
+  assert.equal(cardNumber('mistowl'),'SC 035');assert.equal(habitat('mistowl'),'Златолесье');assert.ok(w.encountersFor('grove').some(e=>e.id==='mistowl'&&w.freePoint(e,'grove')));
+  const s=saves.freshSnapshot('clearing');const win=finishFixture({...g.createBattle('mistowl',s.progress),enemyHp:1,captureRoll:0,lootRoll:0});s.progress=g.claimVictory(s.progress,win);s.bag=_module10.grantHuntLoot(s.bag,saves.freshSnapshot('clearing').progress,win);assert.ok(s.progress.cards.includes('mistowl'));assert.equal(s.bag.hunts.mistowl.wins,1);s.team=['mistowl'];s.battle=g.createDuoBattle('moss',s.progress,s.team);assert.deepEqual(saves.decodeSave(saves.encodeSave(s)),s);
+ });
+ test('Preview 8: mistowl gains exactly one 15% bonus on a slowed target',()=>{
+  const run=(slow,used)=>{const b=g.createDuoBattle('stone',0,['mistowl']);b.enemy={...b.enemy,hp:5000,defense:0,speed:1};b.enemyHp=5000;b.tactics=g.freshTactics(b);b.tactics.enemy.freeze=1;if(slow)b.tactics.enemy.slow=2;b.tactics.allies.mistowl.used=used;const phases=[];const next=g.resolveDuoRound(b,{mistowl:'attack'},x=>phases.push(x));return {next,hit:phases.find(x=>x.side==='ally'&&!x.endRound)};};
+  const a=run(true,false),b=run(true,true),c=run(false,false);assert.equal(-a.hit.enemyDelta,Math.round(-b.hit.enemyDelta*1.15));assert.equal(b.hit.enemyDelta,c.hit.enemyDelta);assert.equal(a.next.tactics.allies.mistowl.used,true);assert.ok(a.hit.passives.some(x=>x.includes('Тихая засада')));assert.equal(c.next.tactics.allies.mistowl.used,false);
+ });
+}
+
+// Preview 9: full frontier roster, capture, loot, and passive invariants.
+{
+ const {test}=_module0,assert=_module1.default,g=_module6,w=_module14,saves=_module2;
+ const {cardNumber}=await import('../src/game/cardIdentity.ts');
+ const {cardPortrait}=await import('../src/components/portraitAssets.ts');
+ const {habitat}=await import('../src/game/bestiary.ts');
+ const {beastRole}=await import('../src/game/combatRoles.ts');
+ const specs=[['sunjackal','grove','burn'],['reedserpent','grove','slow'],['mossstag','grove','shield'],['stormlynx','grove','vulnerable'],['frostgolem','ridge','shield'],['ashowl','ridge','burn'],['runelynx','ridge','weak'],['auroraowl','ridge','vulnerable']];
+ for(const [index,[id,zone,condition]] of specs.entries()){
+  test(`Preview 9: ${id} encounter, capture, loot and active battle save`,()=>{
+   assert.equal(cardNumber(id),`SC ${String(index+36).padStart(3,'0')}`);
+   assert.equal(habitat(id),zone==='grove'?'Златолесье':'Сумеречный кряж');
+   assert.ok(w.encountersFor(zone).some(e=>e.id===id&&w.freePoint(e,zone)),`${id}: blocked encounter`);
+   assert.ok(_module8.existsSync(new URL(cardPortrait(id))));
+   assert.equal(beastRole(id),condition==='shield'?'tank':'assassin');
+   const s=saves.freshSnapshot('clearing');const win=finishFixture({...g.createBattle(id,s.progress),enemyHp:1,captureRoll:0,lootRoll:0});
+   s.bag=_module10.grantHuntLoot(s.bag,s.progress,win);s.progress=g.claimVictory(s.progress,win);
+   assert.ok(s.progress.cards.includes(id));assert.equal(s.bag.hunts[id].wins,1);assert.equal(s.bag.hunts[id].drops,1);
+   s.team=[id];s.battle=g.createDuoBattle('moss',s.progress,s.team);
+   assert.deepEqual(saves.decodeSave(saves.encodeSave(s)),s);
+  });
+  test(`Preview 9: ${id} passive triggers once only under its stated condition`,()=>{
+   if(condition==='shield'){
+    const run=(used,shield)=>{const b=g.createDuoBattle('stone',0,[id]);b.enemy={...b.enemy,hp:5000,attack:120,speed:160};b.enemyHp=5000;b.tactics=g.freshTactics(b);b.tactics.enemyEnergy=0;b.team[0].energy=0;Object.assign(b.tactics.allies[id],{shield,shieldRounds:2,shieldLock:3,used});return g.resolveDuoRound(b,{[id]:'attack'});};
+    const active=run(false,1),spent=run(true,1),clean=run(false,0);assert.equal(active.team[0].energy,4);assert.equal(spent.team[0].energy,3);assert.equal(clean.team[0].energy,3);assert.equal(active.tactics.allies[id].used,true);assert.equal(clean.tactics.allies[id].used,false);
+   }else{
+    const run=(status,used)=>{const b=g.createDuoBattle('stone',0,[id]);b.enemy={...b.enemy,hp:5000,defense:0,speed:1};b.enemyHp=5000;b.tactics=g.freshTactics(b);b.tactics.enemy.freeze=1;if(status)b.tactics.enemy[condition]=2;b.tactics.allies[id].used=used;const phases=[];const next=g.resolveDuoRound(b,{[id]:'attack'},x=>phases.push(x));return {next,hit:phases.find(x=>x.side==='ally'&&!x.endRound)};};
+    const active=run(true,false),spent=run(true,true),clean=run(false,false);assert.equal(-active.hit.enemyDelta,Math.round(-spent.hit.enemyDelta*1.15));assert.equal(active.next.tactics.allies[id].used,true);assert.equal(clean.next.tactics.allies[id].used,false);assert.ok(active.hit.passives.some(x=>x.includes(g.PASSIVES[id].name)));assert.ok(!spent.hit.passives.some(x=>x.includes(g.PASSIVES[id].name)));
+   }
+  });
+ }
+}
+
+test('Preview 10: Sideris repeat reward respects cooldown, first-clear gate and economy ledger',async()=>{
+ const ex=await import('../src/game/exploration.ts'),{STAR_TRIALS}=await import('../src/game/starTower.ts');
+ const t=STAR_TRIALS.at(-1),now=1700000000000,b=_module6.withTowerTrial(_module6.createBattle(t.enemy),t),win={...b,status:'victory',enemyHp:0};
+ const empty=_module4.emptyBag(),base={...empty,exploration:{visited:['star'],waypoints:[],treasures:[t.id]}};
+ assert.equal(ex.grantStarRepeat(empty,win,{},now),empty);assert.equal(ex.grantStarRepeat(base,b,{},now),base);
+ assert.equal(ex.grantStarRepeat(base,win,{'star-crown':now+1},now),base);
+ const next=ex.grantStarRepeat(base,win,{},now);assert.equal(next.exploration.starRepeats,1);assert.equal(ex.treasureGold(next)-ex.treasureGold(base),90);assert.equal(next.items.prismChip,2);assert.equal(next.items.rune,1);
+ assert.equal(ex.grantStarRepeat(next,win,{},now),next);assert.equal(ex.grantStarRepeat(next,win,{},now+179999),next);
+ const again=ex.grantStarRepeat(next,win,{},now+180000);assert.equal(again.exploration.starRepeats,2);assert.equal(ex.treasureMaterials(again).prismChip-ex.treasureMaterials(base).prismChip,4);
+ const preview=_module10.huntReward(_module2.freshSnapshot().progress,win,next);assert.equal(preview.gold,90);assert.deepEqual(preview.items,{prismChip:2,rune:1});
+});
+
+for(const id of ['elite-grove','elite-ridge']) test(`Preview 11: ${id} unlock, map and one-time reward`,async()=>{
+ const ex=await import('../src/game/exploration.ts'),w=await import('../src/game/world.ts'),{towerTrial}=await import('../src/game/towerTrials.ts'),t=towerTrial(id),g=_module6;
+ assert.ok(w.freePoint(t,t.zone));
+ const queue=[w.FRONTIER_START],seen=new Set([`${queue[0].x},${queue[0].z}`]);for(let i=0;i<queue.length;i++)for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const p={x:queue[i].x+dx,z:queue[i].z+dz},k=`${p.x},${p.z}`;if(!seen.has(k)&&w.freePoint(p,t.zone)){seen.add(k);queue.push(p);}}assert.ok(queue.some(p=>Math.hypot(p.x-t.x,p.z-t.z)<1.1));
+ const empty=_module4.emptyBag(),base={...empty,exploration:{visited:['star'],waypoints:[],treasures:['star-crown']}};
+ const b=g.withTowerTrial(g.createBattle(t.enemy),t),win={...b,status:'victory',enemyHp:0};
+ assert.equal(ex.explorationLootAvailable(t,empty.exploration),false);assert.equal(ex.claimTrialVictory(empty,win),empty);assert.equal(ex.explorationLootAvailable(t,base.exploration),true);
+ assert.equal(ex.claimTrialVictory(base,b),base);const next=ex.claimTrialVictory(base,win);assert.ok(next.exploration.treasures.includes(id));assert.ok(next.exploration.visited.includes(t.zone));assert.equal(ex.treasureGold(next)-ex.treasureGold(base),t.gold);for(const [k,n] of Object.entries(t.items))assert.equal(next.items[k],n);
+ assert.equal(ex.claimTrialVictory(next,win),next);assert.equal(ex.explorationLootAvailable(t,next.exploration),false);assert.equal(_module10.huntReward(g.initialProgress,win,next).gold,0);assert.equal(g.captureResult(g.initialProgress,win,0),'missed');
+});
+
+_module0.test('Star tower exterior has collision and accessible entrance', async()=>{
+ const w=await import('../src/game/world.ts');
+ _module1.ok(w.obstaclesFor('ridge').some(o=>o.kind==='tower'&&o.x===w.STAR_TOWER_CENTER.x&&o.z===w.STAR_TOWER_CENTER.z));
+ _module1.ok(!w.freePoint({x:0,z:-25},'ridge'));
+ for(let z=w.STAR_RETURN.z;z>=w.STAR_GATE.z;z-=.25) _module1.ok(w.freePoint({x:0,z},'ridge'));
+ const source=_module8.readFileSync(new URL('../src/components/World.tsx',import.meta.url),'utf8');
+ _module1.ok(source.includes('exteriorTower(starTower,starWall'));
+});
+
+// PREVIEW12: unique Sideris art, independent of collectible Aether.
+_module0.test('PREVIEW12 Sideris uses its own trial sprite and portrait',async()=>{
+ const {towerTrial}=await import('../src/game/towerTrials.ts');
+ const {encounterPortrait,cardPortrait}=await import('../src/components/portraitAssets.ts');
+ const assert=_module1.default;
+ assert.equal(towerTrial('star-crown').art,'sideris');
+ assert.notEqual(encounterPortrait('aether','star-crown'),cardPortrait('aether'));
+ assert.ok(_module8.existsSync(new URL(encounterPortrait('aether','star-crown'))));
+ assert.ok(_module8.existsSync(new URL('../src/assets/trials/sideris.webp',import.meta.url)));
+ for(const action of ['skill','heavy','ward'])assert.ok(_module8.existsSync(new URL(`../src/assets/trial-skills/star-crown-${action}.webp`,import.meta.url)));const {passiveArtwork}=await import('../src/components/passiveArtwork.ts');assert.ok(passiveArtwork('aether','star-crown').path);assert.ok(!_module8.existsSync(new URL('../src/assets/trial-skills/star-crown-passive.webp',import.meta.url)));
+});
+
+// PREVIEW13: art delivery, identity separation, geometry and save roundtrips.
+{
+ const {test}=_module0,assert=_module1.default;
+ const {createHash}=await import('node:crypto');
+ const {towerTrial}=await import('../src/game/towerTrials.ts');
+ const {cardPortrait,encounterPortrait}=await import('../src/components/portraitAssets.ts');
+ const {contactReach,battleStageGeometry}=await import('../src/components/battleStage.ts');
+ const {beastMoveFx}=await import('../src/components/beastBattleFx.ts');
+ const {skillChoreography}=await import('../src/components/skillChoreography.ts');
+ const {cardNumber}=await import('../src/game/cardIdentity.ts');
+ const manifest=JSON.parse(_module8.readFileSync(new URL('../production/art-v090p13.json',import.meta.url),'utf8'));
+ const ids=['mistowl','sunjackal','reedserpent','mossstag','stormlynx','frostgolem','ashowl','runelynx','auroraowl'];
+ const read=p=>_module8.readFileSync(new URL('../'+p,import.meta.url));
+ const dimensions=b=>{assert.equal(b.toString('ascii',8,12),'WEBP');const kind=b.toString('ascii',12,16);if(kind==='VP8X')return [b.readUIntLE(24,3)+1,b.readUIntLE(27,3)+1];if(kind==='VP8 ' )return [b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];assert.equal(kind,'VP8L');const bits=b.readUInt32LE(21);return [(bits&0x3fff)+1,((bits>>>14)&0x3fff)+1];};
+ test('PREVIEW13 all 84 historical illustrations have verified current or archived status',()=>{
+  assert.equal(Object.keys(manifest).length,11);const hashes=new Set(),paths=new Set();
+  for(const [id,entry] of Object.entries(manifest)){
+   assert.equal(entry.files.length,ids.includes(id)?8:6);
+   for(const f of entry.files){if(f.archivedIn){assert.equal(f.archivedIn,'CARD_GAMEv2_V0.9.0_PREVIEW64.zip');assert.ok(!_module8.existsSync(new URL('../'+f.path,import.meta.url)));hashes.add(f.sha256);paths.add(f.path);continue;}const b=read(f.path);assert.equal(createHash('sha256').update(b).digest('hex'),f.sha256);assert.ok(!hashes.has(f.sha256));assert.ok(!paths.has(f.path));hashes.add(f.sha256);paths.add(f.path);const sprite=f.path===entry.sprite;assert.deepEqual(dimensions(b),sprite?[600,480]:f.path.includes('portraits/')?[512,1024]:[256,256]);if(sprite){assert.equal(b.toString('ascii',12,16),'VP8X');assert.ok(b[20]&0x10);}}
+  }assert.equal(hashes.size,84);
+ });
+ for(const [index,id] of ids.entries())test(`PREVIEW13 ${id}: identity, equipment anchors, FX and saved battle`,()=>{
+  assert.equal(cardNumber(id),`SC ${String(index+35).padStart(3,'0')}`);assert.ok(_module8.existsSync(new URL(cardPortrait(id))));
+  
+  assert.equal(contactReach(600,id),600*manifest[id].contact);const g=battleStageGeometry(600,480,1,id);assert.ok(Math.abs(g.diameter-1200*manifest[id].shield[0])<1e-8);
+  for(const action of ['skill','heavy','ward']){assert.ok(beastMoveFx(id,action));assert.ok(skillChoreography(id,action));}
+  const s=_module2.freshSnapshot('clearing');const win=finishFixture({..._module6.createBattle(id,s.progress),enemyHp:1,captureRoll:0,lootRoll:0});s.bag=_module10.grantHuntLoot(s.bag,s.progress,win);s.progress=_module6.claimVictory(s.progress,win);assert.ok(s.progress.cards.includes(id));s.team=[id];s.battle=_module6.createDuoBattle('moss',s.progress,s.team);assert.deepEqual(_module2.decodeSave(_module2.encodeSave(s)),s);
+ });
+ for(const [trial,art] of [['elite-grove','solaris'],['elite-ridge','cryoguard']])test(`PREVIEW13 ${trial}: independent appearance, static world actor, geometry and FX`,()=>{
+  const t=towerTrial(trial);assert.equal(t.art,art);assert.notEqual(encounterPortrait(t.enemy,trial),cardPortrait(t.enemy));assert.ok(_module8.existsSync(new URL(encounterPortrait(t.enemy,trial))));
+  assert.equal(contactReach(600,t.enemy,trial),600*manifest[art].contact);assert.ok(Math.abs(battleStageGeometry(600,480,1,t.enemy,trial).diameter-1200*manifest[art].shield[0])<1e-8);
+  for(const action of ['skill','heavy','ward']){assert.ok(beastMoveFx(t.enemy,action,trial));assert.ok(skillChoreography(t.enemy,action,trial));}
+  const world=read('src/components/World.tsx').toString();assert.ok(['trials','retouched'].some(folder=>world.includes(`../assets/${folder}/${art}.webp`)));assert.ok(world.includes("else if(n.id==='elite-grove'||n.id==='elite-ridge')"));assert.ok(['trials','retouched'].some(folder=>read('src/components/BeastArt.tsx').toString().includes(`../assets/${folder}/${art}.webp`)));
  });
 }

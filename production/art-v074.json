@@ -1,0 +1,480 @@
+[
+  {
+    "path": "trials/cordis.webp",
+    "source": "original generated two-boss art; cropped transparent sprite",
+    "sha256": "af7a37b710ac579a7c6c34c3de6fc4f14fde925afc3d0d72dca03596c99f61ff",
+    "preCleanupSha256": "4b5d8e93fb40016162c188f24da8ddbb951c730507b2fe92cada26641ecd35c3"
+  },
+  {
+    "path": "trials/noctyl.webp",
+    "source": "original generated two-boss art; cropped transparent sprite",
+    "sha256": "fea59bce57208ec113f9cd19433f6639376744ba854b423da6e64957c6b2d6c9"
+  },
+  {
+    "path": "portraits/veilram.webp",
+    "source": "FIX5: original generated fantasy illustration; cropped from four-panel 2026-12-03 art sheet and exported to 512×1024 WebP.",
+    "sha256": "3504c4e0b0518d9545eeffdec33709e8e4f25a16d6bc6028bda144677cdea2d7",
+    "previousSha256": "db14b44552bab0612a2c3aa6a2810edf32d05794ba8c23593c5ba65469619d45",
+    "preview65Sha256": "3a5bfc5251cb886580ed4010e6c2e7de7cc96283278f2d5b54afce35aed15020",
+    "remaster": "PREVIEW66"
+  },
+  {
+    "path": "portraits/glintnewt.webp",
+    "source": "FIX5: original generated fantasy illustration; cropped from four-panel 2026-12-03 art sheet and exported to 512×1024 WebP.",
+    "sha256": "82ce7b3621ee46800a5eeccab293667ea66b83c71f357e24df4bb0e9a62bce9a",
+    "previousSha256": "69ee710c46b79ee5716dd0d566532d0d463c69fb58e5e945d2ed76faac3482c8",
+    "preview65Sha256": "1b8480b75d4e886d49db532202ad1acea44969935fb7c30389fd193aa758f1a0",
+    "remaster": "PREVIEW66"
+  },
+  {
+    "path": "portraits/chimeowl.webp",
+    "source": "FIX5: original generated fantasy illustration; cropped from four-panel 2026-12-03 art sheet and exported to 512×1024 WebP.",
+    "sha256": "1b6a683c96c30efe26b68cfd138a2628f7a6516753ba2a07ea3e299f9d733d5d",
+    "previousSha256": "e0b467b51cc29ebfa4dd3a45c5fe2fc9034830b16a8273fa68f95f4fd6d7174a",
+    "preview65Sha256": "30230f4c98b927375f3969f3387762c7f43e9e427c136d72c905e1b57282458d",
+    "remaster": "PREVIEW66"
+  },
+  {
+    "path": "portraits/faultmole.webp",
+    "source": "FIX5: original generated fantasy illustration; cropped from four-panel 2026-12-03 art sheet and exported to 512×1024 WebP.",
+    "sha256": "cc298e18b5d57cc03a43d834671e1b38a4426b3092c661174319b10ce534cd5b",
+    "previousSha256": "237c559191cee8b3fabff704c2ebd1c8d55b4ef3e12ccae6dbbe45c0f711b18a",
+    "preview65Sha256": "a4ee7881f5b5661aa37b4a3354c269e478aa2dbe75e9645780a05c4ab47dfaa8",
+    "remaster": "PREVIEW66"
+  },
+  {
+    "path": "skills/veilram-attack.webp",
+    "source": "V0.5.8 painted motif fern-attack; palette/composition variant",
+    "sha256": "e74a25d6a146f5080044450e15cb882b8a19c4663e83ad1bc1ee4efbc69a1bce"
+  },
+  {
+    "path": "skills/veilram-guard.webp",
+    "source": "V0.5.8 painted motif iron-guard; palette/composition variant",
+    "sha256": "96baa5067918d65dff2dc2c76a333ed126b0396e509503c5310e9045856f4bc2",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/veilram-skill.webp",
+    "source": "V0.5.8 painted motif fern-skill; palette/composition variant",
+    "sha256": "f3a201199ab81bd98274578703c897e2fb46d29328f476631dbb713dbdcc35a9"
+  },
+  {
+    "path": "skills/veilram-heavy.webp",
+    "source": "V0.5.8 painted motif moss-skill; palette/composition variant",
+    "sha256": "3bbea460a9721d976e741fba362e90712834b58cd3354a9c51f36b800c73e517"
+  },
+  {
+    "path": "skills/veilram-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; palette/composition variant",
+    "sha256": "8deacd564f73cd3a132028645f55698abe970af729d232b472800b96ebd2415d",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/veilram-passive.webp",
+    "source": "V0.5.8 painted motif moss-passive; palette/composition variant",
+    "sha256": "14e48628a5acac06f72a687c6e8e05e62dcf1584cb26a99a902456fe4e7e7e4a",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/glintnewt-attack.webp",
+    "source": "V0.5.8 painted motif aqua-attack; palette/composition variant",
+    "sha256": "7629daab8f94f6940d6425f17976ee0c7eb1171067a95e286f62dc1271b1af51"
+  },
+  {
+    "path": "skills/glintnewt-guard.webp",
+    "source": "V0.5.8 painted motif iron-guard; palette/composition variant",
+    "sha256": "be79ae8fa75df606ddf5769902d59d8a19a8d1dceb4a554753691409555157bc",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/glintnewt-skill.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; palette/composition variant",
+    "sha256": "b865be45ef6bd8c799258fb6d1774a6a7fe9df1b1e72f7f9f8ba8cc32b7c095d"
+  },
+  {
+    "path": "skills/glintnewt-heavy.webp",
+    "source": "V0.5.8 painted motif moon-heavy; palette/composition variant",
+    "sha256": "8b95cb2f186eae65a41e2c4f301337702ef5f867fb2f943d721be4ae84c3dd90"
+  },
+  {
+    "path": "skills/glintnewt-ward.webp",
+    "source": "V0.5.8 painted motif tide-ward; palette/composition variant",
+    "sha256": "7a81269816a498b90820782e67d80c247ebd41da7e3aa803c8209087db68ac30",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/glintnewt-passive.webp",
+    "source": "V0.5.8 painted motif phoenix-passive; palette/composition variant",
+    "sha256": "e3b68cae22de99816be9ee8c3b366f39ff14e69253366cb2caa6cf3b10ede688",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/chimeowl-attack.webp",
+    "source": "V0.5.8 painted motif gale-attack; palette/composition variant",
+    "sha256": "f30896718f73d5f6e3257cb512e2c00dcd81cecb207507185d743d6bddfca587"
+  },
+  {
+    "path": "skills/chimeowl-guard.webp",
+    "source": "V0.5.8 painted motif iron-guard; palette/composition variant",
+    "sha256": "75764169a218bd257d2bbae405e709236cd6dec638ddec03ddda9994927ea0cc",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/chimeowl-skill.webp",
+    "source": "V0.5.8 painted motif storm-skill; palette/composition variant",
+    "sha256": "a5c1b6826dd6bd6f7f347bd4d598540da1ed22276379b2c359d97231414bcfe8"
+  },
+  {
+    "path": "skills/chimeowl-heavy.webp",
+    "source": "V0.5.8 painted motif wisp-passive; palette/composition variant",
+    "sha256": "8bf71d4dfbdaf9efcfcca354f8450c3b1349888a4f544c57370e78fb88b22879"
+  },
+  {
+    "path": "skills/chimeowl-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; palette/composition variant",
+    "sha256": "36c219786f18ec521805f2b94c67dd539d62303186569fdec7e15be279b0ccd1",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/chimeowl-passive.webp",
+    "source": "V0.5.8 painted motif ray-passive; palette/composition variant",
+    "sha256": "e1304529aa5f07a10ec64e173b50ca9869e2d974d9de8e7973d266b17053cbbe",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/faultmole-attack.webp",
+    "source": "V0.5.8 painted motif stone-attack; palette/composition variant",
+    "sha256": "81dc5214a59661c41f1b299aa7449f921f497c61603c1fe0d9c64ed351f01a8f"
+  },
+  {
+    "path": "skills/faultmole-guard.webp",
+    "source": "V0.5.8 painted motif iron-guard; palette/composition variant",
+    "sha256": "fcd44f071dbf1b24009a1492353503df32cfe28d61cbd9e1f50d5872a83ea1eb",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/faultmole-skill.webp",
+    "source": "V0.5.8 painted motif obsidian-skill; palette/composition variant",
+    "sha256": "496103c48c24bc3d6b808b4bbc02c048210f701baec50ccaf1747be788dcc835"
+  },
+  {
+    "path": "skills/faultmole-heavy.webp",
+    "source": "V0.5.8 painted motif stone-heavy; palette/composition variant",
+    "sha256": "49c7aec0dbc0770865b5255c2cc0e6370a026d55aeb5666543f5fc35c022750e"
+  },
+  {
+    "path": "skills/faultmole-ward.webp",
+    "source": "V0.5.8 painted motif iron-ward; palette/composition variant",
+    "sha256": "bbbbb00eed074b7c1680f7ede66596666a9b4e178db6ab7a1331cba484bf5033",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "skills/faultmole-passive.webp",
+    "source": "V0.5.8 painted motif quartz-passive; palette/composition variant",
+    "sha256": "10ac9654bb1b5effbc618e83ca8abd2339f946c62163c0f470af5423b1e91212",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/thornwarden-skill.webp",
+    "source": "V0.5.8 painted motif fern-skill; trial-specific palette/composition",
+    "sha256": "af7e5269e3dab30fd5ad65b56c0dfa865c9bacfccafe2fbf35afe90f04afd24a"
+  },
+  {
+    "path": "trial-skills/thornwarden-heavy.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "8f12abca7b39f3b7a7ac342116057adefeb17d0e100c046aed888c2491a106a6"
+  },
+  {
+    "path": "trial-skills/thornwarden-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "e847c3a052c000e0f11dee4d64dea5350ecb280d9d8efd2038a7126846845bd9"
+  },
+  {
+    "path": "trial-skills/thornwarden-passive.webp",
+    "source": "V0.5.8 painted motif moss-passive; trial-specific palette/composition",
+    "sha256": "2addb0454d9b2328cbeba98125343dd672947e26e1acead0af85b9b22059f9d8",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-prism-warden-skill.webp",
+    "source": "V0.5.8 painted motif wisp-passive; trial-specific palette/composition",
+    "sha256": "1f2b2f402c206e830ac432a162eb5ba0cd3183f49ac4ed0372a0ee862f2a20ee",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-prism-warden-heavy.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "8a43fe3d9aa68e115b417fde159061c2cc52b070de2b84afce9a27753a3c4964",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-prism-warden-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "22526daf62f6346bf81c68d4f1d8edd35ac1b2eb2cde99fcef63dc97b7ba58bb",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-prism-warden-passive.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "6bdfd9dcb288149ad160bf6fcd2dcb4391a2fa4a5598a836912405462a9d4936",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-canal-warden-skill.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "ea6bc966b7609cec938a6eb5b6ec1420e4b8d460d395a73cfcacf329a62bf819",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-canal-warden-heavy.webp",
+    "source": "V0.5.8 painted motif moon-heavy; trial-specific palette/composition",
+    "sha256": "8dcdd39e25fb039f563d7cd37a785d827fb25c199f4a15efe39731a578ecd9bf",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-canal-warden-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "f8777666e8d7d3db66315932e98de45365ab6595adda12126b87867d22bf5518",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-canal-warden-passive.webp",
+    "source": "V0.5.8 painted motif moss-passive; trial-specific palette/composition",
+    "sha256": "2cb8ee9b127433015d52e5c7082600f5b6d3d7b6172923c97ff335d60a501d30",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-belfry-warden-skill.webp",
+    "source": "V0.5.8 painted motif gale-heavy; trial-specific palette/composition",
+    "sha256": "81aaa6532578e962248aa89990642c0526a597ce59da5237aad31093266f5125",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-belfry-warden-heavy.webp",
+    "source": "V0.5.8 painted motif wisp-passive; trial-specific palette/composition",
+    "sha256": "67b9403add1c05f71f990f4ad1de8d3b654007b99b97284722deab1034217a38",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-belfry-warden-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "89268b04400e9a223f2b0a3551195d4583b291997ef1f9fa6239ac4a5a27c910",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-belfry-warden-passive.webp",
+    "source": "V0.5.8 painted motif ray-passive; trial-specific palette/composition",
+    "sha256": "bb96b8ab13b4625861d41b77e046d32a2f1cb568507d28fe4294a7715fa36084",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-strata-warden-skill.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "a441cdebb0a8a718b13341a3148130c60ac199d9e3ac100a21a9cb3c7d996e97",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-strata-warden-heavy.webp",
+    "source": "V0.5.8 painted motif wisp-passive; trial-specific palette/composition",
+    "sha256": "36904ef9b1434361c35ca9f06065bf52fc47b3cc811c005894b5ced860ba37ab",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-strata-warden-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "9489f133256b4593d7dcc03a51c19513df9e6ad92d17a36c74dc6f1f9848f4b4",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-strata-warden-passive.webp",
+    "source": "V0.5.8 painted motif quartz-passive; trial-specific palette/composition",
+    "sha256": "bae7e347b522b5050f4963ce94320faa9835e3a17d1f61f813f032922ef6efa3",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-cordis-skill.webp",
+    "source": "V0.5.8 painted motif storm-skill; trial-specific palette/composition",
+    "sha256": "f85797773220bdbba47f404344d0929ee2f8e4530c89ca5d14139512051df4b3",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-cordis-heavy.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "d552d62d7bb02536b58989d3009feb68d2c3b2de6ca9c36d9f7a38499b20360e",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-cordis-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "1cfb3f10e710ec2d413bab5efdcc09f5b2043e79564851b5e5b7944e504dc36a",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-cordis-passive.webp",
+    "source": "V0.5.8 painted motif wisp-passive; trial-specific palette/composition",
+    "sha256": "ca32adca048f1545605acbfd5284c33446a6c8579eb9088e971e01bfba5a4420",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-garden-warden-skill.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "d1ef2d3dc1c49eaf341b5861f4daf5f2ac363e2caff21c508b849b0c3f0ecb88",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-garden-warden-heavy.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "5f2e7cbf1f76dc837d6e0c9c15a029a82328eb8b962bfc8adeca792a2f031041",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-garden-warden-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "0e726f082627b097cd6fa0d69f2313f9da7765d1752485c42ebcbc6d77912298",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-garden-warden-passive.webp",
+    "source": "V0.5.8 painted motif moss-passive; trial-specific palette/composition",
+    "sha256": "5c3702586f5be03b5dcd85debf82d6e078507b4b47fd98b415f33dabf7b224b1",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-mirror-warden-skill.webp",
+    "source": "V0.5.8 painted motif storm-skill; trial-specific palette/composition",
+    "sha256": "35ef0bec0a2a12df38fcc0799fe8b23a9a9da807db8966b926e119b41c2e3c63",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-mirror-warden-heavy.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "ab2519da08699a7ba0baf5ef93ed00e88523920a1a2b2d6ecae50bef85d5c823",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-mirror-warden-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "d185590b94f02b280606d430e9a9ec2939f759dddfff79f7e44df3dfd953024a",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-mirror-warden-passive.webp",
+    "source": "V0.5.8 painted motif quartz-passive; trial-specific palette/composition",
+    "sha256": "08333a4a534a6ca48ce616a01437aba26af91891ae5fff78bc93d779014d0fa0",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-resonator-warden-skill.webp",
+    "source": "V0.5.8 painted motif wisp-passive; trial-specific palette/composition",
+    "sha256": "3ba3a83e3466493df7d9bea3ad207bc94f0ee3c0c4372e01bc2f2fb6e03fe2ca",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-resonator-warden-heavy.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "b3ce2209d65a4dd9c0ca797ad413f34ff6ec7fc8fa1b50943f1551e9c75a9471",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-resonator-warden-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "11fcef2a487ddf2c630dbb7aa2acf00a4833c2984e15cddf97a3568b6dff83a2",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-resonator-warden-passive.webp",
+    "source": "V0.5.8 painted motif ray-passive; trial-specific palette/composition",
+    "sha256": "ecad05227ecc3a0b9feca4eb0a57f4cbd16c1f3e7418b59fadeb366012aa6663",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-silent-warden-skill.webp",
+    "source": "V0.5.8 painted motif storm-skill; trial-specific palette/composition",
+    "sha256": "4d8b0f128783004dc7c0a50c26e88f004a1011c91b4b437ded7e493244174e5a",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-silent-warden-heavy.webp",
+    "source": "V0.5.8 painted motif quartz-heavy; trial-specific palette/composition",
+    "sha256": "7788942337d517716d10dfd9957d64826922319200d9a8d82b7b2653ac24540b",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-silent-warden-ward.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "c6081c4e73a6ebfd0a4e2211fa849491c222183398312708daa3a906de3c8534",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-silent-warden-passive.webp",
+    "source": "V0.5.8 painted motif quartz-ward; trial-specific palette/composition",
+    "sha256": "9e360169bcfeacf384825c3885c49239adfd25c20de336fe2a2fa8625a0f8928",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "trial-skills/echo-noctyl-skill.webp",
+    "source": "V0.5.8 painted motif glacier-heavy; trial-specific palette/composition",
+    "sha256": "ac69cdc24c0339030766d32f7dd6d8b1b34da2d20803efe39ff71fd7e03d73fe"
+  },
+  {
+    "path": "trial-skills/echo-noctyl-heavy.webp",
+    "source": "V0.5.8 painted motif eclipse-heavy; trial-specific palette/composition",
+    "sha256": "ded56e446d4c60034a1a4651e85778fd72f7b6abba51af8ac65578cccec68129"
+  },
+  {
+    "path": "trial-skills/echo-noctyl-ward.webp",
+    "source": "V0.5.8 painted motif moss-passive; trial-specific palette/composition",
+    "sha256": "f137d766ec4535b79066c8abb81baacbd931e75d88ad49d41322e9dad6de54dd"
+  },
+  {
+    "path": "trial-skills/echo-noctyl-passive.webp",
+    "source": "V0.5.8 painted motif eclipse-passive; trial-specific palette/composition",
+    "sha256": "f9114b7c6f7da19c57731d6dfa90910fddb9410f7c158ba85ec6980c1c8e452a",
+    "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+  },
+  {
+    "path": "items/prismChip.webp",
+    "source": "original painted crystal motif, cyan palette",
+    "sha256": "05ba1fc8fa74b15dbbe90513c6f82db5a6a9c479f77c02ab9a9ef80592c29252"
+  },
+  {
+    "path": "items/veinOre.webp",
+    "source": "original ore illustration, blue mineral vein palette",
+    "sha256": "179bb33b26bb9536ef9416a6a604d337a1df0c0b0e577db2ce9fa1ce401703c2"
+  },
+  {
+    "path": "items/echoAmber.webp",
+    "source": "original painted crystal motif, amber palette",
+    "sha256": "7f5911c3c0c94fc2ce489846beaab30fd4db74df294f35557651cd4b79669d79"
+  },
+  {
+    "path": "items/riverPearl.webp",
+    "source": "original water motif with procedural iridescent pearl",
+    "sha256": "36b93b1f69c561f06c23a20f4a29f1f62e1dd6c3a4f8381573b2efb1898226f3"
+  },
+  {
+    "path": "items/echoReed.webp",
+    "source": "original nature motif + custom tapered reed illustration",
+    "sha256": "a75add5096555ddda42388f5b0d11cc7155ea942dbedd1d6cc07346375df70aa"
+  },
+  {
+    "path": "gear/facetTalon.webp",
+    "source": "original claws painted gear; local crystal palette variant",
+    "sha256": "ce08bbf849830b21935112770bf14eec32ddff46884f34b277e81d2abd49935b"
+  },
+  {
+    "path": "gear/echoLamellar.webp",
+    "source": "original mail painted gear; local crystal palette variant",
+    "sha256": "535d27a5a60ad049fab5454d468bb25786f50f2e04949f85318e3ac4a258d06e"
+  },
+  {
+    "path": "gear/lensPrism.webp",
+    "source": "original prism painted gear; local crystal palette variant",
+    "sha256": "9ef14114d5298d1678cf68fa911cbccca2dcf4060c3c5d4a7da38f01483dd825"
+  },
+  {
+    "path": "skills/weapon-facetTalon.webp",
+    "source": "original claws variant on painted crystal motif",
+    "sha256": "8f55f6f1158fbecd97a2c1ae0adc2d9dabf259809c9c2f38d6d8f925f6416026"
+  }
+]

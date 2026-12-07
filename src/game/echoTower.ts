@@ -1,3 +1,4 @@
+import { starProgress } from './starTower.ts';
 import { canVisitFloor, contiguousClears, floorIndex } from './towerRules.ts';
 import type { TowerTrialDefinition } from './towerTrials.ts';
 export const NOCTYL_TRIAL_ID = 'echo-noctyl';
@@ -50,13 +51,19 @@ export const echoReleasedFloors = () => ECHO_TRIALS.length;
 export type EchoProgress = {
     open: boolean;
     cleared: number;
+    star?: {
+        open: boolean;
+        cleared: number;
+    };
 };
 export const noEchoProgress: EchoProgress = { open: false, cleared: 0 };
 export function echoProgress(quests: readonly string[] = [], claimed: readonly string[] = []): EchoProgress {
     const open = quests.includes('echoSurvey') && quests.includes('echoWatch');
     if (!open)
         return noEchoProgress;
-    return { open, cleared: contiguousClears(ECHO_TRIALS, trial => claimed.includes(trial.id)) };
+    const cleared = contiguousClears(ECHO_TRIALS, trial => claimed.includes(trial.id));
+    const star = starProgress(cleared, claimed);
+    return { open, cleared, ...(star.open ? { star } : {}) };
 }
 export function canVisitEcho(zone: string, progress: EchoProgress): boolean {
     const n = echoFloor(zone);

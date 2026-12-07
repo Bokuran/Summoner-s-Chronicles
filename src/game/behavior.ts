@@ -1,14 +1,14 @@
 import { patrolStep, type Patrol } from './hunting.ts';
-import { floorNumber, freePoint, movePlayer, type Encounter, type Point, type Zone } from './world.ts';
+import { floorNumber, isFrontier, freePoint, movePlayer, type Encounter, type Point, type Zone } from './world.ts';
 export type Temperament = 'calm' | 'shy' | 'aggressive';
-const SHY = new Set(['gale', 'spark', 'moon', 'frost', 'glacier', 'ray', 'harpy', 'glintnewt', 'chimeowl']);
-const AGGRESSIVE = new Set(['ember', 'stone', 'sentinel', 'obsidian', 'storm', 'cinder', 'basalt', 'thorn', 'phoenix', 'quartz', 'scarab', 'leviathan', 'eclipse', 'iron', 'aether', 'faultmole']);
+const SHY = new Set(['gale', 'spark', 'moon', 'frost', 'glacier', 'ray', 'harpy', 'glintnewt', 'chimeowl', 'reedserpent', 'ashowl', 'auroraowl', 'mistowl']);
+const AGGRESSIVE = new Set(['ember', 'stone', 'sentinel', 'obsidian', 'storm', 'cinder', 'basalt', 'thorn', 'phoenix', 'quartz', 'scarab', 'leviathan', 'eclipse', 'iron', 'aether', 'faultmole', 'amberlynx', 'sunjackal', 'mossstag', 'stormlynx', 'frostgolem', 'runelynx', 'stargolem']);
 export const temperament = (id: Encounter['id']): Temperament => SHY.has(id) ? 'shy' : AGGRESSIVE.has(id) ? 'aggressive' : 'calm';
 export const temperamentName = (id: Encounter['id']) => ({ calm: 'Мирный', shy: 'Пугливый', aggressive: 'Агрессивный' }[temperament(id)]);
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z);
 // React locally; no forced battle. Stay within the same territory as the existing patrol.
 export function behaviorStep(state: Patrol, home: Encounter, zone: Zone, hero: Point, dt: number, rng: () => number = Math.random): Patrol {
-    const kind = temperament(home.id), p = state.point, d = dist(p, hero), radius = floorNumber(zone) === 10 ? 2.4 : zone === 'clearing' || zone === 'forest' ? 4.5 : 3;
+    const kind = temperament(home.id), p = state.point, d = dist(p, hero), radius = floorNumber(zone) === 10 ? 2.4 : zone === 'clearing' || zone === 'forest' || isFrontier(zone) ? 4.5 : 3;
     if (kind === 'calm' || dist(home, hero) > radius + 2 || d > 4.5 || (kind === 'aggressive' && d < 1.6)) {
         if (kind === 'aggressive' && d < 1.6 && dist(home, hero) <= radius + 2)
             return { point: p, goal: null, wait: .2 };

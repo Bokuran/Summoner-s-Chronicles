@@ -1,4 +1,4 @@
-import { beastLevelProgress, type BeastId, type Progress, type Beast, type PlayableAction } from './battle.ts';
+import { earnedDevelopmentLevel, beastLevelProgress, type BeastId, type Progress, type Beast, type PlayableAction } from './battle.ts';
 export const BEAST_TALENT_PATHS = ['power', 'resilience', 'tempo'] as const;
 export type BeastTalentPath = typeof BEAST_TALENT_PATHS[number];
 export type BeastTalentRanks = Record<BeastTalentPath, number>;
@@ -42,7 +42,7 @@ export function validBeastTalents(value: unknown, progress: Progress): value is 
         if (!progress.cards.includes(id) || !raw || typeof raw !== 'object' || Array.isArray(raw))
             return false;
         const ranks = raw as BeastTalentRanks;
-        return Object.keys(ranks).length === BEAST_TALENT_PATHS.length && BEAST_TALENT_PATHS.every(path => Object.hasOwn(ranks, path) && Number.isInteger(ranks[path]) && ranks[path] >= 0 && ranks[path] <= MAX_BEAST_TALENT_RANK) && spentBeastTalentPoints(ranks) <= beastTalentPoints(beastLevelProgress(id as BeastId, progress).level);
+        return Object.keys(ranks).length === BEAST_TALENT_PATHS.length && BEAST_TALENT_PATHS.every(path => Object.hasOwn(ranks, path) && Number.isInteger(ranks[path]) && ranks[path] >= 0 && ranks[path] <= MAX_BEAST_TALENT_RANK) && spentBeastTalentPoints(ranks) <= beastTalentPoints(earnedDevelopmentLevel(id as BeastId, progress));
     });
 }
 export function talentAdjustedBeast(beast: Beast, ranks: BeastTalentRanks): Beast {

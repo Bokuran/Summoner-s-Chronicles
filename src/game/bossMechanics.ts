@@ -1,5 +1,5 @@
 import type { Battle, Beast, DuoPlan } from './battle.ts';
-export type BossKind = 'thorn' | 'aether' | 'cordis' | 'noctyl';
+export type BossKind = 'thorn' | 'aether' | 'cordis' | 'noctyl' | 'star';
 export type BossState = {
     phase: 1 | 2 | 3;
     charge: number;
@@ -12,6 +12,7 @@ export const BOSS_RULES = {
     thorn: { title: 'Разлом корней', meter: 'Терновая печать', hint: 'Очищай терновые метки: только отмеченные цели получат кровотечение.', power: .90 },
     aether: { title: 'Небесный разлом', meter: 'Небесные печати', hint: 'Сокруши печать уроном до завершения подготовки. Удар частично пробивает щиты.', power: 1.05 },
     cordis: { title: 'Резонансный обвал', meter: 'Резонанс', hint: 'Меняй набор действий отряда: повторение ускоряет накопление резонанса.', power: 1.00 },
+    star: { title: 'Коллапс созвездий', meter: 'Гравитация', hint: 'Удар отнимает 1 энергию у каждого выжившего зверя. В третьей фазе дополнительно ослабляет их на одно действие.', power: .95 },
     noctyl: { title: 'Эхо пустоты', meter: 'Эхо', hint: 'Сила эха зависит от предыдущего урона по боссу, но ограничена. Можно сорвать подготовку.', power: .85 },
 } as const;
 export function bossKind(beast: Beast): BossKind | undefined {
@@ -21,6 +22,8 @@ export function bossKind(beast: Beast): BossKind | undefined {
         return 'cordis';
     if (beast.trial === 'echo-noctyl')
         return 'noctyl';
+    if (beast.trial === 'star-crown')
+        return 'star';
     if (!beast.trial && beast.id === 'aether')
         return 'aether';
     return undefined;

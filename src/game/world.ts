@@ -1,13 +1,34 @@
+import { obstacleContains, obstaclesOverlap, type CollisionObstacle } from './collisionShapes.ts';
+import { isOutdoorEditorZone, outdoorKey, decodeOutdoor, encodeOutdoor, validateOutdoor, outdoorEditorView, outdoorObstacles, outdoorSceneChanges, nativeOutdoorObjects, type OutdoorZone } from './outdoorEditor.ts';
+import { resourcesFor } from './inventory.ts';
+import { WAYPOINTS, EXPLORATION_LOOT } from './exploration.ts';
+import { EDITOR_KEY, defaultHarborObjects, decodeEditor, encodeEditor, editorObstacle, isEditorProp, validateEditor, type EditorObject } from './harborEditor.ts';
+import { HARBOR_LIMIT, HARBOR_COTTAGES, HARBOR_WEST_TREES, HARBOR_BENCHES, HARBOR_PLANTERS, HARBOR_LAND, harborWalkable } from './harborLayout.ts';
+import { clearSegment, localDetour, safeExternalPath, safeExternalSteer, type CompanionNavigation } from './localNavigation.ts';
+import { STAR_ZONES, starFloor, starFloorNames, isStarTower, canVisitStar, type StarZone } from './starTower.ts';
 import { adjacentFloor, clearedDestination, contiguousClears, floorIndex } from './towerRules.ts';
 import { ECHO_ZONES, canVisitEcho, echoFloor, echoFloorNames, echoReleasedFloors, isEchoTower, noEchoProgress, type EchoProgress, type EchoZone } from './echoTower.ts';
-import { towerLayout, towerWalkable } from './towerLayout.ts';
+import { towerLayout, towerWalkable, rebuildTowerLayout, type TowerLayout, type TowerRoom } from './towerLayout.ts';
+import { decodeTowerRooms, encodeTowerRooms, towerEditorKey, validateTowerRooms, type TowerAnchor } from './towerEditor.ts';
 export type Point = {
     x: number;
     z: number;
 };
-export type Zone = 'clearing' | 'tower' | 'city' | 'forest' | 'tower2' | 'city2' | 'tower3' | 'tower4' | 'tower5' | 'tower6' | 'tower7' | 'tower8' | 'tower9' | 'tower10' | 'valley' | EchoZone;
-export type Obstacle = Point & {
-    radius: number;
+export type Zone = 'clearing' | 'tower' | 'city' | 'forest' | 'tower2' | 'city2' | 'tower3' | 'tower4' | 'tower5' | 'tower6' | 'tower7' | 'tower8' | 'tower9' | 'tower10' | 'valley' | FrontierZone | EchoZone | StarZone;
+export type FrontierZone = 'grove' | 'ridge';
+export const isFrontier = (zone: string): zone is FrontierZone => zone === 'grove' || zone === 'ridge';
+export const frontierOpen = (echo: EchoProgress) => echo.open && echo.cleared >= 10;
+export const VALLEY_GROVE_GATE: Point = { x: 23, z: 10 };
+export const GROVE_RETURN: Point = { x: 20, z: 10 };
+export const STAR_GATE: Point = { x: 0, z: -22 };
+export const STAR_TOWER_CENTER: Point = { x: STAR_GATE.x, z: STAR_GATE.z - 4.2 };
+export const STAR_RETURN: Point = { x: 0, z: -19 };
+export const atStarGate = (p: Point, zone: Zone) => zone === 'ridge' && Math.hypot(p.x - STAR_GATE.x, p.z - STAR_GATE.z) < 2.5;
+export const FRONTIER_WEST: Point = { x: -23, z: 0 };
+export const FRONTIER_EAST: Point = { x: 23, z: 0 };
+export const FRONTIER_START: Point = { x: -19, z: 0 };
+export const FRONTIER_RETURN: Point = { x: 19, z: 0 };
+export type Obstacle = CollisionObstacle & {
     kind: 'tree' | 'rock' | 'tower' | 'forge' | 'pillar' | 'building';
 };
 export const WORLD_LIMIT = 25;
@@ -20,9 +41,9 @@ export const TOWER2_START: Point = { x: 0, z: 9 };
 export const TOWER_ASCENT: Point = { x: 0, z: -11 };
 export const TOWER_RETURN: Point = { x: 0, z: -8 };
 export const TOWER_ZONES = ['tower', 'tower2', 'tower3', 'tower4', 'tower5', 'tower6', 'tower7', 'tower8', 'tower9', 'tower10'] as const;
-export const floorNumber = (zone: Zone) => echoFloor(zone) || floorIndex(TOWER_ZONES, zone);
+export const floorNumber = (zone: Zone) => starFloor(zone) || echoFloor(zone) || floorIndex(TOWER_ZONES, zone);
 export const isTower = (zone: Zone) => floorNumber(zone) > 0;
-export const floorName = (zone: Zone) => isEchoTower(zone) ? echoFloorNames[echoFloor(zone) - 1] : ['', 'Зал первых рун', 'Обсидиановый зал', 'Зал вечного инея', 'Святилище пламени', 'Терновая обитель', 'Зал приливов', 'Кварцевый лабиринт', 'Грозовая бездна', 'Зал затмения', 'Сердце башни'][floorNumber(zone)];
+export const floorName = (zone: Zone) => isStarTower(zone) ? starFloorNames[starFloor(zone) - 1] : isEchoTower(zone) ? echoFloorNames[echoFloor(zone) - 1] : ['', 'Зал первых рун', 'Обсидиановый зал', 'Зал вечного инея', 'Святилище пламени', 'Терновая обитель', 'Зал приливов', 'Кварцевый лабиринт', 'Грозовая бездна', 'Зал затмения', 'Сердце башни'][floorNumber(zone)];
 export const CITY_LIMIT = 19;
 export const FOREST_LIMIT = 25;
 export const FOREST_GATE: Point = { x: 23, z: 0 };
@@ -40,24 +61,28 @@ export const FOREST_OBSTACLES: Obstacle[] = [
 export const CITY_GATE: Point = { x: 0, z: 23 };
 export const CITY_EXIT: Point = { x: 0, z: -17 };
 export const CITY_START: Point = { x: 0, z: -14 };
-export const CITY_FORGE: Point = { x: 7, z: 7 };
-export const CITY_ANVIL: Obstacle = { x: 7, z: 9.5, radius: 1.15, kind: 'forge' };
+export const CITY_FORGE: Point = { x: 7, z: 5 };
+export const CITY_ANVIL: Obstacle = { x: 9, z: 8.5, radius: 1.15, kind: 'forge' };
 export const NEW_GAME_START: Point = { x: -3, z: -11 };
 export const CITY_NPCS = [
-    { id: 'guild', name: 'Лира', role: 'Гильдия призывателей', x: -7, z: -3, bx: -11, bz: -3, color: 0x537a9f, dialogue: 'Добро пожаловать в Рассветную гавань. Башни не раскрывают свои тайны просто так. Выбери поручение, а за выполненную работу я выдам награду. Твои прежние достижения тоже учитываются.' },
-    { id: 'merchant', name: 'Терен', role: 'Лавка торговца', x: 7, z: -3, bx: 11, bz: -3, color: 0xb38a5b, dialogue: 'Добро пожаловать! Покупай материалы для кузницы и зелья для путешествий. Лишние обычные материалы я тоже принимаю.' },
-    { id: 'mentor', name: 'Арден', role: 'Наставник призывателей', x: -5, z: -11, bx: -9, bz: -11, color: 0x788aaf, dialogue: 'Я Арден. Когда появились башни, мир изменился. Твой первый призыв уже рядом. Начни с поляны за северными воротами: там ты научишься понимать зверей.' },
-    { id: 'smith', name: 'Эйра', role: 'Кузница Эйры', ...CITY_FORGE, bx: 11, bz: 7, color: 0xb27451, dialogue: 'Добро пожаловать в мою кузницу!' },
-    { id: 'inn', name: 'Мира', role: 'Таверна «Тёплый очаг»', x: 0, z: 8, bx: 0, bz: 12, color: 0xa86c55, dialogue: 'Даже самым сильным зверям нужен отдых. Здесь можно восстановить здоровье всей коллекции. А из двух лунных трав я помогу приготовить лечебное зелье для путешествия.' },
+    { id: 'guild', name: 'Лира', role: 'Гильдия призывателей', x: 5, z: -9, bx: 10, bz: -11, color: 0x537a9f, dialogue: 'Добро пожаловать в Рассветную гавань. Башни не раскрывают свои тайны просто так. Выбери поручение, а за выполненную работу я выдам награду. Твои прежние достижения тоже учитываются.' },
+    { id: 'merchant', name: 'Терен', role: 'Лавка торговца', x: -7, z: 0, bx: -12, bz: 0, color: 0xb38a5b, dialogue: 'Добро пожаловать! Покупай материалы для кузницы и зелья для путешествий. Лишние обычные материалы я тоже принимаю.' },
+    { id: 'mentor', name: 'Арден', role: 'Наставник призывателей', x: -5, z: -11, bx: -10, bz: -12, color: 0x788aaf, dialogue: 'Я Арден. Когда появились башни, мир изменился. Твой первый призыв уже рядом. Начни с поляны за северными воротами: там ты научишься понимать зверей.' },
+    { id: 'smith', name: 'Эйра', role: 'Кузница Эйры', ...CITY_FORGE, bx: 12, bz: 5, color: 0xb27451, dialogue: 'Добро пожаловать в мою кузницу!' },
+    { id: 'inn', name: 'Мира', role: 'Таверна «Тёплый очаг»', x: -7, z: 11, bx: -12, bz: 12, color: 0xa86c55, dialogue: 'Даже самым сильным зверям нужен отдых. Здесь можно восстановить здоровье всей коллекции. А из двух лунных трав я помогу приготовить лечебное зелье для путешествия.' },
 ] as const;
 export const CITY2_NPCS = [
     { id: 'guild', name: 'Рен', role: 'Гильдия исследователей', x: 7, z: -3, bx: 11, bz: -3, color: 0x6979a8, dialogue: 'Добро пожаловать в Лунный берег! Мы изучаем древние руины. Схема Эйры и записи Ардена указали на восточный проход. Разведай Кристальную долину и найди древнюю печать. Ранг призывателя един для обеих гильдий.' },
     { id: 'merchant', name: 'Селена', role: 'Лавка путешественника', x: -7, z: -3, bx: -11, bz: -3, color: 0x70a88f, dialogue: 'Пополняй запасы перед дорогой. Для вылазок в Кристальную долину держу тростник и синюю руду.' },
     { id: 'inn', name: 'Нора', role: 'Таверна «Лунный свет»', x: 0, z: 8, bx: 0, bz: 12, color: 0x826b9b, dialogue: 'Отдохни после лесной дороги. Здесь можно вылечить зверей и приготовить зелья.' },
 ] as const;
-export type CityNpc = typeof CITY_NPCS[number] | typeof CITY2_NPCS[number];
+type BaseCityNpc = typeof CITY_NPCS[number] | typeof CITY2_NPCS[number];
+export type CityNpc = Omit<BaseCityNpc, 'x' | 'z' | 'bx' | 'bz'> & Point & {
+    bx: number;
+    bz: number;
+};
 export const isCity = (zone: Zone) => zone === 'city' || zone === 'city2';
-export const cityNpcs = (zone: Zone): readonly CityNpc[] => zone === 'city2' ? CITY2_NPCS : zone === 'city' ? CITY_NPCS : [];
+export const cityNpcs = (zone: Zone): readonly CityNpc[] => zone === 'city2' ? CITY2_NPCS : zone === 'city' ? activeCityNpcs : [];
 export const FOREST_CITY_GATE: Point = { x: 23, z: 0 };
 export const FOREST_CITY_RETURN: Point = { x: 20, z: 0 };
 export const CITY2_START: Point = { ...CITY_START };
@@ -74,14 +99,138 @@ export const VALLEY_ENCOUNTERS = [
     { id: 'glintnewt', name: 'Стеклянный тритон', x: -12, z: -7, color: '#9ceee4', level: 14 },
     { id: 'chimeowl', name: 'Эховый сыч', x: 5, z: -11, color: '#d5b6ff', level: 16 },
     { id: 'faultmole', name: 'Ониксовый крот', x: 12, z: 8, color: '#a6b3eb', level: 17 },
+    { id: 'dawnstag', name: 'Заревный олень', x: 0, z: -9, color: '#f5dc8c', level: 23 },
 ] as const;
 export const VALLEY_OBSTACLES: Obstacle[] = [
     { ...ECHO_TOWER_CENTER, radius: 3.2, kind: 'tower' },
     ...[[-20, -7], [-17, 7], [-10, 13], [-8, -12], [-1, 8], [3, -16], [11, -9], [18, 5], [20, -9], [17, 13], [22, 1], [-14, 15], [-21, -16]].map(([x, z]) => ({ x, z, radius: 1.30, kind: 'rock' as const })),
     ...[[13, -17], [15, -19], [23, -13], [-1, -14], [8, -18]].map(([x, z]) => ({ x, z, radius: .9, kind: 'pillar' as const })),
 ];
+// Native species and migrating valley beasts share the frontier regions.
+export const GROVE_ENCOUNTERS = [
+    { ...VALLEY_ENCOUNTERS[0], x: -8, z: -9 },
+    { ...VALLEY_ENCOUNTERS[2], x: 6, z: 9 },
+    { ...VALLEY_ENCOUNTERS[4], x: 14, z: -12 },
+    { id: 'mistowl', name: 'Туманный филин', x: 8, z: -13, color: '#b3e8ed', level: 28 },
+    { id: 'sunjackal', name: 'Солнечная рысь', x: -16, z: -7, color: '#95b62f', level: 30 },
+    { id: 'reedserpent', name: 'Камышовый филин', x: 1, z: 5, color: '#1b7107', level: 27 },
+    { id: 'mossstag', name: 'Изумрудный голем', x: 16, z: 2, color: '#dc61c4', level: 30 },
+    { id: 'stormlynx', name: 'Грозовая рысь', x: -5, z: 9, color: '#573d4a', level: 31 },
+    { id: 'amberlynx', name: 'Янтарная рысь', x: -9, z: -2, color: '#ffbf68', level: 26 },
+] as const;
+export const RIDGE_ENCOUNTERS = [
+    { ...VALLEY_ENCOUNTERS[1], x: -10, z: 9 },
+    { ...VALLEY_ENCOUNTERS[3], x: 6, z: -10 },
+    { ...VALLEY_ENCOUNTERS[2], x: 14, z: 10 },
+    { id: 'frostgolem', name: 'Ледяной голем', x: -16, z: 0, color: '#0042ba', level: 32 },
+    { id: 'ashowl', name: 'Пепельный филин', x: -6, z: -5, color: '#7d4ae9', level: 31 },
+    { id: 'runelynx', name: 'Рунная рысь', x: 4, z: 12, color: '#c47676', level: 32 },
+    { id: 'auroraowl', name: 'Полярный филин', x: 18, z: -4, color: '#b65425', level: 33 },
+    { id: 'stargolem', name: 'Звёздный голем', x: 7, z: 4, color: '#b4a1f2', level: 29 },
+] as const;
+const frontierObstacles = (trees: number[][], rocks: number[][], pillars: number[][]): Obstacle[] => [
+    ...trees.map(([x, z]) => ({ x, z, radius: 1, kind: 'tree' as const })),
+    ...rocks.map(([x, z]) => ({ x, z, radius: 1.3, kind: 'rock' as const })),
+    ...pillars.map(([x, z]) => ({ x, z, radius: .9, kind: 'pillar' as const })),
+];
+export const GROVE_OBSTACLES = frontierObstacles([[-20, -9], [-18, 9], [-13, -16], [-13, 4], [-5, 14], [-4, -17], [3, -5], [4, 18], [10, -5], [19, -6], [20, 12], [12, 18], [-21, 18], [20, -19]], [[-8, 7], [-6, -13], [9, 14], [19, 19]], [[-2, -10], [2, -10], [-2, -16], [2, -16]]);
+export const RIDGE_OBSTACLES = [...frontierObstacles([[-20, 12], [-15, -13], [1, 16], [19, 18]], [[-19, -7], [-13, 5], [-10, -15], [-3, 7], [0, -16], [10, -5], [12, 15], [19, -12], [21, 7], [-19, 19]], [[14, -17], [18, -17], [14, -21], [18, -21]]), { ...STAR_TOWER_CENTER, radius: 3.2, kind: 'tower' as const }];
 export const CITY2_OBSTACLES: Obstacle[] = CITY2_NPCS.map(n => ({ x: n.bx, z: n.bz, radius: 3.2, kind: 'building' }));
-export const CITY_OBSTACLES: Obstacle[] = [...CITY_NPCS.map(n => ({ x: n.bx, z: n.bz, radius: 3.2, kind: 'building' as const })), CITY_ANVIL];
+export const CITY_GARDEN_TREES: Obstacle[] = [[-16, -15], [12, -4], [8, 13], [-4, 13]].map(([x, z]) => ({ x, z, radius: 1, kind: 'tree' as const }));
+export const CITY_OBSTACLES: Obstacle[] = [...CITY_NPCS.map(n => ({ x: n.bx, z: n.bz, radius: n.id === 'guild' ? 4.5 : 4.0, kind: 'building' as const })), CITY_ANVIL, ...CITY_GARDEN_TREES, ...HARBOR_COTTAGES.map(([x, z, , scale]) => ({ x, z, radius: 3.0 * scale, kind: 'building' as const })), ...HARBOR_WEST_TREES.map(([x, z]) => ({ x, z, radius: 1, kind: 'tree' as const })), ...HARBOR_BENCHES.map(([x, z]) => ({ x, z, radius: .9, kind: 'rock' as const })), ...HARBOR_PLANTERS.map(([x, z]) => ({ x, z, radius: .65, kind: 'rock' as const }))];
+const fixedHarborObstacles = CITY_OBSTACLES.slice(0, CITY_NPCS.length + 1);
+const requiredHarborPoints = [CITY_START, NEW_GAME_START, CITY_EXIT, { x: 3, z: 0 }];
+let harborObjects = defaultHarborObjects();
+let activeCityNpcs: readonly CityNpc[] = CITY_NPCS;
+let activeAnvil = CITY_ANVIL;
+let harborObstacles: readonly Obstacle[] = CITY_OBSTACLES;
+let editorRevision = 0;
+export const getHarborObjects = (): EditorObject[] => harborObjects.map(o => ({ ...o, ...(o.collisionParts ? { collisionParts: o.collisionParts.map(p => ({ ...p })) } : {}) }));
+export const harborEditorRevision = () => editorRevision;
+export const harborAnvil = () => activeAnvil;
+// Old v1 JSON remains valid: missing service overrides mean original locations.
+export function withHarborServices(objects: readonly EditorObject[]): EditorObject[] {
+    return [...objects.map(o => ({ ...o })), ...CITY_NPCS.filter(n => !objects.some(o => o.id === `service-${n.id}`)).map(n => ({ id: `service-${n.id}`, kind: 'service' as const, x: n.bx, z: n.bz, rotation: 0, scale: 1, variant: 0 }))];
+}
+export function withHarborActors(objects: readonly EditorObject[]): EditorObject[] {
+    const full = withHarborServices(objects);
+    return [...full, ...serviceGeometry(full).npcs.filter(n => !full.some(o => o.id === `npc-${n.id}`)).map(n => ({ id: `npc-${n.id}`, kind: 'npc' as const, x: n.x, z: n.z, rotation: 0, scale: 1, variant: 0 }))];
+}
+function serviceGeometry(objects: readonly EditorObject[]) {
+    const npcs: CityNpc[] = CITY_NPCS.map(n => {
+        const o = objects.find(o => o.kind === 'service' && o.id === `service-${n.id}`);
+        const dx = o ? o.x - n.bx : 0, dz = o ? o.z - n.bz : 0;
+        const actor = objects.find(o => o.kind === 'npc' && o.id === `npc-${n.id}`);
+        return { ...n, bx: n.bx + dx, bz: n.bz + dz, x: actor?.x ?? n.x + dx, z: actor?.z ?? n.z + dz };
+    });
+    const smith = npcs.find(n => n.id === 'smith')!, original = CITY_NPCS.find(n => n.id === 'smith')!;
+    const anvil = { ...CITY_ANVIL, x: CITY_ANVIL.x + smith.bx - original.bx, z: CITY_ANVIL.z + smith.bz - original.bz };
+    const fixed: Obstacle[] = [...npcs.map(n => ({ x: n.bx, z: n.bz, radius: n.id === 'guild' ? 4.5 : 4, kind: 'building' as const })), anvil];
+    return { npcs, anvil, fixed };
+}
+function installHarborObjects(objects: EditorObject[]) {
+    harborObjects = objects.map(o => ({ ...o }));
+    const { npcs, anvil, fixed } = serviceGeometry(objects);
+    activeCityNpcs = npcs;
+    activeAnvil = anvil;
+    harborObstacles = [...fixed, ...harborObjects.filter(isEditorProp).map(editorObstacle)];
+    editorRevision++;
+}
+export function checkHarborEdit(objects: readonly EditorObject[], player = CITY_START) {
+    let clean: EditorObject[];
+    try {
+        clean = decodeEditor(encodeEditor(objects));
+    }
+    catch (e) {
+        return e instanceof Error ? e.message : 'Некорректная карта.';
+    }
+    const { npcs, fixed } = serviceGeometry(clean);
+    const decor = clean.filter(isEditorProp).map(editorObstacle);
+    if (npcs.some(n => n.x < HARBOR_LAND.left + .42 || n.x > HARBOR_LAND.right - .42 || n.z < HARBOR_LAND.north + .42 || n.z > HARBOR_LAND.south - .42))
+        return 'Житель должен находиться на суше.';
+    if (npcs.some(n => [CITY_EXIT, { x: 3, z: 0 }].some(p => Math.hypot(n.x - p.x, n.z - p.z) < 2.5)))
+        return 'Житель перекрывает взаимодействие с воротами или маяком.';
+    if (npcs.some((n, i) => npcs.some((other, j) => i !== j && Math.hypot(n.x - other.x, n.z - other.z) < 2.5)))
+        return 'Жители стоят слишком близко друг к другу.';
+    const smithIndex = CITY_NPCS.findIndex(n => n.id === 'smith'), anvilIndex = CITY_NPCS.length;
+    const moved = (i: number) => fixed[i].x !== fixedHarborObstacles[i].x || fixed[i].z !== fixedHarborObstacles[i].z;
+    for (let i = 0; i < fixed.length; i++) {
+        if (!moved(i))
+            continue;
+        const o = fixed[i], r = o.radius;
+        if (o.x - r < HARBOR_LAND.left || o.x + r > HARBOR_LAND.right || o.z - r < HARBOR_LAND.north || o.z + r > HARBOR_LAND.south)
+            return 'Сюжетный комплекс выходит за пределы суши.';
+        if (fixed.some((f, j) => i !== j && !(i === smithIndex && j === anvilIndex || i === anvilIndex && j === smithIndex) && Math.hypot(f.x - o.x, f.z - o.z) < f.radius + r - .01) || decor.some(f => f.parts ? obstaclesOverlap(o, f) : Math.hypot(f.x - o.x, f.z - o.z) < f.radius + r - .01))
+            return 'Сюжетный комплекс пересекается с другим объектом.';
+    }
+    return validateEditor(clean, fixed, [...npcs, ...requiredHarborPoints], player);
+}
+export function applyHarborEdit(objects: readonly EditorObject[], player: Point, storage: Pick<Storage, 'setItem'>) {
+    const error = checkHarborEdit(objects, player);
+    if (error)
+        return error;
+    try {
+        const raw = encodeEditor(objects);
+        const clean = decodeEditor(raw);
+        storage.setItem(EDITOR_KEY, raw);
+        installHarborObjects(clean);
+        return null;
+    }
+    catch {
+        return 'Не удалось сохранить карту в браузере. Экспортируй JSON и повтори попытку.';
+    }
+}
+try {
+    if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(EDITOR_KEY);
+        if (raw) {
+            const objects = decodeEditor(raw);
+            if (!checkHarborEdit(objects))
+                installHarborObjects(objects);
+        }
+    }
+}
+catch { /* Invalid editor data cannot break the canonical city or player save. */ }
 export function nearestCityNpc(p: Point, zone: Zone = 'city'): CityNpc | null { return cityNpcs(zone).find(n => Math.hypot(p.x - n.x, p.z - n.z) < 2.5) ?? null; }
 export function gateFor(p: Point, zone: Zone): Zone | null {
     const near = (g: Point) => Math.hypot(p.x - g.x, p.z - g.z) < 2.5;
@@ -95,7 +244,11 @@ export function gateFor(p: Point, zone: Zone): Zone | null {
     if (zone === 'city2')
         return near(CITY_EXIT) ? 'forest' : near(CITY2_VALLEY_GATE) ? 'valley' : null;
     if (zone === 'valley')
-        return near(VALLEY_EXIT) ? 'city2' : atEchoGate(p, zone) ? 'echo1' : null;
+        return near(VALLEY_EXIT) ? 'city2' : atEchoGate(p, zone) ? 'echo1' : near(VALLEY_GROVE_GATE) ? 'grove' : null;
+    if (zone === 'grove')
+        return near(FRONTIER_WEST) ? 'valley' : near(FRONTIER_EAST) ? 'ridge' : null;
+    if (zone === 'ridge')
+        return near(FRONTIER_WEST) ? 'grove' : atStarGate(p, zone) ? 'star1' : null;
     if (zone === 'forest')
         return near(FOREST_EXIT) ? 'clearing' : near(FOREST_CITY_GATE) ? 'city2' : null;
     return near(TOWER_GATE) ? 'tower' : near(CITY_GATE) ? 'city' : near(FOREST_GATE) ? 'forest' : null;
@@ -110,13 +263,21 @@ export function travelDestination(p: Point, zone: Zone, unlocked: boolean, secon
     const destinationTower = towerDefinition(next), sourceTower = towerDefinition(zone);
     if (destinationTower) {
         const n = floorNumber(next), prev = floorNumber(zone);
-        const permitted = destinationTower.id === 'echo' ? canVisitEcho(next, echo) : n <= prev || [false, unlocked, secondUnlocked, thirdUnlocked, fourthUnlocked, fifthUnlocked, sixthUnlocked, seventhUnlocked, eighthUnlocked, ninthUnlocked, tenthUnlocked][n];
+        const permitted = destinationTower.id === 'star' ? canVisitStar(next, echo) : destinationTower.id === 'echo' ? canVisitEcho(next, echo) : n <= prev || [false, unlocked, secondUnlocked, thirdUnlocked, fourthUnlocked, fifthUnlocked, sixthUnlocked, seventhUnlocked, eighthUnlocked, ninthUnlocked, tenthUnlocked][n];
         if (!permitted)
             return null;
         return { zone: next, position: { ...(n > prev ? (destinationTower.id === 'first' && prev === 0 ? TOWER_START : TOWER2_START) : TOWER_RETURN) } };
     }
     if (sourceTower && next === sourceTower.outside)
         return { zone: next, position: { ...sourceTower.exit } };
+    if (zone === 'valley' && next === 'grove')
+        return frontierOpen(echo) ? { zone: next, position: { ...FRONTIER_START } } : null;
+    if (zone === 'grove' && next === 'valley')
+        return { zone: next, position: { ...GROVE_RETURN } };
+    if (zone === 'grove' && next === 'ridge')
+        return { zone: next, position: { ...FRONTIER_START } };
+    if (zone === 'ridge' && next === 'grove')
+        return { zone: next, position: { ...FRONTIER_RETURN } };
     if (next === 'valley')
         return { zone: next, position: { ...VALLEY_START } };
     if (zone === 'valley')
@@ -173,7 +334,7 @@ export const EXTRA_ENCOUNTERS = [
     { id: 'stone', name: 'Каменный барс', x: 16, z: -9, color: '#d7aa83', level: 4 },
     { id: 'gale', name: 'Ветряной лис', x: 12, z: 13, color: '#c4eaf5', level: 4 },
 ] as const;
-type EncounterSpecies = typeof VALLEY_ENCOUNTERS[number] | typeof ENCOUNTERS[number] | typeof TOWER_ENCOUNTERS[number] | typeof EXTRA_ENCOUNTERS[number] | typeof FOREST_ENCOUNTERS[number] | typeof TOWER2_ENCOUNTERS[number] | typeof TOWER3_ENCOUNTERS[number] | typeof TOWER4_ENCOUNTERS[number] | typeof TOWER5_ENCOUNTERS[number] | typeof TOWER6_ENCOUNTERS[number] | typeof TOWER7_ENCOUNTERS[number] | typeof TOWER8_ENCOUNTERS[number] | typeof TOWER9_ENCOUNTERS[number] | typeof TOWER10_ENCOUNTERS[number];
+type EncounterSpecies = typeof GROVE_ENCOUNTERS[number] | typeof RIDGE_ENCOUNTERS[number] | typeof VALLEY_ENCOUNTERS[number] | typeof ENCOUNTERS[number] | typeof TOWER_ENCOUNTERS[number] | typeof EXTRA_ENCOUNTERS[number] | typeof FOREST_ENCOUNTERS[number] | typeof TOWER2_ENCOUNTERS[number] | typeof TOWER3_ENCOUNTERS[number] | typeof TOWER4_ENCOUNTERS[number] | typeof TOWER5_ENCOUNTERS[number] | typeof TOWER6_ENCOUNTERS[number] | typeof TOWER7_ENCOUNTERS[number] | typeof TOWER8_ENCOUNTERS[number] | typeof TOWER9_ENCOUNTERS[number] | typeof TOWER10_ENCOUNTERS[number];
 export type Encounter = Omit<EncounterSpecies, 'x' | 'z'> & Point;
 export const OBSTACLES: Obstacle[] = [
     { x: 0, z: -20, radius: 3.2, kind: 'tower' },
@@ -204,16 +365,113 @@ const ECHO_ENCOUNTERS: Record<EchoZone, readonly Encounter[]> = {
     echo9: [at(chimeowl, 5, 1), at(faultmole, 4, -7)],
     echo10: [],
 };
-export const encountersFor = (zone: Zone): readonly Encounter[] => isEchoTower(zone) ? ECHO_ENCOUNTERS[zone] : isTower(zone) ? firstTowerEncounters[floorNumber(zone) - 1] : isCity(zone) ? [] : zone === 'valley' ? VALLEY_ENCOUNTERS : zone === 'forest' ? FOREST_ENCOUNTERS : [...ENCOUNTERS, ...EXTRA_ENCOUNTERS];
-export const limitFor = (zone: Zone) => zone === 'forest' ? FOREST_LIMIT : isCity(zone) ? CITY_LIMIT : isTower(zone) ? towerLayout(zone)?.limit ?? TOWER_LIMIT : WORLD_LIMIT;
-export const obstaclesFor = (zone: Zone): readonly Obstacle[] => isEchoTower(zone) ? obstaclesFor(TOWER_ZONES[echoFloor(zone) - 1]) : zone === 'valley' ? VALLEY_OBSTACLES : zone === 'forest' ? FOREST_OBSTACLES : zone === 'city2' ? CITY2_OBSTACLES : zone === 'city' ? CITY_OBSTACLES : zone === 'tower10' ? TOWER10_OBSTACLES : zone === 'tower9' ? TOWER9_OBSTACLES : zone === 'tower8' ? TOWER8_OBSTACLES : zone === 'tower7' ? TOWER7_OBSTACLES : zone === 'tower6' ? TOWER6_OBSTACLES : zone === 'tower5' ? TOWER5_OBSTACLES : zone === 'tower4' ? TOWER4_OBSTACLES : zone === 'tower3' ? TOWER3_OBSTACLES : zone === 'tower2' ? TOWER2_OBSTACLES : zone === 'tower' ? TOWER_OBSTACLES : OBSTACLES;
+export const encountersFor = (zone: Zone): readonly Encounter[] => isStarTower(zone) ? [] : isEchoTower(zone) ? ECHO_ENCOUNTERS[zone] : isTower(zone) ? firstTowerEncounters[floorNumber(zone) - 1] : isCity(zone) ? [] : zone === 'grove' ? GROVE_ENCOUNTERS : zone === 'ridge' ? RIDGE_ENCOUNTERS : zone === 'valley' ? VALLEY_ENCOUNTERS : zone === 'forest' ? FOREST_ENCOUNTERS : [...ENCOUNTERS, ...EXTRA_ENCOUNTERS];
+export const limitFor = (zone: Zone) => zone === 'forest' ? FOREST_LIMIT : zone === 'city' ? HARBOR_LIMIT : isCity(zone) ? CITY_LIMIT : isTower(zone) ? activeTowerLayout(zone)?.limit ?? TOWER_LIMIT : WORLD_LIMIT;
+export const baseObstaclesFor = (zone: Zone): readonly Obstacle[] => isStarTower(zone) ? baseObstaclesFor(TOWER_ZONES[starFloor(zone) - 1]) : isEchoTower(zone) ? baseObstaclesFor(TOWER_ZONES[echoFloor(zone) - 1]) : zone === 'grove' ? GROVE_OBSTACLES : zone === 'ridge' ? RIDGE_OBSTACLES : zone === 'valley' ? VALLEY_OBSTACLES : zone === 'forest' ? FOREST_OBSTACLES : zone === 'city2' ? CITY2_OBSTACLES : zone === 'city' ? harborObstacles : zone === 'tower10' ? TOWER10_OBSTACLES : zone === 'tower9' ? TOWER9_OBSTACLES : zone === 'tower8' ? TOWER8_OBSTACLES : zone === 'tower7' ? TOWER7_OBSTACLES : zone === 'tower6' ? TOWER6_OBSTACLES : zone === 'tower5' ? TOWER5_OBSTACLES : zone === 'tower4' ? TOWER4_OBSTACLES : zone === 'tower3' ? TOWER3_OBSTACLES : zone === 'tower2' ? TOWER2_OBSTACLES : zone === 'tower' ? TOWER_OBSTACLES : OBSTACLES;
+// Each tower floor owns an independent, validated layout; never modify shared authored rooms.
+const editedTowerLayouts = new Map<Zone, TowerLayout>();
+const loadedTowerLayouts = new Set<Zone>();
+export function towerEditorAnchors(zone: Zone): TowerAnchor[] {
+    return [{ ...TOWER_START, label: 'Вход героя' }, { ...TOWER_EXIT, label: 'Выход' }, { ...TOWER_ASCENT, label: 'Подъём' }, { ...TOWER_RETURN, label: 'Возврат с верхнего этажа' }, ...encountersFor(zone).map(e => ({ ...e, label: e.name, range: 3 })), ...resourcesFor(zone).map(e => ({ ...e, label: e.id })), ...EXPLORATION_LOOT.filter(e => e.zone === zone).map(e => ({ ...e, label: e.name, range: 'kind' in e && e.kind === 'trial' ? 3 : 2 })), ...baseObstaclesFor(zone).filter(o => towerWalkable(towerLayout(zone)!, o, .45)).map(o => ({ ...o, label: 'Колонна' }))];
+}
+export function checkTowerEdit(zone: Zone, rooms: readonly TowerRoom[], player?: Point): string | null {
+    const base = towerLayout(zone);
+    if (!base)
+        return 'Редактор доступен только на этажах башен.';
+    return validateTowerRooms(zone, base, rooms, baseObstaclesFor(zone), towerEditorAnchors(zone), TOWER_START, player);
+}
+export function activeTowerLayout(zone: Zone): TowerLayout | undefined {
+    const base = towerLayout(zone);
+    if (!base)
+        return undefined;
+    if (!loadedTowerLayouts.has(zone)) {
+        loadedTowerLayouts.add(zone);
+        try {
+            const raw = globalThis.localStorage?.getItem(towerEditorKey(zone));
+            if (raw) {
+                const rooms = decodeTowerRooms(zone, raw);
+                if (!checkTowerEdit(zone, rooms))
+                    editedTowerLayouts.set(zone, rebuildTowerLayout(base, rooms));
+            }
+        }
+        catch { /* Invalid or unavailable storage falls back to the authored floor. */ }
+    }
+    return editedTowerLayouts.get(zone) ?? base;
+}
+export function applyTowerEdit(zone: Zone, rooms: readonly TowerRoom[], player: Point, storage: Pick<Storage, 'setItem'>): string | null {
+    const error = checkTowerEdit(zone, rooms, player);
+    if (error)
+        return error;
+    try {
+        const raw = encodeTowerRooms(zone, rooms), clean = decodeTowerRooms(zone, raw), next = rebuildTowerLayout(towerLayout(zone)!, clean);
+        storage.setItem(towerEditorKey(zone), raw);
+        editedTowerLayouts.set(zone, next);
+        loadedTowerLayouts.add(zone);
+        editorRevision++;
+        return null;
+    }
+    catch {
+        return 'Не удалось сохранить этаж. Экспортируй JSON.';
+    }
+}
+const outdoorDocuments = new Map<OutdoorZone, EditorObject[]>();
+const outdoorCollision = new Map<OutdoorZone, readonly Obstacle[]>();
+export function outdoorEntry(zone: OutdoorZone): Point { return ({ clearing: START, forest: FOREST_START, city2: CITY2_START, valley: VALLEY_START, grove: FRONTIER_START, ridge: FRONTIER_START })[zone]; }
+export function outdoorRequired(zone: OutdoorZone): Point[] {
+    const gates: Record<OutdoorZone, Point[]> = {
+        clearing: [START, TOWER_GATE, CITY_GATE, FOREST_GATE, { x: 0, z: 21 }, { x: 20, z: 0 }], forest: [FOREST_EXIT, FOREST_GATE, FOREST_START, FOREST_CITY_RETURN], city2: [CITY2_START, CITY_EXIT, CITY2_VALLEY_GATE, CITY2_VALLEY_RETURN], valley: [VALLEY_START, VALLEY_EXIT, ECHO_GATE, ECHO_RETURN, VALLEY_GROVE_GATE, GROVE_RETURN], grove: [FRONTIER_START, FRONTIER_RETURN, FRONTIER_WEST, FRONTIER_EAST], ridge: [FRONTIER_START, FRONTIER_WEST, STAR_GATE, STAR_RETURN]
+    };
+    return [...gates[zone], ...cityNpcs(zone), ...encountersFor(zone), ...resourcesFor(zone), ...[...WAYPOINTS, ...EXPLORATION_LOOT].filter(p => p.zone === zone)];
+}
+export function checkOutdoorEdit(zone: OutdoorZone, objects: readonly EditorObject[], player?: Point) { return validateOutdoor(zone, objects, limitFor(zone), baseObstaclesFor(zone), outdoorRequired(zone), outdoorEntry(zone), player); }
+function installOutdoor(zone: OutdoorZone, objects: EditorObject[]) { outdoorDocuments.set(zone, objects); outdoorCollision.set(zone, outdoorObstacles(baseObstaclesFor(zone), objects)); }
+function ensureOutdoor(zone: OutdoorZone) {
+    if (outdoorDocuments.has(zone))
+        return;
+    let objects: EditorObject[] = [];
+    try {
+        const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(outdoorKey(zone));
+        if (raw) {
+            const candidate = decodeOutdoor(zone, raw);
+            if (!checkOutdoorEdit(zone, candidate))
+                objects = candidate;
+        }
+    }
+    catch { /* Invalid layouts never replace original geometry. */ }
+    installOutdoor(zone, objects);
+}
+export function getOutdoorObjects(zone: OutdoorZone) { ensureOutdoor(zone); return outdoorDocuments.get(zone)!.map(o => ({ ...o, ...(o.collisionParts ? { collisionParts: o.collisionParts.map(p => ({ ...p })) } : {}) })); }
+export function getOutdoorEditorObjects(zone: OutdoorZone) { return outdoorEditorView(baseObstaclesFor(zone), getOutdoorObjects(zone)); }
+export function defaultOutdoorEditorObjects(zone: OutdoorZone) { return nativeOutdoorObjects(baseObstaclesFor(zone)); }
+export function outdoorDraftChanges(zone: OutdoorZone, objects: readonly EditorObject[]) { return outdoorSceneChanges(baseObstaclesFor(zone), objects); }
+export function applyOutdoorEdit(zone: OutdoorZone, objects: readonly EditorObject[], player: Point, storage: Pick<Storage, 'setItem'>) {
+    const error = checkOutdoorEdit(zone, objects, player);
+    if (error)
+        return error;
+    try {
+        const raw = encodeOutdoor(zone, objects), clean = decodeOutdoor(zone, raw);
+        storage.setItem(outdoorKey(zone), raw);
+        installOutdoor(zone, clean);
+        editorRevision++;
+        return null;
+    }
+    catch {
+        return 'Не удалось сохранить карту. Экспортируй JSON.';
+    }
+}
+export const obstaclesFor = (zone: Zone): readonly Obstacle[] => {
+    if (!isOutdoorEditorZone(zone))
+        return baseObstaclesFor(zone);
+    ensureOutdoor(zone);
+    return outdoorCollision.get(zone)!;
+};
 export const atGate = (pos: Point, zone: Zone) => gateFor(pos, zone) !== null;
 ;
 export const towerUnlocked = (defeated: readonly string[], crafted: readonly string[]) => ENCOUNTERS.every(e => defeated.includes(e.id)) && crafted.length >= 1;
 export function freePoint(p: Point, zone: Zone, radius = .42) {
-    const limit = limitFor(zone), layout = towerLayout(zone);
-    return Math.abs(p.x) <= limit && Math.abs(p.z) <= limit && (!layout || towerWalkable(layout, p, radius)) &&
-        !obstaclesFor(zone).some(o => Math.hypot(p.x - o.x, p.z - o.z) < o.radius + radius);
+    const limit = limitFor(zone), layout = activeTowerLayout(zone);
+    return Math.abs(p.x) <= limit && Math.abs(p.z) <= limit && (zone !== 'city' || harborWalkable(p, radius)) && (!layout || towerWalkable(layout, p, radius)) &&
+        !obstaclesFor(zone).some(o => obstacleContains(p, o, radius));
 }
 export function movePlayer(pos: Point, dx: number, dz: number, dt: number, speed = 5, zone: Zone = 'clearing'): Point {
     const len = Math.hypot(dx, dz);
@@ -268,7 +526,7 @@ export function companionTarget(hero: Point, zone: Zone, heading: Point = DEFAUL
             if (freePoint(p, zone))
                 return p;
         }
-    const layout = towerLayout(zone);
+    const layout = activeTowerLayout(zone);
     if (layout && !freePoint(hero, zone)) {
         // A position saved in the old square may now lie between rooms. Recover an escort onto the nearest room floor.
         let target = { ...TOWER2_START }, best = Math.hypot(hero.x - target.x, hero.z - target.z);
@@ -324,8 +582,12 @@ export type CompanionMotion = {
     point: Point;
     velocity: Point;
     blockedSeconds: number;
+    detour?: {
+        goal: Point;
+        points: Point[];
+    };
 };
-export function smoothCompanionStep(state: CompanionMotion, hero: Point, dt: number, zone: Zone, heading: Point = DEFAULT_COMPANION_HEADING, distance = COMPANION_BASE_DISTANCE): CompanionMotion {
+export function smoothCompanionStep(state: CompanionMotion, hero: Point, dt: number, zone: Zone, heading: Point = DEFAULT_COMPANION_HEADING, distance = COMPANION_BASE_DISTANCE, navigation?: CompanionNavigation): CompanionMotion {
     if (!Number.isFinite(dt) || dt <= 0)
         return state;
     dt = Math.min(.05, dt);
@@ -334,18 +596,35 @@ export function smoothCompanionStep(state: CompanionMotion, hero: Point, dt: num
     // Recovery is only for an invalid point or sustained major separation, not for changing direction.
     if (!freePoint(p, zone) || (separation > 12 && state.blockedSeconds > 1.2))
         return { point: target, velocity: { x: 0, z: 0 }, blockedSeconds: 0 };
-    const intent = followCompanion(p, hero, dt, zone, heading, distance);
-    const dx = intent.x - p.x, dz = intent.z - p.z, step = Math.hypot(dx, dz);
-    const speed = Math.min(10.5, gap * 4.5, step / dt), scale = step > 1e-6 ? speed / step : 0;
-    const vx = dx * scale, vz = dz * scale;
-    const alpha = 1 - Math.exp(-dt / 0.18);
-    let velocity = { x: state.velocity.x + (vx - state.velocity.x) * alpha, z: state.velocity.z + (vz - state.velocity.z) * alpha };
     const radial = Math.min(distance * .65, Math.hypot(target.x - hero.x, target.z - hero.z) * .8);
     const valid = (q: Point) => freePoint(q, zone) && Math.hypot(q.x - hero.x, q.z - hero.z) + .015 >= Math.min(separation, radial);
+    let detour = state.detour;
+    if (detour && (Math.hypot(target.x - detour.goal.x, target.z - detour.goal.z) > .85 || !detour.points.every(valid)))
+        detour = undefined;
+    if (detour) {
+        const points = detour.points.filter((_, i) => i > 0 || Math.hypot(detour!.points[0].x - p.x, detour!.points[0].z - p.z) > .14);
+        detour = points.length && clearSegment(p, points[0], valid) ? { goal: detour.goal, points } : undefined;
+    }
+    // Replan at most once per 0.4s of a continuous blockage. Preserve ordinary steering on open ground.
+    if (!detour && gap > .65 && Math.floor((state.blockedSeconds + dt) / .4) > Math.floor(state.blockedSeconds / .4)) {
+        const external = safeExternalPath(navigation, p, target, valid);
+        const points = external.length ? external : localDetour(p, target, valid);
+        if (points.length)
+            detour = { goal: target, points };
+    }
+    const waypoint = detour?.points[0];
+    const intent = waypoint ?? followCompanion(p, hero, dt, zone, heading, distance);
+    const dx = intent.x - p.x, dz = intent.z - p.z, step = Math.hypot(dx, dz);
+    const speed = Math.min(10.5, gap * 4.5, step / dt), scale = step > 1e-6 ? speed / step : 0;
+    const steering = waypoint ? safeExternalSteer(navigation, p, waypoint, state.velocity, dt) : undefined;
+    const steeringScale = steering ? Math.min(1, speed / Math.hypot(steering.x, steering.z)) : 0;
+    const vx = steering ? steering.x * steeringScale : dx * scale, vz = steering ? steering.z * steeringScale : dz * scale;
+    const alpha = 1 - Math.exp(-dt / 0.18);
+    let velocity = { x: state.velocity.x + (vx - state.velocity.x) * alpha, z: state.velocity.z + (vz - state.velocity.z) * alpha };
     // movePlayer normalizes its input. Unit vectors preserve the requested speed even below 1.
     const stepWith = (v: Point) => { const n = Math.hypot(v.x, v.z); return n > 1e-6 ? movePlayer(p, v.x / n, v.z / n, dt, n, zone) : p; };
     let point = stepWith(velocity);
-    if (!valid(point) || gap < .08) {
+    if (!valid(point) || (detour && !clearSegment(p, point, valid)) || gap < .08) {
         point = p;
         velocity = { x: 0, z: 0 };
     }
@@ -354,7 +633,7 @@ export function smoothCompanionStep(state: CompanionMotion, hero: Point, dt: num
         for (const turn of [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2]) {
             const a = Math.atan2(vz, vx) + turn, n = Math.min(speed, 3.5), v = { x: Math.cos(a) * n, z: Math.sin(a) * n };
             const q = stepWith(v);
-            if (valid(q) && Math.hypot(q.x - p.x, q.z - p.z) > .0001) {
+            if (valid(q) && (!detour || clearSegment(p, q, valid)) && Math.hypot(q.x - p.x, q.z - p.z) > .0001) {
                 point = q;
                 velocity = v;
                 break;
@@ -364,14 +643,14 @@ export function smoothCompanionStep(state: CompanionMotion, hero: Point, dt: num
     const moved = Math.hypot(point.x - p.x, point.z - p.z);
     if (gap < .08)
         return { point: p, velocity: { x: 0, z: 0 }, blockedSeconds: 0 };
-    return { point, velocity, blockedSeconds: moved < .0001 || separation > 12 ? state.blockedSeconds + dt : 0 };
+    return { point, velocity, blockedSeconds: moved < .0001 || separation > 12 ? state.blockedSeconds + dt : 0, ...(detour ? { detour } : {}) };
 }
 // Fast travel uses permanent victories, not the current encounter reset list.
 export function clearedTowerFloors(defeated: readonly string[]): number {
     return contiguousClears(firstTowerEncounters, encounters => encounters.every(e => defeated.includes(e.id)));
 }
 export type TowerDefinition = {
-    id: 'first' | 'echo';
+    id: 'first' | 'echo' | 'star';
     floors: readonly Zone[];
     outside: Zone;
     exit: Point;
@@ -379,6 +658,7 @@ export type TowerDefinition = {
 export const TOWERS: readonly TowerDefinition[] = [
     { id: 'first', floors: TOWER_ZONES, outside: 'clearing', exit: TOWER_GATE },
     { id: 'echo', floors: ECHO_ZONES.slice(0, echoReleasedFloors()), outside: 'valley', exit: ECHO_RETURN },
+    { id: 'star', floors: STAR_ZONES, outside: 'ridge', exit: STAR_RETURN },
 ];
 export function towerDefinition(zone: Zone): TowerDefinition | undefined {
     return TOWERS.find(tower => tower.floors.includes(zone));
@@ -387,11 +667,13 @@ export function towerTravelDefinition(zone: Zone): TowerDefinition | undefined {
     return towerDefinition(zone) ?? TOWERS.find(tower => tower.outside === zone);
 }
 export function towerClearedCount(tower: TowerDefinition, defeated: readonly string[], echo: EchoProgress): number {
-    return tower.id === 'echo' ? echo.cleared : clearedTowerFloors(defeated);
+    return tower.id === 'star' ? (echo.star?.cleared ?? 0) : tower.id === 'echo' ? echo.cleared : clearedTowerFloors(defeated);
 }
 export function canOpenTowerTravel(zone: Zone, position: Point, defeated: readonly string[], crafted: readonly string[], inBattle = false, echo: EchoProgress = noEchoProgress): boolean {
     if (inBattle)
         return false;
+    if (isStarTower(zone) || atStarGate(position, zone))
+        return !!echo.star?.open;
     if (isEchoTower(zone) || atEchoGate(position, zone))
         return echo.open;
     return isTower(zone) || (zone === 'clearing' && gateFor(position, zone) === 'tower' && towerUnlocked(defeated, crafted));
@@ -408,7 +690,7 @@ export function towerFastDestination(zone: Zone, position: Point, target: number
         return null;
     if (target === 0)
         return tower.floors.includes(zone) ? { zone: tower.outside, position: { ...tower.exit } } : null;
-    const open = tower.id === 'echo' ? echo.open : towerUnlocked(defeated, crafted);
+    const open = tower.id === 'star' ? !!echo.star?.open : tower.id === 'echo' ? echo.open : towerUnlocked(defeated, crafted);
     const next = clearedDestination(tower.floors, zone, target, towerClearedCount(tower, defeated, echo), open);
     return next && freePoint(TOWER_RETURN, next) ? { zone: next, position: { ...TOWER_RETURN } } : null;
 }

@@ -1,11 +1,12 @@
+import {craftHistory} from '../game/equipment.ts';
 import {recipeCount} from '../game/equipment.ts';
-import {QUESTS,QUEST_IDS,questProgress,questStatus,guildAllows,questGuildName,requiredContracts,completedContracts,type QuestId,type Guild} from '../game/quests.ts';
+import {QUESTS,QUEST_IDS,CHAPTER_III,questProgress,questStatus,guildAllows,questGuildName,requiredContracts,completedContracts,type QuestId,type Guild} from '../game/quests.ts';
 import {STORY_STEPS,storyStep,storyReady} from '../game/story.ts';
 import {RESOURCES,FOREST_RESOURCES,ITEMS,type Bag} from '../game/inventory.ts';
 import {TOWER_ZONES,encountersFor,clearedTowerFloors,type Zone} from '../game/world.ts';
 import {REGION_NAMES,regionFor,type Region} from '../game/exploration.ts';
 import type {Progress} from '../game/battle.ts';
-import {atlasRoute} from './atlasModel.ts';
+import {atlasRoute,atlasRouteGuide} from './atlasModel.ts';
 export type JournalGoal={label:string;done:number;total:number;region:Region};
 export type QuestState=ReturnType<typeof questStatus>;
 export type JournalFilter='current'|'all'|'ready'|'active'|'available'|'locked'|'claimed';
@@ -18,7 +19,7 @@ function floorGoals(p:Progress,first:number,last:number):JournalGoal[]{return TO
 export function contractGoals(id:QuestId,bag:Bag,p:Progress):JournalGoal[]{switch(id){
  case 'initiation':return beastGoals(['moss','ember'],p,'clearing');
  case 'supplies':return resourceGoals(bag,'clearing');
- case 'forge':return [goal('Изготовленное снаряжение',bag.crafted.length,1,'city')];
+ case 'forge':return [goal('Изготовленное снаряжение',craftHistory(bag).length,1,'city')];
  case 'forest':return beastGoals(['fern','moon'],p,'forest');
  case 'seals':return floorGoals(p,1,2);
  case 'elements':return beastGoals(['spark','stone','gale'],p,'clearing');
@@ -30,6 +31,18 @@ export function contractGoals(id:QuestId,bag:Bag,p:Progress):JournalGoal[]{switc
  case 'echoWatch':return [goal('Разные победы в долине',questProgress(id,bag,p),2,'valley')];
  case 'echoChorus':return [goal('Кордис · этаж 5',questProgress(id,bag,p),1,'echo')];
  case 'echoSilence':return [goal('Ноктиль · этаж 10',questProgress(id,bag,p),1,'echo')];
+ case 'echoArchive':return [goal('Тайники этажей 6–8',questProgress(id,bag,p),3,'echo')];
+ case 'valleyPatrol':return [goal('Повторные победы',questProgress(id,bag,p),6,'valley')];
+ case 'resonanceForge':return [goal('Новые изделия',questProgress(id,bag,p),2,'city')];
+ case 'dawnHunt':return [goal('Заревный олень',questProgress(id,bag,p),1,'valley')];
+ case 'groveSurvey':return [goal('Маяк и печать арки',questProgress(id,bag,p),2,'grove')];
+ case 'starCrown':return [goal('Испытания звёздной печати',questProgress(id,bag,p),10,'star')];
+ case 'ridgeSurvey':return [goal('Маяк и звёздная печать',questProgress(id,bag,p),2,'ridge')];
+ case 'frontierHunt':return [goal('Янтарная рысь',won(['amberlynx'],p),1,'grove'),goal('Звёздный голем',won(['stargolem'],p),1,'ridge')];
+ case 'frontierCaches':return [goal('Ларь лесных хранителей',Number(!!bag.exploration?.treasures.includes('grove-wood-cache')),1,'grove'),goal('Тайник геолога',Number(!!bag.exploration?.treasures.includes('ridge-miner-cache')),1,'ridge')];
+ case 'frontierMastery':return [goal('Хранители Златолесья',won(['sunjackal','reedserpent','mossstag','stormlynx'],p),4,'grove'),goal('Хранители Сумеречного кряжа',won(['frostgolem','ashowl','runelynx','auroraowl'],p),4,'ridge')];
+ case 'starRematch':return [goal('Повторные победы · Сидерис',bag.exploration?.starRepeats??0,3,'star')];
+ case 'frontierPatrol':return [goal('Повторные победы · Янтарная рысь',bag.hunts?.amberlynx?.repeats??0,3,'grove'),goal('Повторные победы · Звёздный голем',bag.hunts?.stargolem?.repeats??0,3,'ridge')];
  case 'guardian':return [goal('Аэрион · этаж 10',won(['aether'],p),1,'tower')];
  }}
 export function storyGoals(step:number,bag:Bag,p:Progress):JournalGoal[]{switch(step){
@@ -64,4 +77,21 @@ export function echoChapterOverview(bag:Bag,p:Progress){
  const next=steps.find(s=>s.status!=='claimed');
  const objective=!next?'Башня Эха исследована. Рен передал результаты экспедиции.':next.status==='locked'?`Выполни ${Math.max(0,requiredContracts(next.id)-completedContracts(bag))} других поручений, чтобы открыть «${next.title}».`:next.status==='available'?`Возьми у Рена на Лунном берегу поручение «${next.title}».`:next.status==='ready'?`Вернись к Рену на Лунный берег и сдай «${next.title}».`:QUESTS[next.id].description;
  return {steps,done,total:steps.length,next,objective};
+}
+
+export function horizonChapterOverview(bag:Bag,p:Progress){
+ if(echoChapterOverview(bag,p).done!==4)return null;
+ const steps=CHAPTER_III.map(id=>({id,title:QUESTS[id].name,status:questStatus(id,bag,p),goals:contractGoals(id,bag,p)}));const done=steps.filter(s=>s.status==='claimed').length,next=steps.find(s=>s.status!=='claimed');
+ const objective=!next?'Восточный тракт под защитой. Рен завершил экспедицию; продолжение истории ещё впереди.':next.status==='available'?`Возьми у Рена поручение «${next.title}».`:next.status==='ready'?`Вернись к Рену и сдай «${next.title}».`:QUESTS[next.id].description;
+ return {steps,done,total:steps.length,next,objective};
+}
+
+// Session-only pin. Always rederive the goal after a victory, gathering or turn-in.
+export function trackedContract(id:QuestId|null,bag:Bag,p:Progress,zone:Zone){
+ if(!id)return null;
+ const status=questStatus(id,bag,p);
+ if(status!=='active'&&status!=='ready')return null;
+ const destination=contractDestination(id,bag,p,zone);
+ if(!destination)return null;
+ return {id,title:QUESTS[id].name,done:questProgress(id,bag,p),total:QUESTS[id].goal,ready:status==='ready',destination,guide:atlasRouteGuide(bag,p,zone,destination.region)};
 }

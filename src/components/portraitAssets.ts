@@ -5,6 +5,18 @@ export const PORTRAIT_HEIGHT=1024;
 
 // Static relative URLs are rewritten by Vite, including GitHub Pages builds.
 const PORTRAITS: Readonly<Partial<Record<BeastId,string>>> = Object.freeze({
+ sunjackal:new URL('../assets/portraits/sunjackal.webp',import.meta.url).href,
+ reedserpent:new URL('../assets/portraits/reedserpent.webp',import.meta.url).href,
+ mossstag:new URL('../assets/portraits/mossstag.webp',import.meta.url).href,
+ stormlynx:new URL('../assets/portraits/stormlynx.webp',import.meta.url).href,
+ frostgolem:new URL('../assets/portraits/frostgolem.webp',import.meta.url).href,
+ ashowl:new URL('../assets/portraits/ashowl.webp',import.meta.url).href,
+ runelynx:new URL('../assets/portraits/runelynx.webp',import.meta.url).href,
+ auroraowl:new URL('../assets/portraits/auroraowl.webp',import.meta.url).href,
+ mistowl:new URL('../assets/portraits/mistowl.webp',import.meta.url).href,
+ amberlynx:new URL('../assets/portraits/amberlynx.webp',import.meta.url).href,
+ stargolem:new URL('../assets/portraits/stargolem.webp',import.meta.url).href,
+ dawnstag:new URL('../assets/portraits/dawnstag.webp',import.meta.url).href,
  veilram:new URL('../assets/portraits/veilram.webp',import.meta.url).href,
  glintnewt:new URL('../assets/portraits/glintnewt.webp',import.meta.url).href,
  chimeowl:new URL('../assets/portraits/chimeowl.webp',import.meta.url).href,
@@ -39,16 +51,18 @@ const PORTRAITS: Readonly<Partial<Record<BeastId,string>>> = Object.freeze({
  aether:new URL('../assets/portraits/aether.webp',import.meta.url).href,
 });
 // Equipment inspection always uses the shared live layered SVG, not painted-on gear.
-export function cardPortrait(id:BeastId,gearPreview=false):string|undefined {
- return gearPreview?undefined:PORTRAITS[id];
+export function cardPortrait(id:BeastId):string|undefined {
+ return PORTRAITS[id];
 }
 
 // Trial identity takes precedence over the underlying combat species.
 const TRIAL_PORTRAITS:Readonly<Record<string,string>>=Object.freeze({
+ 'elite-grove':new URL('../assets/trial-portraits/solaris.webp',import.meta.url).href,
+ 'elite-ridge':new URL('../assets/trial-portraits/cryoguard.webp',import.meta.url).href,
+ 'star-crown':new URL('../assets/trial-portraits/sideris.webp',import.meta.url).href,
  'echo-cordis':new URL('../assets/trial-portraits/cordis.webp',import.meta.url).href,
  'echo-noctyl':new URL('../assets/trial-portraits/noctyl.webp',import.meta.url).href,
 });
-export function encounterPortrait(id:string,trial?:string):string|undefined {
- return (trial&&Object.hasOwn(TRIAL_PORTRAITS,trial)?TRIAL_PORTRAITS[trial]:undefined)
-  ?? (Object.hasOwn(PORTRAITS,id)?cardPortrait(id as BeastId):undefined);
+export function encounterPortrait(id:BeastId,trial?:string):string|undefined {
+ return (trial&&Object.hasOwn(TRIAL_PORTRAITS,trial)?TRIAL_PORTRAITS[trial]:undefined)||cardPortrait(id);
 }

@@ -47,6 +47,18 @@ export type ArtGlyph=keyof typeof ART_PATHS;
 type Quartet=readonly [ArtGlyph,ArtGlyph,ArtGlyph,ArtGlyph];
 // skill, heavy, ward, passive; selected by the actual names and behavior in tactics.ts.
 export const BEAST_SKILL_ART={
+ reedserpent:['ripple','storm','cleanse','feathered'],
+ ashowl:['ripple','storm','cleanse','feathered'],
+ auroraowl:['ripple','storm','cleanse','feathered'],
+ mistowl:['ripple','storm','cleanse','feathered'],
+ sunjackal:['slash','firestorm','flare','burst'],
+ stormlynx:['slash','firestorm','flare','burst'],
+ runelynx:['slash','firestorm','flare','burst'],
+ amberlynx:['slash','firestorm','flare','burst'],
+ mossstag:['shards','quake','shield','charge'],
+ frostgolem:['shards','quake','shield','charge'],
+ stargolem:['shards','quake','shield','charge'],
+ dawnstag:['crown','roots','heart','sprout'],
  veilram:['roots','sprout','thorn','heart'],glintnewt:['shards','mirror','ripple','cleanse'],chimeowl:['arc','storm','charge','feathered'],faultmole:['slash','quake','plate','mirror'],
  aqua:['splash','tide','ripple','heart'], moss:['sprout','roots','thorn','sprout'], ember:['slash','firestorm','flare','flare'],
  wisp:['seal','burst','chain','chain'], sentinel:['beam','shards','plate','mirror'], spark:['arc','storm','charge','burst'],

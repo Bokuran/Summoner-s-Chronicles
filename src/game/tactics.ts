@@ -7,6 +7,18 @@ export type Trait = {
     description: string;
 };
 export const PASSIVES: Record<BeastId, Trait> = {
+    sunjackal: { name: 'Жар пустыни', description: 'Первый прямой удар по горящей цели усиливается на 15% (один раз за бой).' },
+    reedserpent: { name: 'Течение камышей', description: 'Первый прямой удар по замедленной цели усиливается на 15% (один раз за бой).' },
+    mossstag: { name: 'Зелёное сердце', description: 'При первом разрушении своего щита прямым ударом получает 1 энергию, если выжил (один раз за бой).' },
+    stormlynx: { name: 'Искра грозы', description: 'Первый прямой удар по уязвимой цели усиливается на 15% (один раз за бой).' },
+    frostgolem: { name: 'Ледяное ядро', description: 'При первом разрушении своего щита прямым ударом получает 1 энергию, если выжил (один раз за бой).' },
+    ashowl: { name: 'Пепельная засада', description: 'Первый прямой удар по горящей цели усиливается на 15% (один раз за бой).' },
+    runelynx: { name: 'Рунная охота', description: 'Первый прямой удар по ослабленной цели усиливается на 15% (один раз за бой).' },
+    auroraowl: { name: 'Полярный свет', description: 'Первый прямой удар по уязвимой цели усиливается на 15% (один раз за бой).' },
+    mistowl: { name: 'Тихая засада', description: 'Первый прямой удар по замедленной цели усиливается на 15% (один раз за бой).' },
+    amberlynx: { name: 'Янтарная охота', description: 'Первый прямой удар по горящей цели усиливается на 20% (один раз за бой).' },
+    stargolem: { name: 'Звёздное ядро', description: 'При первом разрушении своего щита прямым ударом получает 1 энергию, если выжил (один раз за бой).' },
+    dawnstag: { name: 'Искра возвращения', description: 'Один раз за командный бой при использовании Света зари воскрешает напарника, поверженного в этом бою, с 30% максимального HP. Воскрешённый начинает без энергии и действует со следующего раунда.' },
     veilram: { name: 'Роса под шерстью', description: 'Один раз за бой после прямого удара, оставившего HP ≤50%, восстанавливает 8% HP, если выжил.' },
     glintnewt: { name: 'Прозрачное дыхание', description: 'Первое применение Бугорка тихой воды при ослаблении или уязвимости восстанавливает 1 энергию после очищения.' },
     chimeowl: { name: 'Подхват тона', description: 'Первый врождённый навык, нанесший урон по HP и израсходовавший всю энергию, возвращает 1 энергию.' },
@@ -65,6 +77,18 @@ export type Move = {
 const m = (name: string, description: string, power: number, extra: Partial<Move> = {}): Move => ({ name, description, power, ...extra });
 // Durations count the recipient's own turns; shield is a single non-stacking pool.
 export const MOVES: Record<BeastId, Record<Innate, Move>> = {
+    sunjackal: { skill: m('Солнечный укус', 'Удар и горение', 1.35, { effect: 'burn', duration: 2 }), heavy: m('Песчаная погоня', 'Сильный удар и уязвимость', 1.85, { effect: 'vulnerable', duration: 2 }), ward: m('Лучевой шаг', 'Лечение и ускорение', 0, { heal: .10, haste: 2 }) },
+    reedserpent: { skill: m('Водяная петля', 'Удар и замедление', 1.35, { slow: 2 }), heavy: m('Речной надрез', 'Сильный удар и уязвимость', 1.85, { effect: 'vulnerable', duration: 2 }), ward: m('Прилив сил', 'Лечение и ускорение', 0, { heal: .10, haste: 2 }) },
+    mossstag: { skill: m('Корневой удар', 'Удар, пробивает 25% щита и замедляет', 1.35, { pierce: .25, slow: 2 }), heavy: m('Лесной обвал', 'Удар и ослабление', 1.75, { effect: 'weak', duration: 2 }), ward: m('Кора древних', 'Щит 24% HP', 0, { shield: .24 }) },
+    stormlynx: { skill: m('Грозовой коготь', 'Удар и уязвимость', 1.35, { effect: 'vulnerable', duration: 2 }), heavy: m('Молниеносная охота', 'Сильный удар и уязвимость', 1.85, { effect: 'vulnerable', duration: 2 }), ward: m('Шаг молнии', 'Лечение и ускорение', 0, { heal: .10, haste: 2 }) },
+    frostgolem: { skill: m('Ледяной кулак', 'Удар, пробивает 25% щита и замедляет', 1.35, { pierce: .25, slow: 2 }), heavy: m('Обрушение льда', 'Удар и ослабление', 1.75, { effect: 'weak', duration: 2 }), ward: m('Панцирь инея', 'Щит 24% HP', 0, { shield: .24 }) },
+    ashowl: { skill: m('Пепельный вихрь', 'Удар и горение', 1.35, { effect: 'burn', duration: 2 }), heavy: m('Огненное перо', 'Сильный удар и уязвимость', 1.85, { effect: 'vulnerable', duration: 2 }), ward: m('Тепло углей', 'Лечение и ускорение', 0, { heal: .10, haste: 2 }) },
+    runelynx: { skill: m('Рунный коготь', 'Удар и ослабление', 1.35, { effect: 'weak', duration: 2 }), heavy: m('Каменный выпад', 'Сильный удар и уязвимость', 1.85, { effect: 'vulnerable', duration: 2 }), ward: m('Рунный шаг', 'Лечение и ускорение', 0, { heal: .10, haste: 2 }) },
+    auroraowl: { skill: m('Полярный вихрь', 'Удар и уязвимость', 1.35, { effect: 'vulnerable', duration: 2 }), heavy: m('Северный разрез', 'Сильный удар и уязвимость', 1.85, { effect: 'vulnerable', duration: 2 }), ward: m('Сияние крыльев', 'Лечение и ускорение', 0, { heal: .10, haste: 2 }) },
+    mistowl: { skill: m('Туманный вихрь', 'Удар и замедление', 1.4, { slow: 2 }), heavy: m('Разрез облаков', 'Удар и уязвимость', 1.8, { effect: 'vulnerable', duration: 2 }), ward: m('Перья мглы', 'Лечение и ускорение', 0, { heal: .10, haste: 2 }) },
+    amberlynx: { skill: m('Янтарная царапина', 'Удар и горение', 1.4, { effect: 'burn', duration: 2, reaction: 'ignite' }), heavy: m('Золотая охота', '+25% урона при HP цели ≤30%, реакция воспламенения', 1.8, { execute: .25, reaction: 'ignite' }), ward: m('Искрящийся шаг', 'Быстрый удар и ускорение', .65, { haste: 2 }) },
+    stargolem: { skill: m('Кристальный кулак', 'Удар, пробивает 30% щита и замедляет', 1.35, { pierce: .30, slow: 2 }), heavy: m('Звёздный обвал', 'Удар и ослабление, реакция раскола', 1.75, { effect: 'weak', duration: 2, reaction: 'shatter' }), ward: m('Панцирь созвездий', 'Щит 23% HP', 0, { shield: .23 }) },
+    dawnstag: { skill: m('Золотой импульс', 'Удар, терновая метка и лечение', 1.35, { mark: 'thornMark', heal: .08 }), heavy: m('Сияние рощи', 'Удар и ослабление', 1.7, { effect: 'weak', duration: 2 }), ward: m('Свет зари', 'Лечение, очищение и однократное воскрешение через пассивку', 0, { heal: .12, cleanse: true }) },
     veilram: { skill: m('Лоза граней', 'Удар и ослабление', 1.30, { effect: 'weak', duration: 1, mark: 'thornMark' }), heavy: m('Осыпь ростков', 'Удар и регенерация', 1.70, { effect: 'regen', duration: 2 }), ward: m('Подлесок', 'Лечение и очищение', 0, { heal: .10, cleanse: true }) },
     glintnewt: { skill: m('Гребень преломления', 'Удар, пробивает четверть щита', 1.45, { pierce: .25, mark: 'wet' }), heavy: m('Речное зеркало', 'Удар и уязвимость', 1.65, { effect: 'vulnerable', duration: 1 }), ward: m('Бугорок тихой воды', 'Удар и замедление', .75, { slow: 2, cleanse: true }) },
     chimeowl: { skill: m('Нота разряда', 'Удар, отнимает 1 энергию', 1.40, { drain: 1, reaction: 'overload' }), heavy: m('Резонансный круг', 'Удар и уязвимость', 1.85, { effect: 'vulnerable', duration: 2, reaction: 'overload' }), ward: m('Птица внутри эха', 'Удар и уязвимость', .65, { effect: 'vulnerable', duration: 2 }) },

@@ -7,7 +7,7 @@ import {skillFlight,type SkillChoreography} from './skillChoreography.ts';
 export type FxAnchor={x:number;y:number;floor:number;r:number;shieldRadius?:number;shieldY?:number};
 export type FxDelivery='contact'|'projectile'|'target'|'beam'|'aura'|'none';
 export type FxFeedback={attack:boolean;shieldHit:boolean;broken:boolean;heal:boolean;status?:'burn'|'bleed'|'self';otherHit:boolean;shieldGain:boolean};
-export type FxFrame={actor:FxAnchor;target:FxAnchor;texture:FxTexture;light:string;glow:string;delivery:FxDelivery;heavy:boolean;cast:boolean;attack:boolean;guard:boolean;switching:boolean;progress:number;feedback:number|null;own:FxFeedback;other:FxFeedback;low:boolean;reduced:boolean;cue?:SkillChoreography;textured?:boolean;physical?:PhysicalCue};
+export type FxFrame={actor:FxAnchor;target:FxAnchor;texture:FxTexture;light:string;glow:string;delivery:FxDelivery;heavy:boolean;cast:boolean;attack:boolean;guard:boolean;switching:boolean;progress:number;feedback:number|null;own:FxFeedback;other:FxFeedback;low:boolean;reduced:boolean;cue?:SkillChoreography;textured?:boolean;physical?:PhysicalCue;bossBurst?:import('../game/battle.ts').VisualPhase['bossBurst']};
 const TAU=Math.PI*2;
 export const clamp01=(n:number)=>Math.max(0,Math.min(1,n));
 const ease=(n:number)=>1-Math.pow(1-clamp01(n),3);
@@ -160,11 +160,14 @@ export function drawCombatVfx(c:CanvasRenderingContext2D,f:FxFrame){
  if(f.cast){
   if(f.guard){const power=envelope(p,0,.92);materialCloud(c,a,f,p,power*.40,dir,'charge');shield(c,a,light,p,power);}
   else if(f.attack&&p<.51){
-   const charge=envelope(p,0,.5);if(!f.physical)materialCloud(c,a,f,p,charge*.65,dir,'charge');if(delivery!=='contact'){seal(c,a,light,p,charge*.8);glow(c,a.x+dir*a.r*.25,a.y,a.r*.68,a.r*.66,color,charge*.56);glow(c,a.x+dir*a.r*.3,a.y,a.r*.32,a.r*.32,light,charge*.72,true);particles(c,a,texture,light,clamp01(p/.5),charge,Math.ceil(n*.55),'gather',f.textured!==false);}
-   else {glow(c,a.x+dir*a.r*.3,a.y,a.r*.44,a.r*.42,light,charge*(f.physical ? .19 : .39));}
+   const charge=envelope(p,0,.5);
+   if(delivery!=='contact'){
+    if(!f.physical)materialCloud(c,a,f,p,charge*.65,dir,'charge');
+    seal(c,a,light,p,charge*.8);glow(c,a.x+dir*a.r*.25,a.y,a.r*.68,a.r*.66,color,charge*.56);glow(c,a.x+dir*a.r*.3,a.y,a.r*.32,a.r*.32,light,charge*.72,true);particles(c,a,texture,light,clamp01(p/.5),charge,Math.ceil(n*.55),'gather',f.textured!==false);
+   }
   }else if(!f.attack&&p<.51){const power=envelope(p,0,.5);materialCloud(c,a,f,p,power*.55,dir,'charge');seal(c,a,light,p,power);glow(c,a.x,a.y,a.r*.63,a.r*.84,light,power*.46);particles(c,a,texture,light,clamp01(p/.5),power,Math.ceil(n*.55),'rise',f.textured!==false);}
  }
- if(f.cue&&f.cast&&p<.5){const charge=envelope(p,0,.5);if(f.guard||!f.attack){signature(c,a.x,a.y,a.r*.83,f,p,charge*.85,dir,'ward');}else if(delivery==='contact'||p<.22){signature(c,a.x+dir*a.r*.32,a.y,a.r*(delivery==='contact'?.64:.43),f,p,charge*.83,dir,'charge');}}
+ if(f.cue&&f.cast&&p<.5){const charge=envelope(p,0,.5);if(f.guard||!f.attack){signature(c,a.x,a.y,a.r*.83,f,p,charge*.85,dir,'ward');}else if(delivery!=='contact'&&p<.22){signature(c,a.x+dir*a.r*.32,a.y,a.r*.43,f,p,charge*.83,dir,'charge');}}
  if(f.attack&&delivery==='projectile'&&p>=.22&&p<.5){
   const t=flightProgress(p),at=(q:number):[number,number]=>f.cue?skillFlight(a,b,q,f.cue.flight,f.cue.tilt):[mix(a.x,b.x,q),mix(a.y,b.y,q)-Math.sin(q*Math.PI)*Math.min(26,a.r*.24)], [x,y]=at(t),r=(f.heavy?1.0:.68)*a.r;
   materialCloud(c,{...a,x,y,r},f,t,Math.min(1,t*5),dir,'flight');

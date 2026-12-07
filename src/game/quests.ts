@@ -1,3 +1,6 @@
+import { changeGold } from './wallet.ts';
+import { STAR_TRIALS } from './starTower.ts';
+import { craftHistory } from './equipment.ts';
 import { recipeCount } from './equipment.ts';
 import { gatheredInZone, FOREST_RESOURCES, VALLEY_RESOURCES, type Bag } from './inventory.ts';
 import type { Progress } from './battle.ts';
@@ -16,6 +19,18 @@ export const QUESTS = {
     echoWatch: { name: 'Соседи резонатора', description: 'Победи любых двух разных зверей Кристальной долины.', goal: 2, gold: 55 },
     echoChorus: { name: 'Разорванный хор', description: 'Победи Кордиса на пятом этаже Башни Эха.', goal: 1, gold: 90 },
     echoSilence: { name: 'Последняя нота', description: 'Победи Ноктиля на десятом этаже Башни Эха.', goal: 1, gold: 160 },
+    echoArchive: { name: 'Архив за тишиной', description: 'Открой три рунических тайника Башни Эха на этажах 6–8.', goal: 3, gold: 110 },
+    valleyPatrol: { name: 'Возвращение резонанса', description: 'Одержи шесть повторных побед над зверями Кристальной долины.', goal: 6, gold: 100 },
+    resonanceForge: { name: 'Оружие нового пути', description: 'Выкуй Печать хора и Сердце резонатора у Эйры.', goal: 2, gold: 120 },
+    dawnHunt: { name: 'Свет за горизонтом', description: 'Победи Заревного оленя на севере Кристальной долины. Получение карточки не обязательно.', goal: 1, gold: 150 },
+    groveSurvey: { name: 'Золотой след', description: 'Открой маяк Златолесья и исследуй печать солнечной арки.', goal: 2, gold: 180 },
+    ridgeSurvey: { name: 'За звёздной печатью', description: 'Открой маяк Сумерек и исследуй печать звёздного тракта.', goal: 2, gold: 220 },
+    starCrown: { name: 'Сердце созвездий', description: 'После исследования двух печатей войди в Башню звёздной печати на севере Сумеречного кряжа. Пройди все десять испытаний.', goal: 10, gold: 400 },
+    frontierHunt: { name: 'Стражи восточного тракта', description: 'Победи Янтарную рысь в Златолесье и Звёздного голема в Сумеречном кряже. Карточки не обязательны.', goal: 2, gold: 180 },
+    frontierCaches: { name: 'Наследие экспедиции', description: 'Открой ларь лесных хранителей в Златолесье и тайник геолога в Сумеречном кряже.', goal: 2, gold: 100 },
+    frontierPatrol: { name: 'Дозор созвездий', description: 'Одержи по три повторные победы над Янтарной рысью и Звёздным големом.', goal: 6, gold: 240 },
+    frontierMastery: { name: 'Восемь хранителей тракта', description: 'Победи восемь новых зверей Златолесья и Сумеречного кряжа.', goal: 8, gold: 320 },
+    starRematch: { name: 'Осколки вечности', description: 'Одержи три повторные победы над Сидерисом.', goal: 3, gold: 300 },
     guardian: { name: 'Легенда о хранителе', description: 'Победи Аэриона на десятом этаже башни.', goal: 1, gold: 150 },
 } as const;
 export type QuestId = keyof typeof QUESTS;
@@ -30,10 +45,13 @@ export const GUILD_RANKS = [{ name: 'Новичок', min: 0 }, { name: 'Иск�
 const LOCAL_CONTRACTS: Partial<Record<QuestId, {
     guild: Guild;
     min: number;
-}>> = { echoSurvey: { guild: 'city2', min: 0 }, echoWatch: { guild: 'city2', min: 0 }, elements: { guild: 'city', min: 2 }, arsenal: { guild: 'city', min: 2 }, forestSupplies: { guild: 'city2', min: 0 }, middleSeals: { guild: 'city2', min: 5 }, upperSeals: { guild: 'city2', min: 8 }, guardian: { guild: 'city2', min: 8 }, echoChorus: { guild: 'city2', min: 8 }, echoSilence: { guild: 'city2', min: 11 } };
+}>> = { echoSurvey: { guild: 'city2', min: 0 }, echoWatch: { guild: 'city2', min: 0 }, elements: { guild: 'city', min: 2 }, arsenal: { guild: 'city', min: 2 }, forestSupplies: { guild: 'city2', min: 0 }, middleSeals: { guild: 'city2', min: 5 }, upperSeals: { guild: 'city2', min: 8 }, guardian: { guild: 'city2', min: 8 }, echoChorus: { guild: 'city2', min: 8 }, echoSilence: { guild: 'city2', min: 11 }, echoArchive: { guild: 'city2', min: 0 }, valleyPatrol: { guild: 'city2', min: 0 }, resonanceForge: { guild: 'city2', min: 0 }, dawnHunt: { guild: 'city2', min: 0 }, groveSurvey: { guild: 'city2', min: 0 }, ridgeSurvey: { guild: 'city2', min: 0 }, starCrown: { guild: 'city2', min: 0 }, frontierHunt: { guild: 'city2', min: 0 }, frontierCaches: { guild: 'city2', min: 0 }, frontierPatrol: { guild: 'city2', min: 0 }, frontierMastery: { guild: 'city2', min: 0 }, starRematch: { guild: 'city2', min: 0 } };
 export const guildAllows = (id: QuestId, guild: Guild) => QUEST_IDS.includes(id) && (!LOCAL_CONTRACTS[id] || LOCAL_CONTRACTS[id]?.guild === guild);
 export const questGuildName = (id: QuestId) => LOCAL_CONTRACTS[id]?.guild === 'city2' ? 'Рен · Лунный берег' : LOCAL_CONTRACTS[id]?.guild === 'city' ? 'Лира · Рассветная гавань' : 'Любая гильдия';
 export const requiredContracts = (id: QuestId) => LOCAL_CONTRACTS[id]?.min ?? 0;
+export const CHAPTER_III = ['echoArchive', 'valleyPatrol', 'resonanceForge', 'dawnHunt', 'groveSurvey', 'ridgeSurvey', 'starCrown', 'frontierHunt', 'frontierCaches', 'frontierPatrol', 'frontierMastery', 'starRematch'] as const;
+export function questPrerequisites(id: QuestId): readonly QuestId[] { const i = CHAPTER_III.indexOf(id as typeof CHAPTER_III[number]); return i < 0 ? [] : i === 0 ? ['echoSurvey', 'echoWatch', 'echoChorus', 'echoSilence'] : [CHAPTER_III[i - 1]]; }
+export function questUnlocked(id: QuestId, bag: Bag) { return completedContracts(bag) >= requiredContracts(id) && questPrerequisites(id).every(q => bag.quests?.claimed.includes(q)); }
 export const completedContracts = (bag: Bag) => QUEST_IDS.filter(id => bag.quests?.claimed.includes(id)).length;
 export function guildRank(bag: Bag) { const count = completedContracts(bag); const index = GUILD_RANKS.reduce((a, r, i) => count >= r.min ? i : a, 0); return { rank: GUILD_RANKS[index], next: GUILD_RANKS[index + 1] ?? null, count }; }
 export function questProgress(id: QuestId, bag: Bag, progress: Progress): number {
@@ -41,7 +59,7 @@ export function questProgress(id: QuestId, bag: Bag, progress: Progress): number
     switch (id) {
         case 'initiation': return wins(['moss', 'ember']);
         case 'supplies': return gatheredInZone('clearing', bag.gathered);
-        case 'forge': return Math.min(1, bag.crafted.length);
+        case 'forge': return Math.min(1, craftHistory(bag).length);
         case 'forest': return wins(['fern', 'moon']);
         case 'seals': return wins(['wisp', 'sentinel', 'obsidian', 'storm']);
         case 'elements': return wins(['spark', 'stone', 'gale']);
@@ -50,9 +68,21 @@ export function questProgress(id: QuestId, bag: Bag, progress: Progress): number
         case 'middleSeals': return wins(['frost', 'glacier', 'cinder', 'basalt', 'thorn', 'ray', 'tide', 'phoenix']);
         case 'upperSeals': return wins(['quartz', 'harpy', 'scarab', 'leviathan', 'eclipse', 'iron']);
         case 'echoSurvey': return VALLEY_RESOURCES.filter(r => r.kind === 'echoReed' && bag.gathered.includes(r.id)).length + Number(!!bag.exploration?.treasures.includes('echo-survey-seal'));
-        case 'echoWatch': return Math.min(2, wins(['veilram', 'glintnewt', 'chimeowl', 'faultmole']));
+        case 'echoWatch': return Math.min(2, wins(['veilram', 'glintnewt', 'chimeowl', 'faultmole', 'dawnstag']));
         case 'echoChorus': return Number(!!bag.exploration?.treasures.includes('echo-cordis'));
         case 'echoSilence': return Number(!!bag.exploration?.treasures.includes('echo-noctyl'));
+        case 'echoArchive': return (['echo-garden-cache', 'echo-mirror-cache', 'echo-resonator-cache'] as const).filter(k => bag.exploration?.treasures.includes(k)).length;
+        case 'valleyPatrol': return Math.min(6, (['veilram', 'glintnewt', 'chimeowl', 'faultmole', 'dawnstag'] as const).reduce((n, k) => n + (bag.hunts?.[k]?.repeats ?? 0), 0));
+        case 'resonanceForge': return ['chorusSeal', 'resonanceHeart'].filter(k => craftHistory(bag).some(g => g.split(':')[0] === k)).length;
+        case 'dawnHunt': return wins(['dawnstag']);
+        case 'groveSurvey': return Number(!!bag.exploration?.waypoints.includes('golden')) + Number(!!bag.exploration?.treasures.includes('grove-sun-seal'));
+        case 'ridgeSurvey': return Number(!!bag.exploration?.waypoints.includes('twilight')) + Number(!!bag.exploration?.treasures.includes('ridge-star-seal'));
+        case 'starCrown': return STAR_TRIALS.filter(t => bag.exploration?.treasures.includes(t.id)).length;
+        case 'frontierHunt': return wins(['amberlynx', 'stargolem']);
+        case 'frontierCaches': return (['grove-wood-cache', 'ridge-miner-cache'] as const).filter(k => bag.exploration?.treasures.includes(k)).length;
+        case 'frontierMastery': return wins(['sunjackal', 'reedserpent', 'mossstag', 'stormlynx', 'frostgolem', 'ashowl', 'runelynx', 'auroraowl']);
+        case 'starRematch': return Math.min(3, bag.exploration?.starRepeats ?? 0);
+        case 'frontierPatrol': return Math.min(3, bag.hunts?.amberlynx?.repeats ?? 0) + Math.min(3, bag.hunts?.stargolem?.repeats ?? 0);
         case 'guardian': return wins(['aether']);
     }
 }
@@ -60,11 +90,11 @@ export function questStatus(id: QuestId, bag: Bag, progress: Progress): 'locked'
     if (bag.quests?.claimed.includes(id))
         return 'claimed';
     if (!bag.quests?.accepted.includes(id))
-        return completedContracts(bag) >= requiredContracts(id) ? 'available' : 'locked';
+        return questUnlocked(id, bag) ? 'available' : 'locked';
     return questProgress(id, bag, progress) >= QUESTS[id].goal ? 'ready' : 'active';
 }
 export function acceptQuest(bag: Bag, id: QuestId, atGuild: boolean, guild: Guild = 'city'): Bag {
-    if (!atGuild || !guildAllows(id, guild) || completedContracts(bag) < requiredContracts(id) || bag.quests?.accepted.includes(id))
+    if (!atGuild || !guildAllows(id, guild) || !questUnlocked(id, bag) || bag.quests?.accepted.includes(id))
         return bag;
     const q = bag.quests ?? { accepted: [], claimed: [] };
     return { ...bag, quests: { ...q, accepted: [...q.accepted, id] } };
@@ -72,7 +102,7 @@ export function acceptQuest(bag: Bag, id: QuestId, atGuild: boolean, guild: Guil
 export function claimQuest(bag: Bag, progress: Progress, id: QuestId, atGuild: boolean, guild: Guild = 'city'): Bag {
     if (!atGuild || !guildAllows(id, guild) || questStatus(id, bag, progress) !== 'ready' || !bag.quests)
         return bag;
-    return { ...bag, quests: { ...bag.quests, claimed: [...bag.quests.claimed, id] } };
+    return changeGold({ ...bag, quests: { ...bag.quests, claimed: [...bag.quests.claimed, id] } }, QUESTS[id].gold);
 }
 export function questGold(bag: Bag): number { return (bag.quests?.claimed ?? []).reduce((n, id) => n + QUESTS[id].gold, 0); }
 // The mentor introduces the existing first contract; guild rewards remain single-claim.

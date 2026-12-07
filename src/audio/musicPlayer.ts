@@ -1,16 +1,13 @@
 import type { MusicTheme } from './musicScore.ts';
 // Literal paths are transformed by Vite (including the GitHub Pages base path).
 export const MUSIC_URLS: Record<MusicTheme, string> = {
-    harbor: new URL('../assets/music/harbor.wav', import.meta.url).href,
-    moonshore: new URL('../assets/music/moonshore.wav', import.meta.url).href,
-    clearing: new URL('../assets/music/clearing.wav', import.meta.url).href,
-    forest: new URL('../assets/music/forest.wav', import.meta.url).href,
-    tower: new URL('../assets/music/tower.wav', import.meta.url).href,
-    duel: new URL('../assets/music/duel.wav', import.meta.url).href,
-    guardian: new URL('../assets/music/guardian.wav', import.meta.url).href,
+    city: new URL('../assets/music/city_loop.ogg', import.meta.url).href,
+    openworld: new URL('../assets/music/openworld_loop.ogg', import.meta.url).href,
+    tower: new URL('../assets/music/tower_loop.ogg', import.meta.url).href,
+    battle: new URL('../assets/music/battle_loop.ogg', import.meta.url).href,
 };
-// Per-theme RMS-derived trims; original WAV assets and user sliders remain intact.
-export const MUSIC_TRIM: Readonly<Record<MusicTheme, number>> = { harbor: .92, moonshore: .95, clearing: .64, forest: .65, tower: 1, duel: .88, guardian: .9 };
+// Measured RMS trims (target -17.9 dBFS); source OGG bytes are unchanged.
+export const MUSIC_TRIM: Readonly<Record<MusicTheme, number>> = { city: .90, openworld: .86, tower: 1, battle: .68 };
 type MusicLoop = {
     source: AudioBufferSourceNode;
     gain: GainNode;
@@ -43,8 +40,20 @@ export class MusicPlayer {
         loop.gain.disconnect();
     }
     private volume(node: GainNode, value: number, seconds: number) { const t = this.ctx.currentTime; node.gain.cancelScheduledValues(t); node.gain.setTargetAtTime(value, t, seconds); }
-    private load(theme: MusicTheme): Promise<AudioBuffer> {
+    private touch(theme: MusicTheme): AudioBuffer | undefined {
         const cached = this.cache.get(theme);
+        if (cached) {
+            this.cache.delete(theme);
+            this.cache.set(theme, cached);
+        }
+        return cached;
+    }
+    preloadBattle() {
+        if (!this.disposed)
+            void this.load('battle').catch(() => { });
+    }
+    private load(theme: MusicTheme): Promise<AudioBuffer> {
+        const cached = this.touch(theme);
         if (cached)
             return Promise.resolve(cached);
         const loading = this.pending.get(theme);
@@ -58,8 +67,15 @@ export class MusicPlayer {
             if (this.disposed)
                 throw new Error('Music player disposed');
             const buffer = await this.ctx.decodeAudioData(bytes);
-            if (!this.disposed)
+            if (!this.disposed) {
                 this.cache.set(theme, buffer);
+                while (this.cache.size > 2) {
+                    const oldest = this.cache.keys().next().value;
+                    if (oldest === undefined)
+                        break;
+                    this.cache.delete(oldest);
+                }
+            }
             return buffer;
         })();
         this.pending.set(theme, job);
@@ -105,12 +121,16 @@ export class MusicPlayer {
             return;
         }
         this.volume(this.bus, level, .12);
-        if (this.requested === theme)
+        if (this.requested === theme) {
+            this.touch(theme);
             return;
+        }
         this.requested = theme;
         const revision = ++this.revision;
-        if (this.current?.theme === theme)
+        if (this.current?.theme === theme) {
+            this.touch(theme);
             return;
+        }
         const commit = (buffer: AudioBuffer) => {
             if (!this.disposed && this.revision === revision && this.requested === theme)
                 this.start(theme, buffer);
@@ -119,7 +139,7 @@ export class MusicPlayer {
             if (!this.disposed && this.revision === revision)
                 this.stop();
         };
-        const cached = this.cache.get(theme);
+        const cached = this.touch(theme);
         if (cached) {
             try {
                 commit(cached);

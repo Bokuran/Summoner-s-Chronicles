@@ -1,0 +1,680 @@
+{
+  "mistowl": {
+    "sprite": "src/assets/sprites/mistowl.webp",
+    "alpha_bbox": [
+      26,
+      83,
+      575,
+      424
+    ],
+    "contact": 0.38666666666666666,
+    "shield": [
+      0.492,
+      0.3775
+    ],
+    "files": [
+      {
+        "path": "src/assets/sprites/mistowl.webp",
+        "sha256": "34d6b4d2eda3a55fa668fb32ac52cdf030d368af01c7ab32dbeb2743162c7465",
+        "preCleanupSha256": "99b6071891d4508ff95883b7b4f4117884ee139b1e5192f1c370cd4188abfcfb",
+        "preview65Sha256": "92fdc0111c5026a4777c46b9fdedbe23264806f3c8534a193ca0f178f62cd6af",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/portraits/mistowl.webp",
+        "sha256": "31f17c6657f7ca718334bd0c68f15892bb61490e33bed426564d5af6e5abbbca",
+        "preview65Sha256": "42cd2f298af193ce50ee7c8bda639d8d693e0622e69351885557730543146655",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/skills/mistowl-attack.webp",
+        "sha256": "f14d8c22a295bf66d8eab2ab5eec9903ed1526bf301bf1a40cc817a1b8ba3bfe"
+      },
+      {
+        "path": "src/assets/skills/mistowl-guard.webp",
+        "sha256": "b1f1327ca3f1805c165e6a2ed0133ad61da57054469b5c99164345ea9560e994",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/mistowl-heavy.webp",
+        "sha256": "c4b1a72c86b4e6af3245cf722e65ff32790504fd522f257a4eee577d4e28373c"
+      },
+      {
+        "path": "src/assets/skills/mistowl-passive.webp",
+        "sha256": "a69c0157bc06306691bb869dbf2704141dfb34b37f0c47cc5bbf3348c41c6326",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/mistowl-skill.webp",
+        "sha256": "548386b0b5711d3c44add32feb548018954d1a4a211b3acdcd9dadbe6ad79de6"
+      },
+      {
+        "path": "src/assets/skills/mistowl-ward.webp",
+        "sha256": "7b643943c26b40b2f546b4456ace0da59c17d3fdf02b335cc4027910f7bdb5f8"
+      }
+    ],
+    "preview65Geometry": {
+      "alpha_bbox": [
+        97,
+        12,
+        503,
+        424
+      ],
+      "contact": 0.288,
+      "shield": [
+        0.412,
+        0.375
+      ]
+    }
+  },
+  "sunjackal": {
+    "sprite": "src/assets/sprites/sunjackal.webp",
+    "alpha_bbox": [
+      109,
+      85,
+      491,
+      424
+    ],
+    "contact": 0.2816666666666667,
+    "shield": [
+      0.4421,
+      0.3758
+    ],
+    "files": [
+      {
+        "path": "src/assets/sprites/sunjackal.webp",
+        "sha256": "867c064541ce7bcfa6f9754086d599313911325256cc45885f46418b3132d428",
+        "preCleanupSha256": "21e38380b1c2ce0e410f96fc01493bbdf7a45d48aac7f253f33c84497e627fad",
+        "preview65Sha256": "349d14e6089160d5e63f6a81772929cba507ce6d1cdad28461a304542b43995a",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/portraits/sunjackal.webp",
+        "sha256": "a8ccf8604de8e9c3221a4f471d2014e89d7f05c28ba69f43f9f2375236c5a0cd",
+        "preview65Sha256": "f55e1e41079e2687180098880441d1086b6b41f8f3262b106b8d5af6231fa37b",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/skills/sunjackal-attack.webp",
+        "sha256": "97cf060c9c5ee399173833da569da7c112e8a8066a0af0ac9f35a6db8178818d"
+      },
+      {
+        "path": "src/assets/skills/sunjackal-guard.webp",
+        "sha256": "dee4e14558bb226924544a124822ed6f082510cf561f351684df91d1576fe5c7",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/sunjackal-heavy.webp",
+        "sha256": "a5bc5f3f54328c323fe2f878f1d9de2826a867936e865a5197c2d3f5da8e3d53"
+      },
+      {
+        "path": "src/assets/skills/sunjackal-passive.webp",
+        "sha256": "a2cc4f4d178954f732c6cc3f49aa7c69d6eaa42bb37095217331da9088136e6f",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/sunjackal-skill.webp",
+        "sha256": "ecd476b105655a8a9cb21c7bdf54d0e68a1895bf80abb947d821b3ac203ebcd5"
+      },
+      {
+        "path": "src/assets/skills/sunjackal-ward.webp",
+        "sha256": "f812d41d4c036daad69697f0b212afa7cbfffe64788c6dc7f9b54fe99944ff1a"
+      }
+    ],
+    "preview65Geometry": {
+      "alpha_bbox": [
+        107,
+        12,
+        492,
+        424
+      ],
+      "contact": 0.285,
+      "shield": [
+        0.442,
+        0.363
+      ]
+    }
+  },
+  "reedserpent": {
+    "sprite": "src/assets/sprites/reedserpent.webp",
+    "alpha_bbox": [
+      30,
+      68,
+      569,
+      424
+    ],
+    "contact": 0.3933333333333333,
+    "shield": [
+      0.4827,
+      0.39
+    ],
+    "files": [
+      {
+        "path": "src/assets/sprites/reedserpent.webp",
+        "sha256": "c2753e98c25c3c014dda6d6e4331e76892ca6296a32ac4ffc6f61b915e98d3cf",
+        "preCleanupSha256": "cc21e70d0f82ce245e191f0d97d0b162b8d7de21e4b939edb858f714a610d12b",
+        "preview65Sha256": "eb6ccb5e03189a9c02d7e17f8ec7a99089f801b1830b0b633d3da9e7d61b842c",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/portraits/reedserpent.webp",
+        "sha256": "dd2320efe20d62d8bd45fa7064d9e784f319ce7fc0f1c16e407a131a9fa895b7",
+        "preview65Sha256": "c7ea747c4b369fadbdd053f163ee8dffea80bef578c10092cb8337bfebb1cbd4",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/skills/reedserpent-attack.webp",
+        "sha256": "22f2d9e49e124cb370d24c7ee29d7a3778305cc0e98cbeec093ec303dadb2393"
+      },
+      {
+        "path": "src/assets/skills/reedserpent-guard.webp",
+        "sha256": "1ae7a30ade8ff0a87318a935d3c10ba9968fc3d541ea0b6a76df4ffef3b78c37",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/reedserpent-heavy.webp",
+        "sha256": "c927453b7f9a1b74bece16ffb3fe189746be191f93f709f5defeeb87192572bb"
+      },
+      {
+        "path": "src/assets/skills/reedserpent-passive.webp",
+        "sha256": "32a145cc938e496d9862173a54da5866eeb7c234b540ac64c011978d4ef5d191",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/reedserpent-skill.webp",
+        "sha256": "1b0b3f7b226f3e3c4bacd5432ebb4fa08c3c0788b7c62a6d22395f928dbc2980"
+      },
+      {
+        "path": "src/assets/skills/reedserpent-ward.webp",
+        "sha256": "eee29791d172e6db2508ecd8e108a9b979954d394afe286cb595b93bf5ab6f3f"
+      }
+    ],
+    "preview65Geometry": {
+      "alpha_bbox": [
+        106,
+        12,
+        493,
+        424
+      ],
+      "contact": 0.275,
+      "shield": [
+        0.422,
+        0.383
+      ]
+    }
+  },
+  "mossstag": {
+    "sprite": "src/assets/sprites/mossstag.webp",
+    "alpha_bbox": [
+      134,
+      31,
+      465,
+      424
+    ],
+    "contact": 0.24,
+    "shield": [
+      0.441,
+      0.4208
+    ],
+    "files": [
+      {
+        "path": "src/assets/sprites/mossstag.webp",
+        "sha256": "f5e3896abfeac33713679ab052ce76703810ba9156167148c5272164a6e8f59a",
+        "preCleanupSha256": "a7c68074ecfa5030a329ba5396e8e7ce381f7f0c5a998978f9ab54922e523ca6",
+        "preview65Sha256": "fbbf2b3e7df2eff4db5ed22b2d2746b29488fcc760fdfb3d52acf6c133819d45",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/portraits/mossstag.webp",
+        "sha256": "8ec918d9b8ec279ede43606980d3dfb921715382fd6ee231afd26839110ed836",
+        "preview65Sha256": "97c86a593a0ea739ec5ce59d41f2128c8d2132b40fda8baef78539f3566311df",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/skills/mossstag-attack.webp",
+        "sha256": "619c581b45a09163e052358ef66b5e57a1689092876e216f0253bf4bc120b412"
+      },
+      {
+        "path": "src/assets/skills/mossstag-guard.webp",
+        "sha256": "ccc52532c8d11236681bc2d68099cb6fcad29985290fd58f94b31e192e1f305d",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/mossstag-heavy.webp",
+        "sha256": "0a5f9889dfd54c6d6c7c21b4540b226d98c95063c1957a772c94adb48b81603c"
+      },
+      {
+        "path": "src/assets/skills/mossstag-passive.webp",
+        "sha256": "8caf8f3383e627392a9669c120c863817a2b5db72dc43acffca566c67cdc02ba",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/mossstag-skill.webp",
+        "sha256": "1b06101fb13e50d70ce1dd88ddcac1139f70c957a28c3cb1bd915722a3408a99"
+      },
+      {
+        "path": "src/assets/skills/mossstag-ward.webp",
+        "sha256": "32187598204cb91183997a44ecb0fce6525a6f1b41b2ef82db5165f2fcd910f2"
+      }
+    ],
+    "preview65Geometry": {
+      "alpha_bbox": [
+        85,
+        12,
+        515,
+        424
+      ],
+      "contact": 0.308,
+      "shield": [
+        0.424,
+        0.376
+      ]
+    }
+  },
+  "stormlynx": {
+    "sprite": "src/assets/sprites/stormlynx.webp",
+    "alpha_bbox": [
+      97,
+      27,
+      525,
+      425
+    ],
+    "contact": 0.27666666666666667,
+    "shield": [
+      0.515,
+      0.33
+    ],
+    "files": [
+      {
+        "path": "src/assets/sprites/stormlynx.webp",
+        "sha256": "0743fa143686548d6c3b5b96d11a3ccd4bcde5a332518b36053ee9a4592bc01f"
+      },
+      {
+        "path": "src/assets/portraits/stormlynx.webp",
+        "sha256": "fe9c3c9b64478ee226558490c0cba64526e068300f77d2d727cfb74e1c049a93"
+      },
+      {
+        "path": "src/assets/skills/stormlynx-attack.webp",
+        "sha256": "be694349d9bbbb71a41fa860a943bc9bd296eb8cd3213a22c9c489e9f5b31f8f"
+      },
+      {
+        "path": "src/assets/skills/stormlynx-guard.webp",
+        "sha256": "01c003fbd0094f7018329a26bb59e6234aeb5b93945a917559d58199b6b91d88",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/stormlynx-heavy.webp",
+        "sha256": "222b0b87058813d7d20e20144099d5e21af30e0c3de093dafc19704f9064b9ad"
+      },
+      {
+        "path": "src/assets/skills/stormlynx-passive.webp",
+        "sha256": "f11c648dcddd5d271b12bc0bca8c7de1fddbf0167c81cbf5873d10013c1e1858",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/stormlynx-skill.webp",
+        "sha256": "48602709f3219e917e72fbf320dbd68e02217cbfec0d9a1cee0603f6eaacb124"
+      },
+      {
+        "path": "src/assets/skills/stormlynx-ward.webp",
+        "sha256": "683b71b798cd98c0f2966f372e61a4d3381057c3edf10917151af66a4fba0f4a"
+      }
+    ]
+  },
+  "frostgolem": {
+    "sprite": "src/assets/sprites/frostgolem.webp",
+    "alpha_bbox": [
+      112,
+      40,
+      489,
+      424
+    ],
+    "contact": 0.26666666666666666,
+    "shield": [
+      0.432,
+      0.4133
+    ],
+    "files": [
+      {
+        "path": "src/assets/sprites/frostgolem.webp",
+        "sha256": "bf4fca588daa10a11c1b4185829cc07090015a3d449caf86a421b225eecdc2e0",
+        "preCleanupSha256": "a57e963753aa1272d256d20df682d6dc308be6bef380158122e1d8c1e4d19735",
+        "preview65Sha256": "20417af085797d603334cb49d7658781daa2ede4fbafaf51146793930329e368",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/portraits/frostgolem.webp",
+        "sha256": "3a0cdbdba8833814db311d94fda8bbcb0d4f083123453577da47fc4e30a481c6",
+        "preview65Sha256": "096471d1c774880a5765baf5d3d277247b2dc67621f11bda89a2db777225f3f7",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/skills/frostgolem-attack.webp",
+        "sha256": "4d36f159c111162405d98f4990f186aa68100ddc0490641108548f1ed82e0905"
+      },
+      {
+        "path": "src/assets/skills/frostgolem-guard.webp",
+        "sha256": "6c3069132a1adb57fe88c6b5be705736675931929301dae83f02456a9573afc4",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/frostgolem-heavy.webp",
+        "sha256": "67ecfc4df1885429eec97f66dbaa3130b123095fb4a9f1bf99f05cc0209d2d96"
+      },
+      {
+        "path": "src/assets/skills/frostgolem-passive.webp",
+        "sha256": "d7beecfd1bf447cc039818ced3caf793a96febd3b5952bf78f5c2607a6d16840",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/frostgolem-skill.webp",
+        "sha256": "84d91865f9a0310be13c610148f10c0254bef9bca5f52c3ba5e74171e671cfed"
+      },
+      {
+        "path": "src/assets/skills/frostgolem-ward.webp",
+        "sha256": "7d6e8827cc8f80e8f1e1c954db574bb1fe809c73c99d8ba1d3560d4768b248c8"
+      }
+    ],
+    "preview65Geometry": {
+      "alpha_bbox": [
+        78,
+        12,
+        521,
+        424
+      ],
+      "contact": 0.325,
+      "shield": [
+        0.427,
+        0.37
+      ]
+    }
+  },
+  "ashowl": {
+    "sprite": "src/assets/sprites/ashowl.webp",
+    "alpha_bbox": [
+      30,
+      70,
+      569,
+      424
+    ],
+    "contact": 0.3883333333333333,
+    "shield": [
+      0.4893,
+      0.3883
+    ],
+    "files": [
+      {
+        "path": "src/assets/sprites/ashowl.webp",
+        "sha256": "fe2601b1befe7a0bd1041d5a06341c0ed08824b9ea408c12dc0bb32b02760f5d",
+        "preCleanupSha256": "f04312e21f65f65bc36ab060ef83c23a3add420063ba7d1ea6a79d0ed00872da",
+        "preview65Sha256": "d3d4e8f5ad77523ee91730f34694ad1bb0ad3236b7661290e562b64d019a1706",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/portraits/ashowl.webp",
+        "sha256": "e62c33c4b78aaaf0c403a0925b8f7c2400485d9f859302680219868e7185033a",
+        "preview65Sha256": "b2fadbcafd83dd2e0bfc16fb99873c2d11d77f0ab4226dc5362b58ebafbf7d8e",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/skills/ashowl-attack.webp",
+        "sha256": "be176d1cd1a2f8fabc3c4654e61c16a1edc4b6c6d3a2e2d77001cd7a356749a8"
+      },
+      {
+        "path": "src/assets/skills/ashowl-guard.webp",
+        "sha256": "aec2cc2e9c7057dbe7927e4496ef1ebf52756c10fcf33afdf8a572cc2ae75b6f",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/ashowl-heavy.webp",
+        "sha256": "151ee0a173c832d4763f1af95935cb44953a7aae3d7124954292e88e3d9ba96d"
+      },
+      {
+        "path": "src/assets/skills/ashowl-passive.webp",
+        "sha256": "d63bdf2556d5677a0844ec0d4e3f5fc1e0420142ae251cabcc738aa5ff600c66",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/ashowl-skill.webp",
+        "sha256": "2217b27f3b07c893af9cba5ced0e21a86147d4e1c490cc3b11c8a97a588872da"
+      },
+      {
+        "path": "src/assets/skills/ashowl-ward.webp",
+        "sha256": "b97746d63b22d24ee6478b1b6ff9490b937a2070692e92d589f4932ed6bd7394"
+      }
+    ],
+    "preview65Geometry": {
+      "alpha_bbox": [
+        104,
+        12,
+        495,
+        424
+      ],
+      "contact": 0.275,
+      "shield": [
+        0.425,
+        0.372
+      ]
+    }
+  },
+  "runelynx": {
+    "sprite": "src/assets/sprites/runelynx.webp",
+    "alpha_bbox": [
+      112,
+      69,
+      488,
+      424
+    ],
+    "contact": 0.24833333333333332,
+    "shield": [
+      0.4498,
+      0.3892
+    ],
+    "files": [
+      {
+        "path": "src/assets/sprites/runelynx.webp",
+        "sha256": "acdf1be89678264eda1c7d22a49936cab97695625ab33431594a4fec5c373b37",
+        "preCleanupSha256": "709423a2da80b8e5f66ef670b73352f35ba6fad21f4828990823de093ea0431b",
+        "preview65Sha256": "b4a3e0e486c0a19f18080346bc8fae9bddbaf586abb729c5d66d7697f71c6dc8",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/portraits/runelynx.webp",
+        "sha256": "a01ef9e9f23786fedb1f1ba199215daf948bf6a24480740ac731727d7964a3ea",
+        "preview65Sha256": "779c44e5240a98e2c803ee996500e233463de3955d84a49d5e11e0bf7fe56226",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/skills/runelynx-attack.webp",
+        "sha256": "249495c530707aca2ad61f8d4fb579d56ea5cca068b4ff5ab09014f5e74df8d4"
+      },
+      {
+        "path": "src/assets/skills/runelynx-guard.webp",
+        "sha256": "057811bfb2881d0d7ce7d2691da90224945eb9e18daf384001cfa44f53894f7c",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/runelynx-heavy.webp",
+        "sha256": "8b883e9acf75f0e710d7e1e2fa886d76ef00f5a1b877106f7e8fbec0ff7fc77d"
+      },
+      {
+        "path": "src/assets/skills/runelynx-passive.webp",
+        "sha256": "e854ec412e6a383a0681f3bd5faf9949894eb5a4ab3ff77f05d33883aead1389",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/runelynx-skill.webp",
+        "sha256": "356b1b61bd93f378d648cf83893c10fda2c29214f2bf59ea598720dd52225268"
+      },
+      {
+        "path": "src/assets/skills/runelynx-ward.webp",
+        "sha256": "fa03aa71dd9f9a7a8b80ce0c21e98f9f1f4aa8dfa3dd48e3f9a5eff4c955ea04"
+      }
+    ],
+    "preview65Geometry": {
+      "alpha_bbox": [
+        108,
+        12,
+        491,
+        424
+      ],
+      "contact": 0.278,
+      "shield": [
+        0.433,
+        0.346
+      ]
+    }
+  },
+  "auroraowl": {
+    "sprite": "src/assets/sprites/auroraowl.webp",
+    "alpha_bbox": [
+      23,
+      60,
+      577,
+      424
+    ],
+    "contact": 0.4,
+    "shield": [
+      0.4958,
+      0.3967
+    ],
+    "files": [
+      {
+        "path": "src/assets/sprites/auroraowl.webp",
+        "sha256": "75069f3f5178838c5dda5e4b344367f75a18782b1c7e8b32eec9e859ed7989e4",
+        "preCleanupSha256": "eec9ea0c7f0db992cd245742bd087121364854dee4bb70fb2972da240eef34d4",
+        "preview65Sha256": "7a11f15d993d5d9c29b6c1123c20b676b654d4926e03524d6bfa701d7d7e2a48",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/portraits/auroraowl.webp",
+        "sha256": "6aef26dd2a51c360c365fdafce086a94e16039aac901f57306da6650da7fba58",
+        "preview65Sha256": "e4a1bf4d596279427d7aa14549b1fe0a7bbef0f150ea967027b165641d33bbc8",
+        "remaster": "PREVIEW66"
+      },
+      {
+        "path": "src/assets/skills/auroraowl-attack.webp",
+        "sha256": "8c79964e751f9033d1d52897efb5cda793c8d87b1f27b2543d486cb8d8498851"
+      },
+      {
+        "path": "src/assets/skills/auroraowl-guard.webp",
+        "sha256": "d008816b3a23da0aef6653433336b896827f1bbdbacda69d23fcf72ded4ed171",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/auroraowl-heavy.webp",
+        "sha256": "315d9c078371328e236cca1a3582433d92d8b993932f3d30aa1aa97d9ea8c083"
+      },
+      {
+        "path": "src/assets/skills/auroraowl-passive.webp",
+        "sha256": "9887826027759f0caf7fc2b97c8c26ec57542ef8134a47af17b64f752bcf2ee8",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/skills/auroraowl-skill.webp",
+        "sha256": "2ae288a5c2f38f1a9cfadfb3d125c63993846baa5281ed3e458233cffdce596f"
+      },
+      {
+        "path": "src/assets/skills/auroraowl-ward.webp",
+        "sha256": "a758d15553f4a855aeab542e65b926b7c2b4ac89b18d02a7f54996426bb29e47"
+      }
+    ],
+    "preview65Geometry": {
+      "alpha_bbox": [
+        78,
+        12,
+        521,
+        424
+      ],
+      "contact": 0.333,
+      "shield": [
+        0.463,
+        0.372
+      ]
+    }
+  },
+  "solaris": {
+    "sprite": "src/assets/trials/solaris.webp",
+    "alpha_bbox": [
+      100,
+      12,
+      499,
+      424
+    ],
+    "contact": 0.285,
+    "shield": [
+      0.444,
+      0.362
+    ],
+    "files": [
+      {
+        "path": "src/assets/trials/solaris.webp",
+        "sha256": "d6f504a6a2264586005d02bbf86221c7ba9796560b3fd1eed8353c8b49db43c5",
+        "preCleanupSha256": "f18aa2b1442c684de7e5fbe3ed63c3367b86934fb05d6b8de2ea0d32c2fe99c2"
+      },
+      {
+        "path": "src/assets/trial-portraits/solaris.webp",
+        "sha256": "af4bc794a7ff02633bfdc2415b3ee6391bcec6402dc1c8771da786cf5154bc83"
+      },
+      {
+        "path": "src/assets/trial-skills/elite-grove-heavy.webp",
+        "sha256": "f31667734b171c882c1e7a4c59c8d427ff03b9ae8f9fa7555a785b226ffd1de6"
+      },
+      {
+        "path": "src/assets/trial-skills/elite-grove-passive.webp",
+        "sha256": "0bf452b74ea88366820f0a253a641b871cc4ffc51d6efe79e7c62216323c5477",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/trial-skills/elite-grove-skill.webp",
+        "sha256": "b6f20ae25e3f854317f8ec722e9165f58126087fd354cd8d14b9f33bd32430c3"
+      },
+      {
+        "path": "src/assets/trial-skills/elite-grove-ward.webp",
+        "sha256": "a672dc64bec7de06edf59709e97a001cbe640ceb04d4a1a3908c9d1221bf40b4"
+      }
+    ]
+  },
+  "cryoguard": {
+    "sprite": "src/assets/trials/cryoguard.webp",
+    "alpha_bbox": [
+      93,
+      12,
+      507,
+      424
+    ],
+    "contact": 0.298,
+    "shield": [
+      0.412,
+      0.37
+    ],
+    "files": [
+      {
+        "path": "src/assets/trials/cryoguard.webp",
+        "sha256": "8418a7a99c54245a3c9b495f3262a3432cd5ce095be36737c81c6b8667a09843",
+        "preCleanupSha256": "7954d0da8c80461279aac995310ff6d9fcad05fe9598d8902a878b3475cfba4d"
+      },
+      {
+        "path": "src/assets/trial-portraits/cryoguard.webp",
+        "sha256": "ed8f12f7169f4f0714a3eb8784b12ba5478785e63bbfa33f23f884a68a23ab6d"
+      },
+      {
+        "path": "src/assets/trial-skills/elite-ridge-heavy.webp",
+        "sha256": "2dbf5e6cb2a9589bd942f4b4799ed2254c9ac3b4a4786d9713d574281b9fb403"
+      },
+      {
+        "path": "src/assets/trial-skills/elite-ridge-passive.webp",
+        "sha256": "de15a768160c5283d2e67c1492b4db1ce72b9a60014a6c09495fe9de2087893a",
+        "archivedIn": "CARD_GAMEv2_V0.9.0_PREVIEW64.zip"
+      },
+      {
+        "path": "src/assets/trial-skills/elite-ridge-skill.webp",
+        "sha256": "03e98f0202410ad43518485d413cab61e71da43f05c0d22ab0cb52764c11ffca"
+      },
+      {
+        "path": "src/assets/trial-skills/elite-ridge-ward.webp",
+        "sha256": "9aff12bf7db0c2453f97423feeeb1973d6166af48420622531a640f0b73f4796"
+      }
+    ]
+  }
+}

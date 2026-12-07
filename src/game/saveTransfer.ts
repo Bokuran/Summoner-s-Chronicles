@@ -16,6 +16,8 @@ export function replaceSave(storage: StoragePort, raw: string, current: Snapshot
         const prior = current ? exportSnapshot(current) : SAVE_READ_KEYS.map(k => storage.getItem(k)).find(v => v !== null);
         if (prior != null)
             storage.setItem(IMPORT_BACKUP_KEY, prior);
+        if (JSON.parse(raw.replace(/^\uFEFF/, '')).progressionRules !== 1 && storage.getItem(SAVE_KEY + '.pre-preview75-import') === null)
+            storage.setItem(SAVE_KEY + '.pre-preview75-import', raw);
         storage.setItem(SAVE_KEY, incoming);
         return true;
     }

@@ -299,10 +299,10 @@
 .battle-screen .duo-fighter-label{display:block;text-align:center;color:#d9c99d;font-size:10px;line-height:1.25;}
 .battle-screen .fighter[data-selected='true'] .fighter-vital .meter{border-color:#ffe1a5;box-shadow:0 0 0 1px #e6c077,0 0 9px #dfbc7b69;}
 .battle-screen .reserve-grid[data-duo='true']{grid-template-columns:repeat(2,minmax(0,1fr));}
-.battle-screen .duo-confirm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;position:relative;}
-.battle-screen .duo-confirm small{font-size:11px;color:var(--ui-copy);}
-.battle-screen .duo-confirm button{min-width:120px;}
-@media(max-width:700px){.battle-screen .duo-arena{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-inline:0;}.battle-screen .duo-arena .art-stage>.fighter-vital{width:min(90%,150px);}.battle-screen .duo-confirm{flex-wrap:wrap;}.battle-screen .duo-fighter-label{font-size:9px;}}
+
+
+
+@media(max-width:700px){.battle-screen .duo-arena{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-inline:0;}.battle-screen .duo-arena .art-stage>.fighter-vital{width:min(90%,150px);}.battle-screen .duo-fighter-label{font-size:9px;}}
 
 .battle-screen .battle-passives[data-duo='true']{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;}
 .battle-screen .battle-passives[data-duo='true'] .battle-passive{width:100%;}

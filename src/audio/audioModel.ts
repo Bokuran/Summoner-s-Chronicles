@@ -1,4 +1,4 @@
-import { cityNpcs, isCity, type Point, type Zone } from '../game/world.ts';
+import { cityNpcs, isCity, isFrontier, type Point, type Zone } from '../game/world.ts';
 import { NATURE_ROADS } from '../components/worldDetail.ts';
 import { unionRoadCoverage } from '../components/roadSurface.ts';
 export const AUDIO_KEY = 'card-game-v2.audio-v1';
@@ -43,7 +43,7 @@ export type WorldSound = {
     cloud: number;
     paused: boolean;
 };
-export function footSurface(zone: Zone, p: Point): Surface { return zone === 'clearing' || zone === 'forest' ? (unionRoadCoverage(p.x, p.z, NATURE_ROADS[zone]) > .5 ? 'dirt' : 'grass') : 'stone'; }
+export function footSurface(zone: Zone, p: Point): Surface { return zone === 'clearing' || zone === 'forest' || isFrontier(zone) ? (unionRoadCoverage(p.x, p.z, NATURE_ROADS[zone]) > .5 ? 'dirt' : 'grass') : 'stone'; }
 export function advanceFootstep(remainder: number, distance: number, paused: boolean) {
     if (paused || !Number.isFinite(distance) || distance <= 0)
         return { remainder: 0, step: false };
@@ -51,7 +51,7 @@ export function advanceFootstep(remainder: number, distance: number, paused: boo
     return { remainder: total >= 1.6 ? total - 1.6 : total, step: total >= 1.6 };
 }
 export function ambientProfile(s: WorldSound) {
-    const city = isCity(s.zone), nature = s.zone === 'clearing' || s.zone === 'forest' || s.zone === 'valley', outside = city || nature;
+    const city = isCity(s.zone), nature = s.zone === 'clearing' || s.zone === 'forest' || s.zone === 'valley' || isFrontier(s.zone), outside = city || nature;
     const night = s.hour < 5 || s.hour >= 20;
     const rain = outside ? clamp(s.rain) : 0;
     const near = (role: string) => { const n = cityNpcs(s.zone).find(n => n.id === role); return n ? Math.pow(clamp(1 - Math.hypot(s.point.x - n.x, s.point.z - n.z) / 12), 2) : 0; };

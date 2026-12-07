@@ -7,6 +7,18 @@ type MoveFx = readonly [FxMotif, Delivery];
 type BeastFx = {light:string;glow:string;attack:FxMotif;skill:MoveFx;heavy:MoveFx;ward:MoveFx};
 
 export const BEAST_BATTLE_FX:Readonly<Record<BeastId,BeastFx>>={
+ reedserpent:{light:'#c2fcff',glow:'#237eaf',attack:'feather',skill:['wave','projectile'],heavy:['feather','target'],ward:['leaf','aura']},
+ ashowl:{light:'#ffdac1',glow:'#a84e37',attack:'feather',skill:['flame','projectile'],heavy:['feather','target'],ward:['flame','aura']},
+ auroraowl:{light:'#bfffe8',glow:'#4eac92',attack:'feather',skill:['wind','projectile'],heavy:['feather','target'],ward:['wind','aura']},
+ mistowl:{light:'#d7fff1',glow:'#519b9d',attack:'feather',skill:['wind','projectile'],heavy:['feather','target'],ward:['wind','aura']},
+ sunjackal:{light:'#fff0a1',glow:'#d99742',attack:'claw',skill:['flame','contact'],heavy:['fang','contact'],ward:['sun','aura']},
+ stormlynx:{light:'#e6dcff',glow:'#7255df',attack:'claw',skill:['bolt','contact'],heavy:['bolt','contact'],ward:['bolt','aura']},
+ runelynx:{light:'#eddfb6',glow:'#9c7951',attack:'claw',skill:['rune','contact'],heavy:['stone','contact'],ward:['rune','aura']},
+ amberlynx:{light:'#ffe3a2',glow:'#ed8629',attack:'claw',skill:['flame','contact'],heavy:['fang','contact'],ward:['sun','aura']},
+ mossstag:{light:'#d1ffa9',glow:'#43935a',attack:'stone',skill:['vine','contact'],heavy:['stone','target'],ward:['leaf','aura']},
+ frostgolem:{light:'#d0f0ff',glow:'#4a9bd2',attack:'stone',skill:['ice','contact'],heavy:['ice','target'],ward:['crystal','aura']},
+ stargolem:{light:'#e5ceff',glow:'#7865db',attack:'stone',skill:['crystal','contact'],heavy:['stone','target'],ward:['crystal','aura']},
+ dawnstag:{light:'#fff2bd',glow:'#42bfa8',attack:'horn',skill:['sun','projectile'],heavy:['vine','target'],ward:['sun','aura']},
  veilram:{light:'#dbefa8',glow:'#567e58',attack:'horn',skill:['vine','contact'],heavy:['leaf','target'],ward:['vine','aura']},
  glintnewt:{light:'#a1ffef',glow:'#3582a3',attack:'wave',skill:['crystal','projectile'],heavy:['wave','beam'],ward:['wave','projectile']},
  chimeowl:{light:'#f7caff',glow:'#8464b8',attack:'feather',skill:['bolt','beam'],heavy:['rune','target'],ward:['bolt','aura']},
@@ -41,6 +53,9 @@ export const BEAST_BATTLE_FX:Readonly<Record<BeastId,BeastFx>>={
 };
 
 const TRIAL_BATTLE_FX:Readonly<Record<string,BeastFx>>={
+ 'elite-grove':{light:'#fff0a1',glow:'#d99742',attack:'claw',skill:['bolt','contact'],heavy:['bolt','contact'],ward:['bolt','aura']},
+ 'elite-ridge':{light:'#d0f0ff',glow:'#4a9bd2',attack:'stone',skill:['ice','contact'],heavy:['ice','target'],ward:['crystal','aura']},
+ 'star-crown':{light:'#ffe4b2',glow:'#7364e4',attack:'rune',skill:['void','target'],heavy:['crystal','target'],ward:['sun','aura']},
  'echo-cordis':{light:'#ffe3a2',glow:'#b67845',attack:'crystal',skill:['rune','beam'],heavy:['wind','target'],ward:['crystal','aura']},
  'echo-noctyl':{light:'#e6c9ff',glow:'#7958c2',attack:'void',skill:['ice','projectile'],heavy:['void','beam'],ward:['rune','aura']},
 };

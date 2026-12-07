@@ -1,7 +1,9 @@
+import type { AchievementId } from './achievements.ts';
 import type { Summoner } from './summoner.ts';
 import type { Exploration } from './exploration.ts';
 import type { HuntLedger } from './loot.ts';
 import type { QuestLedger } from './quests.ts';
+import type { Wallet } from './wallet.ts';
 import type { Economy } from './economy.ts';
 import type { Equipment, GearId, GearUpgrades } from './equipment.ts';
 import type { Point, Zone } from './world.ts';
@@ -52,9 +54,21 @@ export const VALLEY_RESOURCES = [
     { id: 'valley-ore-south', kind: 'veinOre', name: 'Синяя осыпь', x: 5, z: 13, amount: 2 },
     { id: 'valley-ore-east', kind: 'veinOre', name: 'Жила под скалой', x: 19, z: -4, amount: 2 },
 ] as const;
-export const ALL_RESOURCES = [...RESOURCES, ...FOREST_RESOURCES, ...RARE_FOREST_RESOURCES, ...VALLEY_RESOURCES] as const;
+export const GROVE_RESOURCES = [
+    { id: 'grove-herb', kind: 'herb', name: 'Золотая лунная трава', x: -14, z: -5, amount: 4 },
+    { id: 'grove-wood', kind: 'wood', name: 'Ветви златолесья', x: -10, z: 13, amount: 5 },
+    { id: 'grove-reed', kind: 'echoReed', name: 'Тростник у древней арки', x: 7, z: -15, amount: 3 },
+    { id: 'grove-rune', kind: 'rune', name: 'Осколки солнечного алтаря', x: 17, z: 5, amount: 3 },
+] as const;
+export const RIDGE_RESOURCES = [
+    { id: 'ridge-prism', kind: 'prismChip', name: 'Сумеречная призма', x: -15, z: -4, amount: 3 },
+    { id: 'ridge-ore', kind: 'veinOre', name: 'Глубокая синяя жила', x: 8, z: 9, amount: 4 },
+    { id: 'ridge-silver', kind: 'silver', name: 'Серебряная осыпь', x: -5, z: -12, amount: 3 },
+    { id: 'ridge-rune', kind: 'rune', name: 'Осколки звёздной печати', x: 20, z: -4, amount: 3 },
+] as const;
+export const ALL_RESOURCES = [...RESOURCES, ...FOREST_RESOURCES, ...RARE_FOREST_RESOURCES, ...VALLEY_RESOURCES, ...GROVE_RESOURCES, ...RIDGE_RESOURCES] as const;
 export type Resource = typeof ALL_RESOURCES[number];
-export const resourcesFor = (zone: Zone): readonly Resource[] => zone === 'forest' ? [...FOREST_RESOURCES, ...RARE_FOREST_RESOURCES] : zone === 'clearing' ? RESOURCES : zone === 'valley' ? VALLEY_RESOURCES : [];
+export const resourcesFor = (zone: Zone): readonly Resource[] => zone === 'forest' ? [...FOREST_RESOURCES, ...RARE_FOREST_RESOURCES] : zone === 'clearing' ? RESOURCES : zone === 'valley' ? VALLEY_RESOURCES : zone === 'grove' ? GROVE_RESOURCES : zone === 'ridge' ? RIDGE_RESOURCES : [];
 export const gatheredInZone = (zone: Zone, gathered: readonly string[]) => resourcesFor(zone).filter(r => gathered.includes(r.id)).length;
 export const GATHER_RANGE = 2.15;
 export type Bag = {
@@ -62,8 +76,10 @@ export type Bag = {
     gathered: string[];
     rewarded: string[];
     crafted: GearId[];
+    salvaged?: GearUpgrades;
     equipment: Equipment;
     economy?: Economy;
+    wallet?: Wallet;
     quests?: QuestLedger;
     storyStep?: number;
     npcTips?: string[];
@@ -72,6 +88,7 @@ export type Bag = {
     gearUpgrades?: GearUpgrades;
     exploration?: Exploration;
     summoner?: Summoner;
+    achievementTitle?: AchievementId;
 };
 export function emptyBag(): Bag { return { items: {}, gathered: [], rewarded: [], crafted: [], equipment: {} }; }
 export function nearestResource(pos: Point, gathered: readonly string[], zone: Zone = 'clearing'): Resource | null {

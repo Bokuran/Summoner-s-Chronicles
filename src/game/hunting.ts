@@ -1,6 +1,6 @@
 import type { Battle, EnemyId } from './battle.ts';
 import { NOCTYL_TRIAL_ID, isEchoTower, type EchoZone } from './echoTower.ts';
-import { encountersFor, floorNumber, freePoint, movePlayer, INTERACT_RANGE, type Encounter, type Point, type Zone } from './world.ts';
+import { encountersFor, isFrontier, floorNumber, freePoint, movePlayer, INTERACT_RANGE, type Encounter, type Point, type Zone, type FrontierZone } from './world.ts';
 // One independent card roll per completed encounter. Rates are deliberately separate from XP/gold.
 export const HUNT_RULES: Readonly<Record<string, {
     chance: number;
@@ -12,18 +12,21 @@ export const HUNT_RULES: Readonly<Record<string, {
 };
 export const captureChance = (rarity: string) => HUNT_RULES[rarity]?.chance ?? 0;
 export const respawnSeconds = (rarity: string) => HUNT_RULES[rarity]?.seconds ?? 60;
-export type RespawnKey = typeof NOCTYL_TRIAL_ID | Encounter['id'] | `${EchoZone}:${Encounter['id']}`;
+export const STAR_BOSS_ID = 'star-crown' as const;
+export const isRoamingTrial = (id: string): id is typeof NOCTYL_TRIAL_ID | typeof STAR_BOSS_ID => id === NOCTYL_TRIAL_ID || id === STAR_BOSS_ID;
+export type RespawnKey = typeof STAR_BOSS_ID | typeof NOCTYL_TRIAL_ID | Encounter['id'] | `${EchoZone | FrontierZone}:${Encounter['id']}`;
 export type Respawns = Partial<Record<RespawnKey, number>>;
-export const respawnKey = (id: Encounter['id'], zone?: Zone): RespawnKey => zone && isEchoTower(zone) ? `${zone}:${id}` : id;
+export const respawnKey = (id: Encounter['id'], zone?: Zone): RespawnKey => zone && (isEchoTower(zone) || isFrontier(zone)) ? `${zone}:${id}` : id;
 const remainingForKey = (timers: Respawns, key: RespawnKey, now: number) => Math.max(0, Math.ceil(((timers[key] ?? 0) - now) / 1000));
 const scheduleKey = (timers: Respawns, key: RespawnKey, rarity: string, now: number): Respawns => ({ ...timers, [key]: Math.floor(now) + respawnSeconds(rarity) * 1000 });
+export const starBossRespawnRemaining = (timers: Respawns, now: number) => remainingForKey(timers, STAR_BOSS_ID, now);
 export const noctylRespawnRemaining = (timers: Respawns, now: number) => remainingForKey(timers, NOCTYL_TRIAL_ID, now);
 export const scheduleNoctylRespawn = (timers: Respawns, now: number): Respawns => scheduleKey(timers, NOCTYL_TRIAL_ID, 'Мифический', now);
 export type LiveEncounter = Omit<Encounter, 'x' | 'z' | 'name' | 'level' | 'color'> & Point & {
     name: string;
     level: number;
     color: string;
-    trial?: typeof NOCTYL_TRIAL_ID;
+    trial?: typeof NOCTYL_TRIAL_ID | typeof STAR_BOSS_ID;
 };
 export const respawnRemaining = (timers: Respawns, id: Encounter['id'], now: number, zone?: Zone) => remainingForKey(timers, respawnKey(id, zone), now);
 export const isSpawned = (timers: Respawns, id: Encounter['id'], now: number, zone?: Zone) => (timers[respawnKey(id, zone)] ?? 0) <= now;
@@ -55,7 +58,7 @@ export function patrolStep(state: Patrol, home: Point, zone: Zone, dt: number, r
         return state;
     if (state.wait > 0)
         return { ...state, wait: Math.max(0, state.wait - dt) };
-    const radius = floorNumber(zone) === 10 ? 2.4 : zone === 'clearing' || zone === 'forest' || zone === 'valley' ? 4.5 : 3;
+    const radius = floorNumber(zone) === 10 ? 2.4 : zone === 'clearing' || zone === 'forest' || (zone === 'valley' || isFrontier(zone)) ? 4.5 : 3;
     let goal = state.goal;
     const p = state.point;
     if (!goal) {
@@ -94,6 +97,8 @@ export function patrolStep(state: Patrol, home: Point, zone: Zone, dt: number, r
 export function victoryRespawns(timers: Respawns, battle: Battle, zone: Zone, now: number): Respawns {
     if (battle.status !== 'victory')
         return timers;
+    if (battle.enemy.trial === STAR_BOSS_ID)
+        return zone === 'star10' ? scheduleKey(timers, STAR_BOSS_ID, 'Мифический', now) : timers;
     if (battle.enemy.trial === NOCTYL_TRIAL_ID)
         return zone === 'echo10' ? scheduleNoctylRespawn(timers, now) : timers;
     if (battle.enemy.trial || !encountersFor(zone).some(e => e.id === battle.enemy.id))

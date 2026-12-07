@@ -1,0 +1,4468 @@
+{
+  "quartz": {
+    "card": "SC021",
+    "master": {
+      "name": "a_clean_transparent_background_png_style_game_spri.png",
+      "sha256": "b86eab35704a2b317db2615b3aefcf2ee809c1e6b78ee87965dc290a068685cc",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC021_quartz.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/quartz/idle.webp",
+        "sha256": "a8477977cf1168c6548843af3ebe1458fdd7526e72ee225f4547970c4d02647a",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          88,
+          103,
+          513,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 200391,
+        "bytes": 159142,
+        "reach": 0.31333333333333335
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/quartz/melee.webp",
+        "sha256": "3baeef3378275f6ff57651921843b601425f41f7e3954c33e28ddbb63b00341e",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          129,
+          581,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 199334,
+        "bytes": 159300,
+        "reach": 0.4
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/quartz/cast.webp",
+        "sha256": "c39b27395ee04a21a3bbfe6918ff2127bb2d12b51930a6c4c78759cf43b12da7",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          90,
+          30,
+          511,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 199475,
+        "bytes": 159148
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/quartz/hurt.webp",
+        "sha256": "6a2d57e83b15e60f0d477475bca0c6ab16fb3aec13ae05f9773343abcc3e3c1a",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          104,
+          42,
+          496,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 199831,
+        "bytes": 159118
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          86,
+          123
+        ],
+        [
+          157,
+          137
+        ],
+        [
+          108,
+          198
+        ],
+        [
+          201,
+          198
+        ],
+        [
+          122,
+          130
+        ],
+        [
+          212,
+          137
+        ]
+      ],
+      "melee": [
+        [
+          72,
+          166
+        ],
+        [
+          171,
+          137
+        ],
+        [
+          49,
+          165
+        ],
+        [
+          218,
+          199
+        ],
+        [
+          122,
+          152
+        ],
+        [
+          226,
+          137
+        ]
+      ],
+      "cast": [
+        [
+          103,
+          70
+        ],
+        [
+          159,
+          119
+        ],
+        [
+          108,
+          194
+        ],
+        [
+          201,
+          194
+        ],
+        [
+          131,
+          94
+        ],
+        [
+          214,
+          119
+        ]
+      ],
+      "hurt": [
+        [
+          100,
+          81
+        ],
+        [
+          172,
+          121
+        ],
+        [
+          111,
+          195
+        ],
+        [
+          197,
+          195
+        ],
+        [
+          136,
+          101
+        ],
+        [
+          227,
+          121
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/quartz.webp",
+        "sha256": "bf55a8b289eefda8c067a93a7de3c672e31b732200fc612b75bbbefd04412c39"
+      },
+      {
+        "path": "src/assets/portraits/quartz.webp",
+        "sha256": "a67ce176f4d1359939941d8f578eb37d110310415e2efa00f765663e8381ff25"
+      }
+    ],
+    "sharedScale": 0.7547169811320755,
+    "geometry": {
+      "bbox": [
+        88,
+        103,
+        513,
+        424
+      ],
+      "contact": 0.31333333333333335,
+      "shield": [
+        0.4482,
+        0.3608
+      ]
+    }
+  },
+  "harpy": {
+    "card": "SC022",
+    "master": {
+      "name": "harpy.png",
+      "sha256": "8b618d034c28c2e547c27b2f3f6e3e2bdf38f5dc350db88fb25f88e9d8398612",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC022_harpy.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/harpy/idle.webp",
+        "sha256": "8ea5d92b16a460ded85d3fcec4dd0bbc3d792bbf27c7b7e69d59d805025a2b74",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          41,
+          51,
+          559,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 180499,
+        "bytes": 210786,
+        "reach": 0.37833333333333335
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/harpy/melee.webp",
+        "sha256": "3a1016774fcf05c7a134bb7ff251d4ee1f7f00b3eabb4f154f3e8820549a7874",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          24,
+          53,
+          576,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 192208,
+        "bytes": 189606,
+        "reach": 0.31833333333333336
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/harpy/cast.webp",
+        "sha256": "88291cbe7ce540210378c26285f83b30ce45fb4b553e766ff75920c2b997d6c1",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          32,
+          22,
+          569,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 169299,
+        "bytes": 229094
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/harpy/hurt.webp",
+        "sha256": "acf03c491071204aae41273cd60e9d9093ce0f898db3e4bafe43134589f865c1",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          42,
+          52,
+          559,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 177078,
+        "bytes": 215900
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          122,
+          65
+        ],
+        [
+          136,
+          109
+        ],
+        [
+          90,
+          134
+        ],
+        [
+          220,
+          141
+        ],
+        [
+          129,
+          87
+        ],
+        [
+          191,
+          109
+        ]
+      ],
+      "melee": [
+        [
+          70,
+          106
+        ],
+        [
+          109,
+          132
+        ],
+        [
+          62,
+          134
+        ],
+        [
+          225,
+          142
+        ],
+        [
+          90,
+          119
+        ],
+        [
+          164,
+          132
+        ]
+      ],
+      "cast": [
+        [
+          132,
+          51
+        ],
+        [
+          146,
+          96
+        ],
+        [
+          88,
+          128
+        ],
+        [
+          223,
+          136
+        ],
+        [
+          139,
+          74
+        ],
+        [
+          201,
+          96
+        ]
+      ],
+      "hurt": [
+        [
+          160,
+          49
+        ],
+        [
+          144,
+          87
+        ],
+        [
+          91,
+          134
+        ],
+        [
+          220,
+          141
+        ],
+        [
+          152,
+          68
+        ],
+        [
+          199,
+          87
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/harpy.webp",
+        "sha256": "575f9387455a5b740333bb5726f4234871164d5e6599a8f3bb696893bc48795e"
+      },
+      {
+        "path": "src/assets/portraits/harpy.webp",
+        "sha256": "5268933dd9772ad52fc7016cc352c2408e8ec8cd7134866533b969f9310c9fcf"
+      }
+    ],
+    "sharedScale": 0.7976190476190477,
+    "geometry": {
+      "bbox": [
+        41,
+        51,
+        559,
+        424
+      ],
+      "contact": 0.37833333333333335,
+      "shield": [
+        0.496,
+        0.4042
+      ]
+    }
+  },
+  "scarab": {
+    "card": "SC023",
+    "master": {
+      "name": "scarab.png",
+      "sha256": "4b76522dfa0e81386a24a277d2fced6607e78e126b466844d76e0c5a4ff2da24",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC023_scarab.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/scarab/idle.webp",
+        "sha256": "82e75e52cb56732bcf1110c0b5c12268fe98c4f382ded0e2f3add7775a8e414a",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          70,
+          127,
+          531,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 207567,
+        "bytes": 166780,
+        "reach": 0.34
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/scarab/melee.webp",
+        "sha256": "54efc4c4b8440f286f67ac9e0d2f9bc40d145b441dee339d1509aee136a4bd82",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          156,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 210373,
+        "bytes": 158138,
+        "reach": 0.42
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/scarab/cast.webp",
+        "sha256": "f0152f483e458b084e3c5c32fe6541abec19f63a331ce062778a8668989f6cb5",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          92,
+          32,
+          508,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 208162,
+        "bytes": 166666
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/scarab/hurt.webp",
+        "sha256": "08a4a4a86afebd2473fd4a09143b316649cad2f61c53edcee4abd6b389cf628d",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          85,
+          34,
+          515,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 209137,
+        "bytes": 162036
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          90,
+          147
+        ],
+        [
+          176,
+          145
+        ],
+        [
+          104,
+          199
+        ],
+        [
+          206,
+          199
+        ],
+        [
+          133,
+          146
+        ],
+        [
+          231,
+          145
+        ]
+      ],
+      "melee": [
+        [
+          75,
+          169
+        ],
+        [
+          177,
+          152
+        ],
+        [
+          49,
+          169
+        ],
+        [
+          217,
+          200
+        ],
+        [
+          126,
+          160
+        ],
+        [
+          232,
+          152
+        ]
+      ],
+      "cast": [
+        [
+          94,
+          77
+        ],
+        [
+          152,
+          127
+        ],
+        [
+          108,
+          194
+        ],
+        [
+          200,
+          194
+        ],
+        [
+          123,
+          102
+        ],
+        [
+          207,
+          127
+        ]
+      ],
+      "hurt": [
+        [
+          86,
+          82
+        ],
+        [
+          159,
+          133
+        ],
+        [
+          107,
+          194
+        ],
+        [
+          202,
+          194
+        ],
+        [
+          122,
+          108
+        ],
+        [
+          214,
+          133
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/scarab.webp",
+        "sha256": "b36d980255ec2724eaf036acd2573715927fda1a9d7030db33dc55ea250c849f"
+      },
+      {
+        "path": "src/assets/portraits/scarab.webp",
+        "sha256": "3f969059cfa91983acac90ee0e11423700cd4a141dbd85ae50ce06dc4db05b48"
+      }
+    ],
+    "sharedScale": 0.7061790668348046,
+    "geometry": {
+      "bbox": [
+        70,
+        127,
+        531,
+        424
+      ],
+      "contact": 0.34,
+      "shield": [
+        0.4721,
+        0.3408
+      ]
+    }
+  },
+  "leviathan": {
+    "card": "SC024",
+    "master": {
+      "name": "a_clean_transparent_png_sprite_sheet_no_backgroun.png",
+      "sha256": "05a091a7e5c988d76df50a542f1f619bdc83ecbc61e7b5ce52809c7add8fd88b",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC024_leviathan.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/leviathan/idle.webp",
+        "sha256": "f973f37d17cf74658b8d301c634d3bd599fa5fd089e4f59415778a5a17600520",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          92,
+          144,
+          507,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 229323,
+        "bytes": 136392,
+        "reach": 0.25833333333333336
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/leviathan/melee.webp",
+        "sha256": "bd8f0939cead19e2f0e3ed2e58aba949fa6790f95af7b3d2eb4f4ee7d780497b",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          143,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 222420,
+        "bytes": 148434,
+        "reach": 0.38166666666666665
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/leviathan/cast.webp",
+        "sha256": "344646ca446482c9ba824c1746f2f7a96ca153a516ec366424e413dc57add49e",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          115,
+          51,
+          485,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 216590,
+        "bytes": 157994
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/leviathan/hurt.webp",
+        "sha256": "2b7f770740fd9bf347319cff471fa3d15659d479910ebc70a2deaac51d3081bb",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          91,
+          55,
+          509,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 222984,
+        "bytes": 149646
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          85,
+          115
+        ],
+        [
+          131,
+          163
+        ],
+        [
+          133,
+          176
+        ],
+        [
+          158,
+          177
+        ],
+        [
+          108,
+          139
+        ],
+        [
+          186,
+          163
+        ]
+      ],
+      "melee": [
+        [
+          45,
+          161
+        ],
+        [
+          164,
+          137
+        ],
+        [
+          52,
+          175
+        ],
+        [
+          161,
+          177
+        ],
+        [
+          104,
+          149
+        ],
+        [
+          219,
+          137
+        ]
+      ],
+      "cast": [
+        [
+          100,
+          46
+        ],
+        [
+          125,
+          108
+        ],
+        [
+          135,
+          164
+        ],
+        [
+          157,
+          165
+        ],
+        [
+          112,
+          77
+        ],
+        [
+          180,
+          108
+        ]
+      ],
+      "hurt": [
+        [
+          94,
+          91
+        ],
+        [
+          145,
+          126
+        ],
+        [
+          133,
+          164
+        ],
+        [
+          158,
+          166
+        ],
+        [
+          120,
+          108
+        ],
+        [
+          200,
+          126
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/leviathan.webp",
+        "sha256": "b0c9dccf793d612248d44787e1476bab3716b500bcabcf5f1d977c42076294cd"
+      },
+      {
+        "path": "src/assets/portraits/leviathan.webp",
+        "sha256": "0be071c9ca9324cd769a3cd2deb4533b8d71464fb4f6e2858d4ff9b5a9b1bf95"
+      }
+    ],
+    "sharedScale": 0.6730769230769231,
+    "geometry": {
+      "bbox": [
+        92,
+        144,
+        507,
+        424
+      ],
+      "contact": 0.25833333333333336,
+      "shield": [
+        0.4325,
+        0.3267
+      ]
+    }
+  },
+  "eclipse": {
+    "card": "SC025",
+    "master": {
+      "name": "a_clean_game_art_sprite_sheet_on_a_transparent_bac.png",
+      "sha256": "3502fd275b4414dab36a3c0c1a78bf424d2c1c19ec3eb829bd00a6423b18a1f2",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC025_eclipse.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/eclipse/idle.webp",
+        "sha256": "1491fe3c62ff6e1b04576e197f56e2d6198ce59c7a3abd67919420a50197d468",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          80,
+          90,
+          521,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 191600,
+        "bytes": 187494,
+        "reach": 0.3283333333333333
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/eclipse/melee.webp",
+        "sha256": "8a6d3408d9d8df337c44637e7e0aa2a42257896eb9844c343b05c3344448e485",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          87,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 182065,
+        "bytes": 197444,
+        "reach": 0.3516666666666667
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/eclipse/cast.webp",
+        "sha256": "eb8af9320c1f9f876f36ea0bfb66a4ef1bffa970f0821abcf6bed9e7870dbd56",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          32,
+          59,
+          568,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 169340,
+        "bytes": 224556
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/eclipse/hurt.webp",
+        "sha256": "54a1c7ea8729b45ba24b1bb93d9facf59f7fcca7d4fe7f0ed381e3c0d7fb7bb7",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          43,
+          82,
+          558,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 195171,
+        "bytes": 181904
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          66,
+          93
+        ],
+        [
+          119,
+          135
+        ],
+        [
+          106,
+          197
+        ],
+        [
+          203,
+          197
+        ],
+        [
+          92,
+          114
+        ],
+        [
+          174,
+          135
+        ]
+      ],
+      "melee": [
+        [
+          73,
+          147
+        ],
+        [
+          174,
+          156
+        ],
+        [
+          49,
+          158
+        ],
+        [
+          217,
+          197
+        ],
+        [
+          124,
+          152
+        ],
+        [
+          229,
+          156
+        ]
+      ],
+      "cast": [
+        [
+          107,
+          63
+        ],
+        [
+          162,
+          119
+        ],
+        [
+          96,
+          196
+        ],
+        [
+          214,
+          196
+        ],
+        [
+          134,
+          91
+        ],
+        [
+          217,
+          119
+        ]
+      ],
+      "hurt": [
+        [
+          99,
+          80
+        ],
+        [
+          156,
+          130
+        ],
+        [
+          99,
+          197
+        ],
+        [
+          212,
+          197
+        ],
+        [
+          128,
+          105
+        ],
+        [
+          211,
+          130
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/eclipse.webp",
+        "sha256": "51e7660731b15c752b7beb4fe84afd85571f8e5078daed7598109e3f35f813a9"
+      },
+      {
+        "path": "src/assets/portraits/eclipse.webp",
+        "sha256": "ffd2c084494634cb93ce0ac049ba6e574492cb55f882b5162e024593ad43cc4a"
+      }
+    ],
+    "sharedScale": 0.7387862796833773,
+    "geometry": {
+      "bbox": [
+        80,
+        90,
+        521,
+        424
+      ],
+      "contact": 0.3283333333333333,
+      "shield": [
+        0.479,
+        0.3717
+      ]
+    }
+  },
+  "iron": {
+    "card": "SC026",
+    "master": {
+      "name": "a_clean_png_sprite_sheet_transparent_checkerboard.png",
+      "sha256": "20f03e6e196b49b48b2b2ae610e1739fb2c2d474712865cc03783fc969d085b2",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC026_iron.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/iron/idle.webp",
+        "sha256": "4e0211a61bf7615b358bbcf9fbd5f97f98b960867e48f1167e729b38dc13cdb1",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          118,
+          69,
+          483,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 209868,
+        "bytes": 148700,
+        "reach": 0.26166666666666666
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/iron/melee.webp",
+        "sha256": "f1551c65e8a566aebea1e426a29187f5249c2dbc8260c6eee8cee17d35962f7c",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          21,
+          94,
+          579,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 190450,
+        "bytes": 177292,
+        "reach": 0.3983333333333333
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/iron/cast.webp",
+        "sha256": "74f1942d612a22ff82db27fe2b50fc7e74f528327e701292b3e626f5a4783014",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          92,
+          22,
+          507,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 203683,
+        "bytes": 159226
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/iron/hurt.webp",
+        "sha256": "48c083ef9a3c7635ba5b19094d20b82be9bdd18187fc1563392344b350359b52",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          98,
+          30,
+          502,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 205514,
+        "bytes": 155502
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          96,
+          90
+        ],
+        [
+          144,
+          119
+        ],
+        [
+          108,
+          137
+        ],
+        [
+          200,
+          145
+        ],
+        [
+          120,
+          104
+        ],
+        [
+          199,
+          119
+        ]
+      ],
+      "melee": [
+        [
+          99,
+          108
+        ],
+        [
+          179,
+          131
+        ],
+        [
+          61,
+          143
+        ],
+        [
+          225,
+          149
+        ],
+        [
+          139,
+          120
+        ],
+        [
+          234,
+          131
+        ]
+      ],
+      "cast": [
+        [
+          130,
+          60
+        ],
+        [
+          152,
+          107
+        ],
+        [
+          102,
+          128
+        ],
+        [
+          206,
+          136
+        ],
+        [
+          141,
+          84
+        ],
+        [
+          207,
+          107
+        ]
+      ],
+      "hurt": [
+        [
+          171,
+          43
+        ],
+        [
+          159,
+          103
+        ],
+        [
+          104,
+          129
+        ],
+        [
+          205,
+          137
+        ],
+        [
+          165,
+          73
+        ],
+        [
+          214,
+          103
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/iron.webp",
+        "sha256": "f4814792215e1db50a7dd42ce4a05cdfd852bd9b9befe3d8f0d4918796930862"
+      },
+      {
+        "path": "src/assets/portraits/iron.webp",
+        "sha256": "b665c126038f94faaf4798baad8d7a338d05f4e3482a51062f72aa34492623b0"
+      }
+    ],
+    "sharedScale": 0.7472118959107806,
+    "geometry": {
+      "bbox": [
+        118,
+        69,
+        483,
+        424
+      ],
+      "contact": 0.26166666666666666,
+      "shield": [
+        0.4048,
+        0.3892
+      ]
+    }
+  },
+  "aether": {
+    "card": "SC027",
+    "master": {
+      "name": "a_high_detail_vector_anime_style_game_sprite_sheet.png",
+      "sha256": "e160c81fa74e04b065345b892e1a8b751591b80d220f79c3e598bce0bb4935da",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC027_aether.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/aether/idle.webp",
+        "sha256": "98f362a219e6e822b90fa61c5ceed58a5b393a7c9ab97fc0ca644a706c767261",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          79,
+          107,
+          521,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 201723,
+        "bytes": 182616,
+        "reach": 0.31333333333333335
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/aether/melee.webp",
+        "sha256": "d24f240860aaf5ad34938a97154ea0c4a7697955c1d99773fb60bccad12651f9",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          122,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 193837,
+        "bytes": 194676,
+        "reach": 0.35333333333333333
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/aether/cast.webp",
+        "sha256": "a50f8f170ce35ed64c03eee44e6b4c693ca888185f3f15731897760998df7fee",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          46,
+          62,
+          554,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 177973,
+        "bytes": 221848
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/aether/hurt.webp",
+        "sha256": "03e041a6493e5f468355889ae006d5fdc56afdb429a938f666b7720cd2512ce8",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          69,
+          75,
+          531,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 189805,
+        "bytes": 200672
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          68,
+          102
+        ],
+        [
+          129,
+          139
+        ],
+        [
+          106,
+          198
+        ],
+        [
+          203,
+          198
+        ],
+        [
+          98,
+          120
+        ],
+        [
+          184,
+          139
+        ]
+      ],
+      "melee": [
+        [
+          76,
+          142
+        ],
+        [
+          163,
+          154
+        ],
+        [
+          49,
+          164
+        ],
+        [
+          217,
+          198
+        ],
+        [
+          120,
+          148
+        ],
+        [
+          218,
+          154
+        ]
+      ],
+      "cast": [
+        [
+          112,
+          60
+        ],
+        [
+          150,
+          119
+        ],
+        [
+          99,
+          196
+        ],
+        [
+          211,
+          196
+        ],
+        [
+          131,
+          90
+        ],
+        [
+          205,
+          119
+        ]
+      ],
+      "hurt": [
+        [
+          155,
+          57
+        ],
+        [
+          150,
+          116
+        ],
+        [
+          104,
+          196
+        ],
+        [
+          205,
+          196
+        ],
+        [
+          152,
+          86
+        ],
+        [
+          205,
+          116
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/aether.webp",
+        "sha256": "66193e4bf8e90224b47c939abb53705f3469db34986e20724425bc514ae2cb0d"
+      },
+      {
+        "path": "src/assets/portraits/aether.webp",
+        "sha256": "c646a192adce4fb013737e91bd2c5c2f646b6597856e4537a8b5bc2f13c31327"
+      }
+    ],
+    "sharedScale": 0.7097591888466414,
+    "geometry": {
+      "bbox": [
+        79,
+        107,
+        521,
+        424
+      ],
+      "contact": 0.31333333333333335,
+      "shield": [
+        0.4751,
+        0.3575
+      ]
+    }
+  },
+  "veilram": {
+    "card": "SC028",
+    "master": {
+      "name": "a_clean_png_sprite_sheet_on_a_transparent_backgrou.png",
+      "sha256": "544027f996c6141124c86fe182665694e18bfcd629faa733870e73308406f9c3",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC028_veilram.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/veilram/idle.webp",
+        "sha256": "b76a810131e2a1572740c23509f407ccb292d33b08d12b0cf70ff0fd56a0b4b5",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          90,
+          84,
+          511,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 198460,
+        "bytes": 168680,
+        "reach": 0.285
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/veilram/melee.webp",
+        "sha256": "3bba69fa0b21269bb05dbd6548f941a2adfda1c91150a2dcab9e1e2bcbd05e8b",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          40,
+          118,
+          559,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 186049,
+        "bytes": 189532,
+        "reach": 0.38666666666666666
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/veilram/cast.webp",
+        "sha256": "ba847130beb69ab770ca7c0ba15bc285987ef347366d0a819863c7067019af7f",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          91,
+          21,
+          509,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 191243,
+        "bytes": 179930
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/veilram/hurt.webp",
+        "sha256": "1628b602c58e977ce5bc51e8df17d387b91b9cb0162e4b0f7ec79b135b0f2d89",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          99,
+          34,
+          501,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 195810,
+        "bytes": 172986
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          81,
+          102
+        ],
+        [
+          162,
+          141
+        ],
+        [
+          108,
+          197
+        ],
+        [
+          201,
+          197
+        ],
+        [
+          122,
+          122
+        ],
+        [
+          217,
+          141
+        ]
+      ],
+      "melee": [
+        [
+          80,
+          147
+        ],
+        [
+          163,
+          140
+        ],
+        [
+          56,
+          163
+        ],
+        [
+          212,
+          198
+        ],
+        [
+          122,
+          144
+        ],
+        [
+          218,
+          140
+        ]
+      ],
+      "cast": [
+        [
+          102,
+          48
+        ],
+        [
+          156,
+          124
+        ],
+        [
+          108,
+          194
+        ],
+        [
+          200,
+          194
+        ],
+        [
+          129,
+          86
+        ],
+        [
+          211,
+          124
+        ]
+      ],
+      "hurt": [
+        [
+          127,
+          55
+        ],
+        [
+          178,
+          117
+        ],
+        [
+          110,
+          194
+        ],
+        [
+          198,
+          194
+        ],
+        [
+          152,
+          86
+        ],
+        [
+          233,
+          117
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/veilram.webp",
+        "sha256": "9d561a1c858c6b40f15e669532c370f2f8a1204546264dd36e1837b8cd815346"
+      },
+      {
+        "path": "src/assets/portraits/veilram.webp",
+        "sha256": "3504c4e0b0518d9545eeffdec33709e8e4f25a16d6bc6028bda144677cdea2d7"
+      }
+    ],
+    "sharedScale": 0.768642447418738,
+    "geometry": {
+      "bbox": [
+        90,
+        84,
+        511,
+        424
+      ],
+      "contact": 0.285,
+      "shield": [
+        0.4294,
+        0.3767
+      ]
+    }
+  },
+  "glintnewt": {
+    "card": "SC029",
+    "master": {
+      "name": "a_clean_png_style_game_sprite_sheet_a_transparent.png",
+      "sha256": "1867744750375692590d1668d70bff2f306d14ecf5b87d9779f32f90f3213a32",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC029_glintnewt.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/glintnewt/idle.webp",
+        "sha256": "9bc2122fdffafed754a5f542af941495710c2c50c3c8867ed69d99cefa1381ba",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          48,
+          149,
+          551,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 210647,
+        "bytes": 171434,
+        "reach": 0.36333333333333334
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/glintnewt/melee.webp",
+        "sha256": "3c95fdf957588981b871d7a6965c866c5638c59e7be3e1508450ad42424636e8",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          138,
+          581,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 214228,
+        "bytes": 161190,
+        "reach": 0.405
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/glintnewt/cast.webp",
+        "sha256": "3104913ff8288f94769dd196d9259c990c5ee139dc013dfeb2c8bdcd71e0971a",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          49,
+          87,
+          551,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 199045,
+        "bytes": 191056
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/glintnewt/hurt.webp",
+        "sha256": "d144171bd6900c2abbcba74ca1be30faf3cb97b1ec085b271807a9fe84c5a585",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          56,
+          87,
+          544,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 205411,
+        "bytes": 177972
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          52,
+          135
+        ],
+        [
+          118,
+          164
+        ],
+        [
+          99,
+          200
+        ],
+        [
+          210,
+          200
+        ],
+        [
+          85,
+          150
+        ],
+        [
+          173,
+          164
+        ]
+      ],
+      "melee": [
+        [
+          41,
+          166
+        ],
+        [
+          127,
+          166
+        ],
+        [
+          49,
+          166
+        ],
+        [
+          218,
+          199
+        ],
+        [
+          84,
+          166
+        ],
+        [
+          182,
+          166
+        ]
+      ],
+      "cast": [
+        [
+          72,
+          75
+        ],
+        [
+          133,
+          148
+        ],
+        [
+          100,
+          197
+        ],
+        [
+          210,
+          197
+        ],
+        [
+          102,
+          112
+        ],
+        [
+          188,
+          148
+        ]
+      ],
+      "hurt": [
+        [
+          104,
+          75
+        ],
+        [
+          107,
+          133
+        ],
+        [
+          101,
+          197
+        ],
+        [
+          209,
+          197
+        ],
+        [
+          106,
+          104
+        ],
+        [
+          162,
+          133
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/glintnewt.webp",
+        "sha256": "412a481900daeff82fb90ab2454d2bb8e6f871bd82cbf05a74fe7e1635cd6197"
+      },
+      {
+        "path": "src/assets/portraits/glintnewt.webp",
+        "sha256": "82ce7b3621ee46800a5eeccab293667ea66b83c71f357e24df4bb0e9a62bce9a"
+      }
+    ],
+    "sharedScale": 0.7506702412868632,
+    "geometry": {
+      "bbox": [
+        48,
+        149,
+        551,
+        424
+      ],
+      "contact": 0.36333333333333334,
+      "shield": [
+        0.4605,
+        0.3225
+      ]
+    }
+  },
+  "chimeowl": {
+    "card": "SC030",
+    "master": {
+      "name": "a_clean_png_sprite_sheet_on_a_checkerboard_transpa.png",
+      "sha256": "f60e48cdc79a6b41508ce40002ac49d8790fc9a1c9bee912e51f16bd90a55d7f",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC030_chimeowl.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/chimeowl/idle.webp",
+        "sha256": "12f097f085d8ed55f32be59713fb330ece6d2724b564477de0fa9f9d70b8edbb",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          28,
+          98,
+          572,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 183950,
+        "bytes": 191774,
+        "reach": 0.38666666666666666
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/chimeowl/melee.webp",
+        "sha256": "2db0e4cd8c8cac7dcedb11752b6d9f7179ca9e26bde29e9c278908f23a01ed6f",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          114,
+          581,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 194508,
+        "bytes": 175366,
+        "reach": 0.37333333333333335
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/chimeowl/cast.webp",
+        "sha256": "6ac1e1b9711f7b72b619dad26227bf41cc49592101303969fe95928ccd93f224",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          24,
+          37,
+          576,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 160936,
+        "bytes": 230532
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/chimeowl/hurt.webp",
+        "sha256": "3384749c83d0b95e43d0d683750050eaacac1f58370679b5073f6ccb8b309207",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          21,
+          39,
+          578,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 174783,
+        "bytes": 210454
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          110,
+          102
+        ],
+        [
+          128,
+          139
+        ],
+        [
+          128,
+          170
+        ],
+        [
+          161,
+          171
+        ],
+        [
+          119,
+          120
+        ],
+        [
+          183,
+          139
+        ]
+      ],
+      "melee": [
+        [
+          74,
+          146
+        ],
+        [
+          133,
+          164
+        ],
+        [
+          52,
+          172
+        ],
+        [
+          161,
+          173
+        ],
+        [
+          104,
+          155
+        ],
+        [
+          188,
+          164
+        ]
+      ],
+      "cast": [
+        [
+          136,
+          63
+        ],
+        [
+          144,
+          114
+        ],
+        [
+          128,
+          162
+        ],
+        [
+          161,
+          164
+        ],
+        [
+          140,
+          88
+        ],
+        [
+          199,
+          114
+        ]
+      ],
+      "hurt": [
+        [
+          158,
+          56
+        ],
+        [
+          146,
+          104
+        ],
+        [
+          127,
+          162
+        ],
+        [
+          161,
+          164
+        ],
+        [
+          152,
+          80
+        ],
+        [
+          201,
+          104
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/chimeowl.webp",
+        "sha256": "f9aefcdea4f31ce77ded4d1475e9ff1a0c9d1fe884d343afe819df4a36e2ab6a"
+      },
+      {
+        "path": "src/assets/portraits/chimeowl.webp",
+        "sha256": "1b6a683c96c30efe26b68cfd138a2628f7a6516753ba2a07ea3e299f9d733d5d"
+      }
+    ],
+    "sharedScale": 0.7608695652173914,
+    "geometry": {
+      "bbox": [
+        28,
+        98,
+        572,
+        424
+      ],
+      "contact": 0.38666666666666666,
+      "shield": [
+        0.4901,
+        0.365
+      ]
+    }
+  },
+  "faultmole": {
+    "card": "SC031",
+    "master": {
+      "name": "a_clean_transparent_background_sprite_sheet_no_ba.png",
+      "sha256": "efabf8cbd648d069edaf6797527f1689ab402f4cb6e8639792c5ae480331a5c1",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC031_faultmole.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/faultmole/idle.webp",
+        "sha256": "14f1c360972a0e63804728b37ab50f51d86e9581feb018e0ff49207d52592d76",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          78,
+          122,
+          522,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 198613,
+        "bytes": 137112,
+        "reach": 0.2866666666666667
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/faultmole/melee.webp",
+        "sha256": "9c57b6c36c7ad37b33136be5dc278b9c7d3847156d4a9cfa2c0c420d9d3a3f4c",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          149,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 200651,
+        "bytes": 134336,
+        "reach": 0.39166666666666666
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/faultmole/cast.webp",
+        "sha256": "aac6588862cf2bd36fb844d972a8aa2ec1ee4eb75e63b6223f8111b1d57934c3",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          68,
+          89,
+          532,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 189250,
+        "bytes": 149450
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/faultmole/hurt.webp",
+        "sha256": "52cf083f4d6402fb0d69526ca49d987c810fbd2a72ff228f6dd4ff7f1ba8491f",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          98,
+          81,
+          503,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 200596,
+        "bytes": 134436
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          81,
+          127
+        ],
+        [
+          158,
+          141
+        ],
+        [
+          106,
+          198
+        ],
+        [
+          203,
+          198
+        ],
+        [
+          120,
+          134
+        ],
+        [
+          213,
+          141
+        ]
+      ],
+      "melee": [
+        [
+          124,
+          153
+        ],
+        [
+          199,
+          146
+        ],
+        [
+          49,
+          168
+        ],
+        [
+          217,
+          200
+        ],
+        [
+          162,
+          150
+        ],
+        [
+          254,
+          146
+        ]
+      ],
+      "cast": [
+        [
+          107,
+          59
+        ],
+        [
+          157,
+          120
+        ],
+        [
+          104,
+          197
+        ],
+        [
+          206,
+          197
+        ],
+        [
+          132,
+          90
+        ],
+        [
+          212,
+          120
+        ]
+      ],
+      "hurt": [
+        [
+          141,
+          64
+        ],
+        [
+          161,
+          133
+        ],
+        [
+          110,
+          197
+        ],
+        [
+          199,
+          197
+        ],
+        [
+          151,
+          98
+        ],
+        [
+          216,
+          133
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/faultmole.webp",
+        "sha256": "b8ad10ae6c11fc551d2942be48e68bbaed18181af64c624825cbb7c6557c0e09"
+      },
+      {
+        "path": "src/assets/portraits/faultmole.webp",
+        "sha256": "cc298e18b5d57cc03a43d834671e1b38a4426b3092c661174319b10ce534cd5b"
+      }
+    ],
+    "sharedScale": 0.687960687960688,
+    "geometry": {
+      "bbox": [
+        78,
+        122,
+        522,
+        424
+      ],
+      "contact": 0.2866666666666667,
+      "shield": [
+        0.4589,
+        0.345
+      ]
+    }
+  },
+  "dawnstag": {
+    "card": "SC032",
+    "master": {
+      "name": "a_high_detail_anime_style_game_sprite_sheet_on_tra.png",
+      "sha256": "41db0c019adcfa3f9fef9148062156a9ff4c7b5e846a835544a364c2c0bd4bbb",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC032_dawnstag.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/dawnstag/idle.webp",
+        "sha256": "b914a956dc82aa4fa8f04668478d560711770e15d9744a7649507238e4181f46",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          115,
+          87,
+          485,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 224602,
+        "bytes": 147894,
+        "reach": 0.27
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/dawnstag/melee.webp",
+        "sha256": "c8509f3e2eb45749dbf3a7f0c01fc8830736b911f9465fe61c0b6f930f26fe4e",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          149,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 213049,
+        "bytes": 170642,
+        "reach": 0.4083333333333333
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/dawnstag/cast.webp",
+        "sha256": "ae355c8ea7bc5d73d186173c751ea3806bf8606729aafe22372aadb45e349e70",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          97,
+          53,
+          503,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 216436,
+        "bytes": 163118
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/dawnstag/hurt.webp",
+        "sha256": "3d40db6a2babfc8f6067294fcd4a5fe685e26c18ee92002ef083c1050134d77b",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          102,
+          66,
+          499,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 216636,
+        "bytes": 161052
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          76,
+          91
+        ],
+        [
+          133,
+          142
+        ],
+        [
+          113,
+          197
+        ],
+        [
+          194,
+          197
+        ],
+        [
+          104,
+          116
+        ],
+        [
+          188,
+          142
+        ]
+      ],
+      "melee": [
+        [
+          58,
+          159
+        ],
+        [
+          162,
+          154
+        ],
+        [
+          49,
+          168
+        ],
+        [
+          217,
+          200
+        ],
+        [
+          110,
+          156
+        ],
+        [
+          217,
+          154
+        ]
+      ],
+      "cast": [
+        [
+          103,
+          54
+        ],
+        [
+          144,
+          119
+        ],
+        [
+          109,
+          195
+        ],
+        [
+          199,
+          195
+        ],
+        [
+          124,
+          86
+        ],
+        [
+          199,
+          119
+        ]
+      ],
+      "hurt": [
+        [
+          114,
+          55
+        ],
+        [
+          142,
+          113
+        ],
+        [
+          111,
+          196
+        ],
+        [
+          198,
+          196
+        ],
+        [
+          128,
+          84
+        ],
+        [
+          197,
+          113
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/dawnstag.webp",
+        "sha256": "7056a522882117c83d9f82ba215bc043e71c80ae4f0d838763e810a591e61b72"
+      },
+      {
+        "path": "src/assets/portraits/dawnstag.webp",
+        "sha256": "86c4673e7438689df548654a8fc9e2093fb721210240a0eb13b54c6499d16f6c"
+      }
+    ],
+    "sharedScale": 0.7225806451612903,
+    "geometry": {
+      "bbox": [
+        115,
+        87,
+        485,
+        424
+      ],
+      "contact": 0.27,
+      "shield": [
+        0.4045,
+        0.3742
+      ]
+    }
+  },
+  "amberlynx": {
+    "card": "SC033",
+    "master": {
+      "name": "a_clean_sprite_sheet_style_illustration_on_a_check.png",
+      "sha256": "64097d27907e500f16d45f643accda38a8c6bfd0ee42172b40b1f7e6c087a727",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC033_amberlynx.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/amberlynx/idle.webp",
+        "sha256": "ec54881faeaf16ec538749fa7d45977e3a4931e5a8ec26590f0702711e9c73df",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          88,
+          100,
+          513,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 213211,
+        "bytes": 154514,
+        "reach": 0.315
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/amberlynx/melee.webp",
+        "sha256": "fb49816737a6a12a6db9a908a0872a634677897ece2fe70bfbf947e0fb773962",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          141,
+          579,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 211831,
+        "bytes": 159260,
+        "reach": 0.38666666666666666
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/amberlynx/cast.webp",
+        "sha256": "e7f83d919e293d536468de43801e59c001bd86bd9a1f6eb90e40086050b64c3c",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          56,
+          55,
+          545,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 200511,
+        "bytes": 176436
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/amberlynx/hurt.webp",
+        "sha256": "12f166cc050d1b6532d3d8da91dd25f583a178dff4ba4db6815ee3fb4c2298cf",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          72,
+          42,
+          529,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 203986,
+        "bytes": 167292
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          64,
+          98
+        ],
+        [
+          129,
+          151
+        ],
+        [
+          108,
+          197
+        ],
+        [
+          201,
+          197
+        ],
+        [
+          96,
+          124
+        ],
+        [
+          184,
+          151
+        ]
+      ],
+      "melee": [
+        [
+          73,
+          148
+        ],
+        [
+          158,
+          152
+        ],
+        [
+          49,
+          167
+        ],
+        [
+          217,
+          199
+        ],
+        [
+          116,
+          150
+        ],
+        [
+          213,
+          152
+        ]
+      ],
+      "cast": [
+        [
+          100,
+          54
+        ],
+        [
+          141,
+          121
+        ],
+        [
+          101,
+          195
+        ],
+        [
+          209,
+          195
+        ],
+        [
+          120,
+          88
+        ],
+        [
+          196,
+          121
+        ]
+      ],
+      "hurt": [
+        [
+          120,
+          55
+        ],
+        [
+          149,
+          116
+        ],
+        [
+          105,
+          195
+        ],
+        [
+          205,
+          195
+        ],
+        [
+          134,
+          86
+        ],
+        [
+          204,
+          116
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/amberlynx.webp",
+        "sha256": "7b217c1e7fe3be75a296707b7388613c9910cb4550a5eb4b873c17be165888ab"
+      },
+      {
+        "path": "src/assets/portraits/amberlynx.webp",
+        "sha256": "555c4e9fa61e0e549064c3cb13cd2836ad0a8f47b69d880445bb83f9b789abcc"
+      }
+    ],
+    "sharedScale": 0.7207207207207207,
+    "geometry": {
+      "bbox": [
+        88,
+        100,
+        513,
+        424
+      ],
+      "contact": 0.315,
+      "shield": [
+        0.4451,
+        0.3633
+      ]
+    }
+  },
+  "stargolem": {
+    "card": "SC034",
+    "master": {
+      "name": "a_clean_png_game_sprite_sheet_character_sheet_a.png",
+      "sha256": "4a9014feb7f6894e48e24b18bad00edcc31dd1d53f2bcc49e7edab899c34efaf",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC034_stargolem.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/stargolem/idle.webp",
+        "sha256": "7555c2d7ec1bea5e38e89273dc3329e1261ad5047f389aa2c766d5e6cdebf88a",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          119,
+          30,
+          481,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 188585,
+        "bytes": 195352,
+        "reach": 0.25833333333333336
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/stargolem/melee.webp",
+        "sha256": "17679c9a24837521fd30ee76d49466b3a4c24ff6b24cb04f8beed2c292ab3f7e",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          36,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 174437,
+        "bytes": 213694,
+        "reach": 0.405
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/stargolem/cast.webp",
+        "sha256": "57ac0dc2b0b42b6bd0841bbc20c0a3a6ea56735543e2980e3845bcd049c8d98a",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          43,
+          28,
+          557,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 178837,
+        "bytes": 209344
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/stargolem/hurt.webp",
+        "sha256": "5916a23d9fbe1bc5c8d51c27954efb9dc1641128c1b812fc1d7e1683cf5f5ef2",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          95,
+          25,
+          505,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 189259,
+        "bytes": 189932
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          140,
+          35
+        ],
+        [
+          144,
+          100
+        ],
+        [
+          108,
+          129
+        ],
+        [
+          199,
+          137
+        ],
+        [
+          142,
+          68
+        ],
+        [
+          199,
+          100
+        ]
+      ],
+      "melee": [
+        [
+          124,
+          52
+        ],
+        [
+          161,
+          109
+        ],
+        [
+          60,
+          131
+        ],
+        [
+          226,
+          138
+        ],
+        [
+          142,
+          80
+        ],
+        [
+          216,
+          109
+        ]
+      ],
+      "cast": [
+        [
+          166,
+          29
+        ],
+        [
+          179,
+          90
+        ],
+        [
+          91,
+          129
+        ],
+        [
+          219,
+          137
+        ],
+        [
+          172,
+          60
+        ],
+        [
+          234,
+          90
+        ]
+      ],
+      "hurt": [
+        [
+          186,
+          28
+        ],
+        [
+          152,
+          86
+        ],
+        [
+          103,
+          128
+        ],
+        [
+          205,
+          136
+        ],
+        [
+          169,
+          57
+        ],
+        [
+          207,
+          86
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/stargolem.webp",
+        "sha256": "e226396c11083c770cf6ba01e0a91c499ca65ec05b0b5a5b3514a3844469aa04"
+      },
+      {
+        "path": "src/assets/portraits/stargolem.webp",
+        "sha256": "58e9c655e793c259efb7006dcf2b25e257febc26c713b0e4ce915c55683e94ce"
+      }
+    ],
+    "sharedScale": 0.8151382823871907,
+    "geometry": {
+      "bbox": [
+        119,
+        30,
+        481,
+        424
+      ],
+      "contact": 0.25833333333333336,
+      "shield": [
+        0.4377,
+        0.4217
+      ]
+    }
+  },
+  "mistowl": {
+    "card": "SC035",
+    "master": {
+      "name": "a_high_resolution_transparent_background_rgba_2.png",
+      "sha256": "39c2e804bfdb6cb56e1717e8f20e598a5fd33cdce9f83c7f101690f7c1a22121",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC035_mistowl.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/mistowl/idle.webp",
+        "sha256": "28f448da0cc2b802e43b64662c455d70f908efca8b1e68bfe54ec10390ce73ab",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          26,
+          83,
+          575,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 178471,
+        "bytes": 201568,
+        "reach": 0.38666666666666666
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/mistowl/melee.webp",
+        "sha256": "118b03de359cd190d70d56120c91cb775b9d1e5b1926efd6fb0fb4139f326b4d",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          92,
+          579,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 174332,
+        "bytes": 212190,
+        "reach": 0.37333333333333335
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/mistowl/cast.webp",
+        "sha256": "2b56820b40217af7ac3244fa0710f2f54803e16e9550ef23ff36dc6c7def532b",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          23,
+          27,
+          577,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 152121,
+        "bytes": 243120
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/mistowl/hurt.webp",
+        "sha256": "769183a0d5389077478a34aa453cbd3de7fb050f8b4c124914c8e0c1d4ff7d89",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          31,
+          581,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 164168,
+        "bytes": 225924
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          113,
+          96
+        ],
+        [
+          131,
+          136
+        ],
+        [
+          128,
+          168
+        ],
+        [
+          161,
+          169
+        ],
+        [
+          122,
+          116
+        ],
+        [
+          186,
+          136
+        ]
+      ],
+      "melee": [
+        [
+          69,
+          142
+        ],
+        [
+          127,
+          160
+        ],
+        [
+          52,
+          169
+        ],
+        [
+          161,
+          170
+        ],
+        [
+          98,
+          151
+        ],
+        [
+          182,
+          160
+        ]
+      ],
+      "cast": [
+        [
+          125,
+          60
+        ],
+        [
+          139,
+          107
+        ],
+        [
+          128,
+          160
+        ],
+        [
+          161,
+          162
+        ],
+        [
+          132,
+          84
+        ],
+        [
+          194,
+          107
+        ]
+      ],
+      "hurt": [
+        [
+          159,
+          57
+        ],
+        [
+          151,
+          103
+        ],
+        [
+          128,
+          161
+        ],
+        [
+          161,
+          163
+        ],
+        [
+          155,
+          80
+        ],
+        [
+          206,
+          103
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/mistowl.webp",
+        "sha256": "34d6b4d2eda3a55fa668fb32ac52cdf030d368af01c7ab32dbeb2743162c7465"
+      },
+      {
+        "path": "src/assets/portraits/mistowl.webp",
+        "sha256": "31f17c6657f7ca718334bd0c68f15892bb61490e33bed426564d5af6e5abbbca"
+      }
+    ],
+    "sharedScale": 0.7608695652173914,
+    "geometry": {
+      "bbox": [
+        26,
+        83,
+        575,
+        424
+      ],
+      "contact": 0.38666666666666666,
+      "shield": [
+        0.492,
+        0.3775
+      ]
+    }
+  },
+  "sunjackal": {
+    "card": "SC036",
+    "master": {
+      "name": "a_high_detail_anime_fantasy_game_sprite_sheet_on_a.png",
+      "sha256": "437c94f99f41105ddae434cb7f8b74cd65957d2285d300a746ed2b01f8cfff35",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC036_sunjackal.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/sunjackal/idle.webp",
+        "sha256": "1e7325b22140768353f681843562589d91293a6ffc12d5ad99d3e233ab6b87a6",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          109,
+          85,
+          491,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 218660,
+        "bytes": 145840,
+        "reach": 0.2816666666666667
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/sunjackal/melee.webp",
+        "sha256": "8cb815a060db358606910388e3fc513c4336ecc84f002b832d9cdd0fd17b23f4",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          136,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 212124,
+        "bytes": 156296,
+        "reach": 0.38333333333333336
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/sunjackal/cast.webp",
+        "sha256": "2e66f32e08c886e2e24d37a3d3b93f8e9d46218541ad58773dded918ce214527",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          74,
+          48,
+          527,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 207169,
+        "bytes": 164542
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/sunjackal/hurt.webp",
+        "sha256": "d7ba98bfb8ba07f92d066855d4f24550edb6acc3a841dfdf688ea076cdb1c47c",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          87,
+          64,
+          513,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 216183,
+        "bytes": 147714
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          76,
+          94
+        ],
+        [
+          136,
+          145
+        ],
+        [
+          112,
+          197
+        ],
+        [
+          196,
+          197
+        ],
+        [
+          106,
+          120
+        ],
+        [
+          191,
+          145
+        ]
+      ],
+      "melee": [
+        [
+          90,
+          140
+        ],
+        [
+          166,
+          150
+        ],
+        [
+          49,
+          166
+        ],
+        [
+          217,
+          199
+        ],
+        [
+          128,
+          145
+        ],
+        [
+          221,
+          150
+        ]
+      ],
+      "cast": [
+        [
+          107,
+          54
+        ],
+        [
+          143,
+          120
+        ],
+        [
+          105,
+          195
+        ],
+        [
+          205,
+          195
+        ],
+        [
+          125,
+          87
+        ],
+        [
+          198,
+          120
+        ]
+      ],
+      "hurt": [
+        [
+          136,
+          55
+        ],
+        [
+          154,
+          120
+        ],
+        [
+          107,
+          196
+        ],
+        [
+          201,
+          196
+        ],
+        [
+          145,
+          88
+        ],
+        [
+          209,
+          120
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/sunjackal.webp",
+        "sha256": "867c064541ce7bcfa6f9754086d599313911325256cc45885f46418b3132d428"
+      },
+      {
+        "path": "src/assets/portraits/sunjackal.webp",
+        "sha256": "a8ccf8604de8e9c3221a4f471d2014e89d7f05c28ba69f43f9f2375236c5a0cd"
+      }
+    ],
+    "sharedScale": 0.7407407407407407,
+    "geometry": {
+      "bbox": [
+        109,
+        85,
+        491,
+        424
+      ],
+      "contact": 0.2816666666666667,
+      "shield": [
+        0.4421,
+        0.3758
+      ]
+    }
+  },
+  "reedserpent": {
+    "card": "SC037",
+    "master": {
+      "name": "a_crisp_high_detail_anime_fantasy_game_sprite_she.png",
+      "sha256": "cce3c407afbb6eb3ec33df817ab194355bcaf3a1997488345a195cd7290f2105",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC037_reedserpent.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/reedserpent/idle.webp",
+        "sha256": "18ee9cc2dd3122140435b205553b9211927b44b73bb1e6c38f22ce465a285c73",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          30,
+          68,
+          569,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 180354,
+        "bytes": 204906,
+        "reach": 0.3933333333333333
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/reedserpent/melee.webp",
+        "sha256": "4e4b223236d6d1d247a1f136ce346c1bff374293274c49d968ddc219fa0eaa5b",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          38,
+          90,
+          562,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 185420,
+        "bytes": 191888,
+        "reach": 0.3466666666666667
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/reedserpent/cast.webp",
+        "sha256": "53aa07e0fe50836008a6bcea7092a34195ce49da81a78622e2640f51b1c22d2d",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          33,
+          22,
+          566,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 167420,
+        "bytes": 227730
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/reedserpent/hurt.webp",
+        "sha256": "477525bca491c7468bc686f31fbe5288b882c10a51419ba815d3a1d3904e146f",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          33,
+          48,
+          567,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 175967,
+        "bytes": 213772
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          120,
+          87
+        ],
+        [
+          136,
+          131
+        ],
+        [
+          128,
+          166
+        ],
+        [
+          161,
+          168
+        ],
+        [
+          128,
+          109
+        ],
+        [
+          191,
+          131
+        ]
+      ],
+      "melee": [
+        [
+          67,
+          143
+        ],
+        [
+          128,
+          159
+        ],
+        [
+          58,
+          169
+        ],
+        [
+          160,
+          170
+        ],
+        [
+          98,
+          151
+        ],
+        [
+          183,
+          159
+        ]
+      ],
+      "cast": [
+        [
+          124,
+          50
+        ],
+        [
+          140,
+          100
+        ],
+        [
+          128,
+          160
+        ],
+        [
+          160,
+          162
+        ],
+        [
+          132,
+          75
+        ],
+        [
+          195,
+          100
+        ]
+      ],
+      "hurt": [
+        [
+          148,
+          56
+        ],
+        [
+          142,
+          104
+        ],
+        [
+          129,
+          163
+        ],
+        [
+          161,
+          165
+        ],
+        [
+          145,
+          80
+        ],
+        [
+          197,
+          104
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/reedserpent.webp",
+        "sha256": "c2753e98c25c3c014dda6d6e4331e76892ca6296a32ac4ffc6f61b915e98d3cf"
+      },
+      {
+        "path": "src/assets/portraits/reedserpent.webp",
+        "sha256": "dd2320efe20d62d8bd45fa7064d9e784f319ce7fc0f1c16e407a131a9fa895b7"
+      }
+    ],
+    "sharedScale": 0.7444444444444445,
+    "geometry": {
+      "bbox": [
+        30,
+        68,
+        569,
+        424
+      ],
+      "contact": 0.3933333333333333,
+      "shield": [
+        0.4827,
+        0.39
+      ]
+    }
+  },
+  "mossstag": {
+    "card": "SC038",
+    "master": {
+      "name": "a_clean_high_detail_anime_style_game_sprite_sheet.png",
+      "sha256": "500dfa400b8021cb61062c14c1fb6d94c11060554483f194f5d0ec5bea5d4075",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC038_mossstag.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/mossstag/idle.webp",
+        "sha256": "8d40642d1b2a0520d054f182e381938b8511d1a3594232f716f02ce5b50e5465",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          134,
+          31,
+          465,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 195029,
+        "bytes": 194206,
+        "reach": 0.24
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/mossstag/melee.webp",
+        "sha256": "7abb70e0915f2b2c193f7d4efad9051aad2f2711b55633a34f12e02c3a551fc8",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          29,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 172223,
+        "bytes": 230058,
+        "reach": 0.4033333333333333
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/mossstag/cast.webp",
+        "sha256": "e944033ce9231b1e437e5bf12cd5fb0e18414b5524e51b4a1e2d842217e719fb",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          60,
+          28,
+          541,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 186806,
+        "bytes": 208894
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/mossstag/hurt.webp",
+        "sha256": "a2790d6442c2757254438c8ebc5e5c6993435fb55c28c410146372b5aa80c3ef",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          102,
+          33,
+          499,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 196651,
+        "bytes": 186706
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          125,
+          42
+        ],
+        [
+          146,
+          103
+        ],
+        [
+          112,
+          129
+        ],
+        [
+          194,
+          137
+        ],
+        [
+          136,
+          72
+        ],
+        [
+          201,
+          103
+        ]
+      ],
+      "melee": [
+        [
+          133,
+          61
+        ],
+        [
+          167,
+          108
+        ],
+        [
+          60,
+          129
+        ],
+        [
+          226,
+          137
+        ],
+        [
+          150,
+          84
+        ],
+        [
+          222,
+          108
+        ]
+      ],
+      "cast": [
+        [
+          153,
+          39
+        ],
+        [
+          167,
+          95
+        ],
+        [
+          95,
+          129
+        ],
+        [
+          215,
+          137
+        ],
+        [
+          160,
+          67
+        ],
+        [
+          222,
+          95
+        ]
+      ],
+      "hurt": [
+        [
+          181,
+          34
+        ],
+        [
+          159,
+          90
+        ],
+        [
+          105,
+          130
+        ],
+        [
+          204,
+          138
+        ],
+        [
+          170,
+          62
+        ],
+        [
+          214,
+          90
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/mossstag.webp",
+        "sha256": "f5e3896abfeac33713679ab052ce76703810ba9156167148c5272164a6e8f59a"
+      },
+      {
+        "path": "src/assets/portraits/mossstag.webp",
+        "sha256": "8ec918d9b8ec279ede43606980d3dfb921715382fd6ee231afd26839110ed836"
+      }
+    ],
+    "sharedScale": 0.8057553956834532,
+    "geometry": {
+      "bbox": [
+        134,
+        31,
+        465,
+        424
+      ],
+      "contact": 0.24,
+      "shield": [
+        0.441,
+        0.4208
+      ]
+    }
+  },
+  "frostgolem": {
+    "card": "SC040",
+    "master": {
+      "name": "a_clean_high_resolution_transparent_background_s.png",
+      "sha256": "9135b7e7de53a4fdbd2b221a48319d3c3af3e6306de64c1c6449f95eaef02993",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC040_frostgolem.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/frostgolem/idle.webp",
+        "sha256": "544dc8eba6dd39bf7752203288a5b80e0c637f0e0e5071d6faa744c72ec9bbc4",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          112,
+          40,
+          489,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 187281,
+        "bytes": 208372,
+        "reach": 0.26666666666666666
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/frostgolem/melee.webp",
+        "sha256": "ecec5be8acc55eca6c5116ebe9838801f18946f44619ad08ba9ce2fa7860c383",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          33,
+          59,
+          568,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 174991,
+        "bytes": 228948,
+        "reach": 0.38666666666666666
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/frostgolem/cast.webp",
+        "sha256": "34166086af24340e44a6596323d7658e97521ef63e7d434c2dd9da8e8aa1b8a8",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          47,
+          33,
+          554,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 175894,
+        "bytes": 232684
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/frostgolem/hurt.webp",
+        "sha256": "7e98142bd694e9a418fe0c079e9dc935b435b8b2066516a39c1b2cccc24fbb9c",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          82,
+          22,
+          518,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 174390,
+        "bytes": 230696
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          139,
+          48
+        ],
+        [
+          151,
+          106
+        ],
+        [
+          107,
+          131
+        ],
+        [
+          201,
+          139
+        ],
+        [
+          145,
+          77
+        ],
+        [
+          206,
+          106
+        ]
+      ],
+      "melee": [
+        [
+          150,
+          73
+        ],
+        [
+          162,
+          117
+        ],
+        [
+          65,
+          135
+        ],
+        [
+          222,
+          143
+        ],
+        [
+          156,
+          95
+        ],
+        [
+          217,
+          117
+        ]
+      ],
+      "cast": [
+        [
+          159,
+          45
+        ],
+        [
+          169,
+          98
+        ],
+        [
+          92,
+          130
+        ],
+        [
+          219,
+          138
+        ],
+        [
+          164,
+          72
+        ],
+        [
+          224,
+          98
+        ]
+      ],
+      "hurt": [
+        [
+          191,
+          29
+        ],
+        [
+          161,
+          90
+        ],
+        [
+          100,
+          128
+        ],
+        [
+          209,
+          136
+        ],
+        [
+          176,
+          60
+        ],
+        [
+          216,
+          90
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/frostgolem.webp",
+        "sha256": "bf4fca588daa10a11c1b4185829cc07090015a3d449caf86a421b225eecdc2e0"
+      },
+      {
+        "path": "src/assets/portraits/frostgolem.webp",
+        "sha256": "3a0cdbdba8833814db311d94fda8bbcb0d4f083123453577da47fc4e30a481c6"
+      }
+    ],
+    "sharedScale": 0.7944664031620553,
+    "geometry": {
+      "bbox": [
+        112,
+        40,
+        489,
+        424
+      ],
+      "contact": 0.26666666666666666,
+      "shield": [
+        0.432,
+        0.4133
+      ]
+    }
+  },
+  "ashowl": {
+    "card": "SC041",
+    "master": {
+      "name": "a_clean_transparent_png_sprite_sheet_with_no_backg.png",
+      "sha256": "af188e03b0da3538df4bc6408eb3fd20d083877c4b0d3287dbf50879fe2a4846",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC041_ashowl.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/ashowl/idle.webp",
+        "sha256": "71cdd73a8aed2ab8e3d4c98f871a5c6eb2d84d79eb6b75668789053022fbbaf9",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          30,
+          70,
+          569,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 177559,
+        "bytes": 193618,
+        "reach": 0.3883333333333333
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/ashowl/melee.webp",
+        "sha256": "1bc0a0c13f5fbac08675c0ede15b74a31534ffa72277f8572771e3790136c98f",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          30,
+          91,
+          571,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 182101,
+        "bytes": 186222,
+        "reach": 0.355
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/ashowl/cast.webp",
+        "sha256": "a5282c5649d8140ac14bb1c098779de0b76491a8a2c3d4286bbf81bf037af67c",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          24,
+          24,
+          577,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 150404,
+        "bytes": 238210
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/ashowl/hurt.webp",
+        "sha256": "369d508a4ff5860bc13e01a89164511655cf6c4ba85162e3b05145c27412bc5b",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          25,
+          581,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 159972,
+        "bytes": 230376
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          114,
+          91
+        ],
+        [
+          130,
+          132
+        ],
+        [
+          128,
+          166
+        ],
+        [
+          161,
+          168
+        ],
+        [
+          122,
+          112
+        ],
+        [
+          185,
+          132
+        ]
+      ],
+      "melee": [
+        [
+          80,
+          144
+        ],
+        [
+          133,
+          160
+        ],
+        [
+          56,
+          169
+        ],
+        [
+          161,
+          170
+        ],
+        [
+          106,
+          152
+        ],
+        [
+          188,
+          160
+        ]
+      ],
+      "cast": [
+        [
+          129,
+          55
+        ],
+        [
+          142,
+          106
+        ],
+        [
+          128,
+          160
+        ],
+        [
+          161,
+          162
+        ],
+        [
+          136,
+          80
+        ],
+        [
+          197,
+          106
+        ]
+      ],
+      "hurt": [
+        [
+          157,
+          57
+        ],
+        [
+          145,
+          104
+        ],
+        [
+          128,
+          160
+        ],
+        [
+          161,
+          162
+        ],
+        [
+          151,
+          80
+        ],
+        [
+          200,
+          104
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/ashowl.webp",
+        "sha256": "fe2601b1befe7a0bd1041d5a06341c0ed08824b9ea408c12dc0bb32b02760f5d"
+      },
+      {
+        "path": "src/assets/portraits/ashowl.webp",
+        "sha256": "e62c33c4b78aaaf0c403a0925b8f7c2400485d9f859302680219868e7185033a"
+      }
+    ],
+    "sharedScale": 0.7516778523489933,
+    "geometry": {
+      "bbox": [
+        30,
+        70,
+        569,
+        424
+      ],
+      "contact": 0.3883333333333333,
+      "shield": [
+        0.4893,
+        0.3883
+      ]
+    }
+  },
+  "runelynx": {
+    "card": "SC042",
+    "master": {
+      "name": "a_clean_png_sprite_sheet_on_a_transparent_checkerb.png",
+      "sha256": "4dad974ccd87a4df51770561a9599c75c0ccbb24d9a9122b57affc03e58bf587",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC042_runelynx.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/runelynx/idle.webp",
+        "sha256": "fca1574dc1862fdf5ce8fc2e91d1aca1b76aeec70519d6bdf7b361be61b95d2f",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          112,
+          69,
+          488,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 213614,
+        "bytes": 144248,
+        "reach": 0.24833333333333332
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/runelynx/melee.webp",
+        "sha256": "a119c253fda0b833a6719868782b18c4a8cf82987a9794aeeae5fab0a4d7be07",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          114,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 206738,
+        "bytes": 154302,
+        "reach": 0.37666666666666665
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/runelynx/cast.webp",
+        "sha256": "f9d9268c8772f2c311a436a6b320c1a0875c8d6d0d252bf3f723cdd11040580b",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          82,
+          28,
+          519,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 201905,
+        "bytes": 162104
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/runelynx/hurt.webp",
+        "sha256": "0d3ca29c3b9197db5e7be915a2b9f65920d7f93beef21a598cb8f004dcf1d5a1",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          96,
+          31,
+          505,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 212499,
+        "bytes": 143292
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          87,
+          87
+        ],
+        [
+          141,
+          139
+        ],
+        [
+          112,
+          196
+        ],
+        [
+          195,
+          196
+        ],
+        [
+          114,
+          113
+        ],
+        [
+          196,
+          139
+        ]
+      ],
+      "melee": [
+        [
+          90,
+          132
+        ],
+        [
+          171,
+          142
+        ],
+        [
+          49,
+          162
+        ],
+        [
+          217,
+          198
+        ],
+        [
+          130,
+          137
+        ],
+        [
+          226,
+          142
+        ]
+      ],
+      "cast": [
+        [
+          113,
+          43
+        ],
+        [
+          158,
+          111
+        ],
+        [
+          107,
+          194
+        ],
+        [
+          203,
+          194
+        ],
+        [
+          136,
+          77
+        ],
+        [
+          213,
+          111
+        ]
+      ],
+      "hurt": [
+        [
+          157,
+          45
+        ],
+        [
+          178,
+          108
+        ],
+        [
+          109,
+          194
+        ],
+        [
+          199,
+          194
+        ],
+        [
+          168,
+          76
+        ],
+        [
+          233,
+          108
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/runelynx.webp",
+        "sha256": "acdf1be89678264eda1c7d22a49936cab97695625ab33431594a4fec5c373b37"
+      },
+      {
+        "path": "src/assets/portraits/runelynx.webp",
+        "sha256": "a01ef9e9f23786fedb1f1ba199215daf948bf6a24480740ac731727d7964a3ea"
+      }
+    ],
+    "sharedScale": 0.7446808510638298,
+    "geometry": {
+      "bbox": [
+        112,
+        69,
+        488,
+        424
+      ],
+      "contact": 0.24833333333333332,
+      "shield": [
+        0.4498,
+        0.3892
+      ]
+    }
+  },
+  "auroraowl": {
+    "card": "SC043",
+    "master": {
+      "name": "a_detailed_sprite_sheet_style_illustration_on_a_tr.png",
+      "sha256": "e58f6650171c5785132d7e4b3c3e7f8028d3c374f8ca6c2bcdd24eaae5aeed21",
+      "archivedIn": "CARD_GAMEv2_PREVIEW66_APPROVED_MASTERS.zip",
+      "path": "SC043_auroraowl.png"
+    },
+    "frames": {
+      "idle": {
+        "path": "src/assets/combat-frames/auroraowl/idle.webp",
+        "sha256": "f7bafcad1d355a5e87ed1a7478d07d19f3cadd5cc6b6ef83c6f9263d26f8c0e1",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          23,
+          60,
+          577,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 173586,
+        "bytes": 225404,
+        "reach": 0.4
+      },
+      "melee": {
+        "path": "src/assets/combat-frames/auroraowl/melee.webp",
+        "sha256": "00b88c4004bbf3ea169b7879f863661b26296d758976331ca7137a3296edce96",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          24,
+          93,
+          575,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 180240,
+        "bytes": 207866,
+        "reach": 0.3616666666666667
+      },
+      "cast": {
+        "path": "src/assets/combat-frames/auroraowl/cast.webp",
+        "sha256": "c3146a3931610a14a0f6b00148622f1942851d1ef9ae6bada1ad7a9608defe6b",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          24,
+          24,
+          576,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 156538,
+        "bytes": 253210
+      },
+      "hurt": {
+        "path": "src/assets/combat-frames/auroraowl/hurt.webp",
+        "sha256": "45d05170cc493f2efc73bd3c2018585bef84e6258e446c4e9c020c1df19d0fec",
+        "width": 600,
+        "height": 480,
+        "bbox": [
+          20,
+          41,
+          580,
+          424
+        ],
+        "ground": 424,
+        "alphaZero": 161399,
+        "bytes": 247152
+      }
+    },
+    "anchors": {
+      "idle": [
+        [
+          116,
+          73
+        ],
+        [
+          132,
+          119
+        ],
+        [
+          128,
+          165
+        ],
+        [
+          161,
+          166
+        ],
+        [
+          124,
+          96
+        ],
+        [
+          187,
+          119
+        ]
+      ],
+      "melee": [
+        [
+          67,
+          143
+        ],
+        [
+          128,
+          158
+        ],
+        [
+          53,
+          169
+        ],
+        [
+          161,
+          171
+        ],
+        [
+          98,
+          150
+        ],
+        [
+          183,
+          158
+        ]
+      ],
+      "cast": [
+        [
+          125,
+          45
+        ],
+        [
+          140,
+          100
+        ],
+        [
+          128,
+          160
+        ],
+        [
+          161,
+          162
+        ],
+        [
+          132,
+          72
+        ],
+        [
+          195,
+          100
+        ]
+      ],
+      "hurt": [
+        [
+          151,
+          54
+        ],
+        [
+          143,
+          99
+        ],
+        [
+          128,
+          162
+        ],
+        [
+          161,
+          164
+        ],
+        [
+          147,
+          76
+        ],
+        [
+          198,
+          99
+        ]
+      ]
+    },
+    "staticAssets": [
+      {
+        "path": "src/assets/sprites/auroraowl.webp",
+        "sha256": "75069f3f5178838c5dda5e4b344367f75a18782b1c7e8b32eec9e859ed7989e4"
+      },
+      {
+        "path": "src/assets/portraits/auroraowl.webp",
+        "sha256": "6aef26dd2a51c360c365fdafce086a94e16039aac901f57306da6650da7fba58"
+      }
+    ],
+    "sharedScale": 0.7557354925775979,
+    "geometry": {
+      "bbox": [
+        23,
+        60,
+        577,
+        424
+      ],
+      "contact": 0.4,
+      "shield": [
+        0.4958,
+        0.3967
+      ]
+    }
+  }
+}

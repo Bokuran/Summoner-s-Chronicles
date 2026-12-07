@@ -1,4 +1,4 @@
-import { captureResult, claimVictory, scaledBeast, MOVES, PASSIVES, SKILL_COST, SKILL_COOLDOWN, actionCost, innateCooldown, type Battle, type BeastId, type Progress } from './battle.ts';
+import { captureResult, claimVictory, scaledBeast, MOVES, PASSIVES, actionCost, innateCooldown, type Battle, type BeastId, type Progress } from './battle.ts';
 import { withGear, weaponSkill, type Loadout, type GearUpgrades } from './equipment.ts';
 import { actionDetails, passiveDetails } from './skillDescriptions.ts';
 import { rarityColor } from './rarity.ts';

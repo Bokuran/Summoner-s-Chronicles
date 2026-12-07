@@ -14,8 +14,7 @@
 .world-clock .subtle{padding:4px 8px;font-size:12px;}
 @media(max-width:850px){.world-clock{top:auto;bottom:108px;}}
 
-/* Weather is behind the HUD, never intercepts controls. */
-.world-canvas canvas.world-rain{position:absolute;inset:0;pointer-events:none;z-index:0;}
+/* Weather particles are rendered in the Three.js world, behind the HUD. */
 .world-clock .weather-control{min-width:76px;}
 @media(max-width:420px){.world-clock{gap:4px;padding:4px 5px;font-size:10px;}.world-clock .subtle{padding:4px 5px;font-size:10px;}}
 
@@ -52,3 +51,16 @@
 .interaction-hint span {min-width:0;overflow-wrap:anywhere;}
 @media(max-width:560px){.quest[data-collapsed='true']{max-width:165px;}.guide-toggle{font-size:10px;}}
 
+
+/* PREVIEW37: real scene readiness gate, above HUD and narrative. */
+.location-loading{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse at 50% 36%,#233d4b 0%,#101f2a 45%,#080f17 100%);color:#e9dfc3;text-align:center;padding:24px;pointer-events:auto;}
+.location-loading-content{width:min(520px,88vw);display:grid;justify-items:center;gap:18px;}
+.location-loading-mark{display:grid;place-items:center;width:78px;height:78px;border:1px solid #c3a36a;transform:rotate(45deg);border-radius:14px;color:#f2d89d;font-size:40px;box-shadow:0 0 42px #cfb07124,inset 0 0 22px #cfb07118;}
+.location-loading-brand{font-family:Georgia,serif;font-size:20px;letter-spacing:.07em;color:#d4bd87;margin-top:18px;}
+.location-loading h2{font-family:Georgia,serif;font-size:clamp(25px,4vw,40px);font-weight:500;}
+.location-loading p{min-height:22px;color:#c2d1d1;}
+.location-loading small{color:#8eaaa9;margin-top:12px;}
+.location-loading-track{height:5px;width:min(330px,80vw);border-radius:6px;overflow:hidden;background:#d6bd8b26;}
+.location-loading-track i{display:block;width:36%;height:100%;background:linear-gradient(90deg,transparent,#e1c48b,transparent);animation:location-load 1.4s ease-in-out infinite;}
+@keyframes location-load{from{transform:translateX(-110%)}to{transform:translateX(390%)}}
+@media(prefers-reduced-motion:reduce){.location-loading-track i{animation:none;width:100%;opacity:.65;}}

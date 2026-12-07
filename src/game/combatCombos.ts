@@ -1,6 +1,7 @@
 import type { CombatState } from './tactics.ts';
 export const COMBO_MARKS = ['wet', 'chill', 'thornMark', 'darkMark'] as const;
 export type ComboMark = typeof COMBO_MARKS[number];
+export const MARK_ROUNDS = 3;
 export type Reaction = 'overload' | 'shatter' | 'rend' | 'ignite' | 'eclipse';
 export const MARK_NAMES: Record<ComboMark, string> = { wet: 'Намокание', chill: 'Обморожение', thornMark: 'Терновая метка', darkMark: 'Метка тьмы' };
 export const REACTIONS = {
@@ -23,7 +24,7 @@ export function selectReaction(reaction: Reaction | undefined, target: CombatSta
     return target[rule.mark] ? rule : undefined;
 }
 // Application round is not counted; a mark is available for three following rounds.
-export function applyMark(state: CombatState, mark: ComboMark) { state[mark] = 4; }
+export function applyMark(state: CombatState, mark: ComboMark) { state[mark] = MARK_ROUNDS + 1; }
 export function tickMarks(state: CombatState) {
     for (const mark of COMBO_MARKS) {
         if ((state[mark] ?? 0) > 1)

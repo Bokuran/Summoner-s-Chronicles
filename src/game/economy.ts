@@ -1,16 +1,13 @@
-import { treasureGold } from './exploration.ts';
-import { huntGold } from './loot.ts';
-import { storyGold } from './story.ts';
-import { questGold } from './quests.ts';
+import { changeGold, legacyGold } from './wallet.ts';
 import { XP_REWARDS, currentHp, scaledBeast, type BeastId, type EnemyId, type Health, type Progress } from './battle.ts';
 import type { Bag } from './inventory.ts';
 export const START_GOLD = 30;
-export const PRICES = { wood: { buy: 6, sell: 3 }, ore: { buy: 10, sell: 5 }, herb: { buy: 4, sell: 2 }, silver: { buy: 18, sell: 9 }, rune: { buy: 28, sell: 14 }, echoReed: { buy: 9, sell: 4 }, veinOre: { buy: 16, sell: 7 } } as const;
-export const POTION_PRICE = 12;
+export const PRICES = { wood: { buy: 6, sell: 3 }, ore: { buy: 10, sell: 5 }, herb: { buy: 4, sell: 2 }, silver: { buy: 18, sell: 9 }, rune: { buy: 28, sell: 14 }, echoReed: { buy: 9, sell: 4 }, veinOre: { buy: 16, sell: 7 }, potion: { buy: 12, sell: 6 } } as const;
+export const POTION_PRICE = PRICES.potion.buy;
 export const POTION_HEAL = .4;
 export const POTION_HERBS = 2;
-export type MarketMaterial = keyof typeof PRICES;
-export const MARKET_MATERIALS = Object.keys(PRICES) as MarketMaterial[];
+export type MarketMaterial = Exclude<keyof typeof PRICES, 'potion'>;
+export const MARKET_MATERIALS = (Object.keys(PRICES) as TradeId[]).filter((id): id is MarketMaterial => id !== 'potion');
 export type TradeId = MarketMaterial | 'potion';
 export const ALL_MARKET_ITEMS: readonly TradeId[] = [...MARKET_MATERIALS, 'potion'];
 export const MARKET_ITEMS: readonly TradeId[] = ALL_MARKET_ITEMS.filter(id => id !== 'echoReed' && id !== 'veinOre');
@@ -25,15 +22,11 @@ export type Economy = {
 export const emptyEconomy = (): Economy => ({ bought: {}, sold: {}, used: 0 });
 export const goldReward = (id: EnemyId) => XP_REWARDS[id] / 2;
 export function goldBalance(bag: Bag, progress: Progress): number {
-    const e = bag.economy ?? emptyEconomy();
-    let gold = START_GOLD + treasureGold(bag) + huntGold(bag.hunts) + questGold(bag) + storyGold(bag) + progress.defeated.reduce((n, id) => n + goldReward(id as EnemyId), 0);
-    for (const id of MARKET_MATERIALS)
-        gold += (e.sold[id] ?? 0) * PRICES[id].sell - (e.bought[id] ?? 0) * PRICES[id].buy;
-    return gold - (e.bought.potion ?? 0) * POTION_PRICE + (e.sold.potion ?? 0) * 6;
+    return bag.wallet?.gold ?? legacyGold(bag, progress);
 }
 export const potionCount = (bag: Bag) => (bag.economy?.bought.potion ?? 0) + (bag.economy?.brewed ?? 0) - (bag.economy?.sold.potion ?? 0) - (bag.economy?.used ?? 0);
 export const tradeCount = (bag: Bag, id: TradeId) => id === 'potion' ? potionCount(bag) : bag.items[id] ?? 0;
-export const price = (id: TradeId, mode: 'buy' | 'sell') => id === 'potion' ? (mode === 'buy' ? POTION_PRICE : 6) : PRICES[id][mode];
+export const price = (id: TradeId, mode: 'buy' | 'sell') => PRICES[id][mode];
 export function trade(bag: Bag, progress: Progress, id: TradeId, mode: 'buy' | 'sell', atMerchant: boolean, quantity = 1, zone = 'city'): Bag {
     if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 10 || !atMerchant || !marketItems(zone).includes(id) || !(mode === 'buy' || mode === 'sell'))
         return bag;
@@ -44,7 +37,7 @@ export function trade(bag: Bag, progress: Progress, id: TradeId, mode: 'buy' | '
     if (count > 1000000)
         return bag;
     const economy = { ...e, [key]: { ...e[key], [id]: count } };
-    return { ...bag, economy, items: id === 'potion' ? bag.items : { ...bag.items, [id]: tradeCount(bag, id) + (mode === 'buy' ? quantity : -quantity) } };
+    return changeGold({ ...bag, economy, items: id === 'potion' ? bag.items : { ...bag.items, [id]: tradeCount(bag, id) + (mode === 'buy' ? quantity : -quantity) } }, price(id, mode) * quantity * (mode === 'buy' ? -1 : 1));
 }
 export function usePotion(bag: Bag, progress: Progress, health: Health, id: BeastId, inBattle: boolean): {
     bag: Bag;

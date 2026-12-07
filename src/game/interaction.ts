@@ -1,9 +1,8 @@
-import { NOCTYL_TRIAL_ID } from './echoTower.ts';
 import { nearestExploration, type Waypoint, type Treasure } from './exploration.ts';
 import type { Bag } from './inventory.ts';
 import { gateFor, nearestCityNpc, encountersFor, type Point, type Zone, type CityNpc } from './world.ts';
 import { nearestResource, type Resource } from './inventory.ts';
-import { nearestLiveEncounter, type LiveEncounter, type Respawns } from './hunting.ts';
+import { isRoamingTrial, nearestLiveEncounter, type LiveEncounter, type Respawns } from './hunting.ts';
 import type { TowerTrial } from './towerTrials.ts';
 export type Interaction = {
     kind: 'npc';
@@ -33,7 +32,7 @@ export function selectInteraction(p: Point, zone: Zone, live: readonly LiveEncou
     const gate = gateFor(p, zone);
     if (gate && gateEnabled)
         return { kind: 'gate', zone: gate, enabled: true };
-    const exploration = bag && nearestExploration(p, zone, bag, respawns, now, live.find(e => e.trial === NOCTYL_TRIAL_ID));
+    const exploration = bag && nearestExploration(p, zone, bag, respawns, now, live.find(e => e.trial && isRoamingTrial(e.trial)));
     if (exploration && (!('kind' in exploration) || exploration.kind !== 'trial' || canFight))
         return { kind: 'exploration', node: exploration };
     const beast = canFight ? nearestLiveEncounter(p, live.filter(e => !e.trial && encountersFor(zone).some(x => x.id === e.id))) : null;

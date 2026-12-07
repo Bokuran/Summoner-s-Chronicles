@@ -1,5 +1,6 @@
-import type { Element, VisualPhase } from '../game/battle.ts';
+import type { Beast, Element, VisualPhase } from '../game/battle.ts';
 import { impactMs, phaseMs } from '../components/battleMotion.ts';
+import { beastMoveFx, type FxMotif } from '../components/beastBattleFx.ts';
 export type CombatCue = 'swing' | 'weapon' | 'guard' | 'switch' | 'freeze' | 'burn' | 'bleed' | 'heal' | 'hit' | 'shield' | 'shieldHit' | 'break' | 'pierce' | 'drain' | 'passive' | 'charge' | 'victory' | 'defeat' | Element;
 export type SoundVoice = {
     kind: 'tone';
@@ -17,41 +18,76 @@ export type SoundVoice = {
     filter: BiquadFilterType;
     delay: number;
 };
-const tone = (frequency: number, end: number, duration: number, level: number, wave: OscillatorType = 'sine', delay = 0): SoundVoice => ({ kind: 'tone', frequency, end, duration, level, wave, delay });
-const noise = (frequency: number, duration: number, level: number, filter: BiquadFilterType = 'bandpass', delay = 0): SoundVoice => ({ kind: 'noise', frequency, duration, level, filter, delay });
+export const tone = (frequency: number, end: number, duration: number, level: number, wave: OscillatorType = 'sine', delay = 0): SoundVoice => ({ kind: 'tone', frequency, end, duration, level, wave, delay });
+export const noise = (frequency: number, duration: number, level: number, filter: BiquadFilterType = 'bandpass', delay = 0): SoundVoice => ({ kind: 'noise', frequency, duration, level, filter, delay });
 // Original synthesized sound recipes. No external recordings and no gameplay RNG.
 export const COMBAT_SOUNDS: Record<CombatCue, readonly SoundVoice[]> = {
-    swing: [noise(1100, .19, .14, 'highpass'), tone(340, 120, .18, .065, 'triangle')],
-    weapon: [noise(2900, .19, .14, 'bandpass'), tone(950, 410, .22, .07, 'triangle')],
-    guard: [tone(180, 260, .23, .075, 'triangle'), noise(480, .17, .09)],
-    switch: [noise(1300, .25, .11, 'highpass'), tone(330, 520, .21, .05)],
-    freeze: [tone(1700, 1150, .16, .075, 'sine'), tone(2400, 1600, .15, .04, 'sine', .04)],
-    burn: [noise(1400, .18, .10, 'bandpass'), tone(95, 70, .15, .04, 'triangle')],
-    bleed: [noise(500, .13, .10), tone(130, 65, .12, .055)],
-    heal: [tone(523, 659, .22, .065), tone(784, 1047, .18, .05, 'sine', .045)],
-    hit: [noise(550, .15, .14), tone(120, 52, .17, .085, 'triangle')],
-    shield: [tone(420, 840, .20, .075, 'sine'), tone(630, 940, .19, .045, 'triangle')],
-    shieldHit: [tone(720, 460, .16, .07, 'triangle'), noise(1550, .12, .09)],
-    break: [noise(2100, .23, .10, 'bandpass'), tone(1800, 280, .23, .07, 'triangle')],
-    pierce: [tone(1050, 180, .16, .08, 'sawtooth'), noise(2100, .15, .09)],
-    drain: [tone(860, 220, .20, .065, 'triangle'), tone(430, 160, .18, .05, 'sine', .04)],
-    passive: [tone(880, 1175, .15, .055), tone(1320, 1568, .13, .035, 'sine', .045)],
-    charge: [tone(170, 400, .26, .07, 'triangle')],
-    water: [noise(780, .24, .13, 'lowpass'), tone(510, 190, .22, .065)],
-    nature: [noise(1850, .21, .12, 'bandpass'), tone(440, 660, .23, .055, 'triangle')],
-    fire: [noise(1150, .26, .12, 'bandpass'), tone(160, 65, .25, .08, 'triangle')],
-    lightning: [noise(2400, .13, .10, 'bandpass'), tone(1150, 210, .14, .055, 'triangle')],
-    earth: [noise(260, .27, .15, 'lowpass'), tone(90, 43, .27, .09, 'triangle')],
-    air: [noise(1150, .27, .14, 'highpass'), tone(780, 330, .24, .06)],
+    swing: [noise(1350, .15, .12, 'bandpass'), tone(560, 170, .15, .045, 'triangle')],
+    weapon: [noise(2500, .15, .10), tone(1180, 480, .20, .06, 'triangle')],
+    guard: [tone(220, 320, .20, .065, 'triangle'), noise(600, .16, .055)],
+    switch: [noise(950, .21, .075, 'bandpass'), tone(370, 620, .19, .04)],
+    freeze: [tone(1580, 1060, .18, .055), tone(2150, 1420, .22, .038, 'sine', .035)],
+    burn: [noise(1150, .23, .085), tone(165, 80, .20, .055, 'triangle')],
+    bleed: [noise(430, .12, .09), tone(145, 58, .14, .06)],
+    heal: [tone(523, 784, .34, .075), tone(659, 1047, .30, .055, 'sine', .065)],
+    hit: [noise(690, .12, .15), tone(150, 48, .18, .11, 'triangle')],
+    shield: [tone(370, 740, .27, .07, 'triangle'), tone(880, 1320, .29, .045, 'sine', .045)],
+    shieldHit: [tone(930, 360, .18, .075, 'triangle'), noise(1250, .13, .08)],
+    break: [noise(2000, .25, .10), tone(1550, 210, .28, .065, 'triangle')],
+    pierce: [tone(900, 190, .15, .055, 'triangle'), noise(2200, .14, .075)],
+    drain: [tone(680, 190, .27, .055, 'triangle'), tone(340, 125, .24, .05, 'sine', .045)],
+    passive: [tone(660, 880, .18, .045), tone(990, 1320, .21, .035, 'sine', .04)],
+    charge: [tone(135, 340, .36, .085, 'triangle')],
+    water: [noise(520, .32, .12, 'lowpass'), tone(440, 145, .29, .075)],
+    nature: [noise(1200, .28, .10), tone(392, 659, .29, .055, 'sine', .02)],
+    fire: [noise(900, .33, .115), tone(195, 58, .30, .085, 'triangle')],
+    lightning: [noise(2450, .15, .10), tone(1250, 160, .19, .075, 'triangle')],
+    earth: [noise(290, .32, .14, 'lowpass'), tone(115, 39, .32, .11, 'triangle')],
+    air: [noise(1450, .33, .11, 'bandpass'), tone(740, 240, .27, .055)],
     victory: [tone(523, 523, .17, .085, 'triangle'), tone(659, 659, .19, .075, 'triangle', .12), tone(784, 784, .28, .08, 'sine', .24)],
     defeat: [tone(330, 294, .22, .08, 'triangle'), tone(262, 196, .32, .075, 'sine', .18)]
 };
+// Layered impact recipes replace (rather than stack on) the normal hit.
+const HEAVY_HIT = [noise(400, .23, .15, 'lowpass'), tone(135, 34, .29, .13, 'triangle')];
+const FINAL_HIT = [noise(620, .18, .13), tone(220, 42, .38, .10, 'triangle')];
+const STAR_HIT = [noise(420, .23, .12, 'lowpass'), tone(660, 90, .28, .09, 'triangle')];
+// Use the existing visual motif; these are sound colors, not new gameplay elements.
+const MOTIF_SOUNDS: Partial<Record<FxMotif, readonly SoundVoice[]>> = {
+    ice: [noise(2200, .19, .075), tone(1540, 720, .30, .055, 'sine', .025)],
+    snow: [noise(1100, .31, .07), tone(1320, 880, .32, .045)],
+    shadow: [tone(210, 62, .34, .095, 'triangle'), noise(480, .29, .075, 'lowpass')],
+    void: [tone(280, 46, .38, .09, 'triangle'), tone(410, 110, .31, .055, 'sine', .035)],
+    moon: [tone(440, 740, .31, .055), tone(1175, 880, .26, .04, 'sine', .06)],
+    sun: [tone(587, 880, .31, .065), tone(1175, 1568, .27, .045, 'sine', .04)],
+    rune: [tone(330, 550, .29, .06, 'triangle'), tone(990, 660, .29, .035, 'sine', .04)],
+    crystal: [tone(1400, 900, .26, .055), tone(2100, 1320, .29, .04, 'sine', .035)],
+    metal: COMBAT_SOUNDS.weapon, claw: COMBAT_SOUNDS.swing, fang: COMBAT_SOUNDS.swing,
+    horn: COMBAT_SOUNDS.earth, wave: COMBAT_SOUNDS.water, flame: COMBAT_SOUNDS.fire,
+    lava: COMBAT_SOUNDS.fire, leaf: COMBAT_SOUNDS.nature, vine: COMBAT_SOUNDS.nature,
+    bolt: COMBAT_SOUNDS.lightning, stone: COMBAT_SOUNDS.earth, wind: COMBAT_SOUNDS.air,
+    feather: [noise(1050, .22, .095), tone(680, 350, .21, .035)]
+};
+export function motifVoices(phase: VisualPhase, cue: CombatCue, actor?: Beast): readonly SoundVoice[] {
+    const motif = actor && cue === phase.element ? beastMoveFx(actor.id, phase.action, actor.trial)?.motif : undefined;
+    return motif ? MOTIF_SOUNDS[motif] ?? impactVoices(phase, cue) : impactVoices(phase, cue);
+}
+export function impactVoices(p: VisualPhase, cue: CombatCue): readonly SoundVoice[] {
+    if (cue !== 'hit')
+        return COMBAT_SOUNDS[cue];
+    if (p.bossBurst?.kind === 'star' && !p.bossBurst.interrupted)
+        return STAR_HIT;
+    if ((p.allyDelta < 0 && p.allyHp === 0) || (p.enemyDelta < 0 && p.enemyHp === 0))
+        return FINAL_HIT;
+    if (p.action === 'heavy' && p.attack)
+        return HEAVY_HIT;
+    return COMBAT_SOUNDS.hit;
+}
 export type CombatSoundEvent = {
     cue: CombatCue;
     offset: number;
     strength: number;
 };
-export function combatSoundPlan(p: VisualPhase): CombatSoundEvent[] {
+export function combatSoundPlan(p: VisualPhase, actor?: Beast): CombatSoundEvent[] {
     const out: CombatSoundEvent[] = [];
     const add = (cue: CombatCue, offset: number, strength = 1) => {
         if (!out.some(v => v.cue === cue))
@@ -75,9 +111,10 @@ export function combatSoundPlan(p: VisualPhase): CombatSoundEvent[] {
         else if (p.action === 'guard')
             add('guard', .03);
         else {
-            if (p.action === 'heavy')
+            if (p.action === 'heavy' && !p.bossBurst?.followup)
                 add('charge', 0);
-            add(p.element, p.action === 'heavy' ? .11 : .04, p.action === 'heavy' ? 1.15 : 1);
+            const delivery = actor ? beastMoveFx(actor.id, p.action, actor.trial)?.delivery : undefined;
+            add(p.element, delivery === 'contact' ? impact - .1 : p.action === 'heavy' ? .11 : .04, p.action === 'heavy' ? 1.15 : 1);
         }
     }
     const targetDelta = p.side === 'ally' ? p.enemyDelta : p.allyDelta;
@@ -101,9 +138,9 @@ export function combatSoundPlan(p: VisualPhase): CombatSoundEvent[] {
     return out.sort((a, b) => a.offset - b.offset);
 }
 // Keep the scheduled sound inside the exact visual phase window (including reduced motion).
-export function combatVoices(p: VisualPhase, durationMs: number): SoundVoice[] {
+export function combatVoices(p: VisualPhase, durationMs: number, actor?: Beast): SoundVoice[] {
     const scale = Math.min(1, durationMs / phaseMs(p));
-    return combatSoundPlan(p).flatMap(event => COMBAT_SOUNDS[event.cue].map(v => ({ ...v, delay: (event.offset + v.delay) * scale, duration: Math.max(.025, v.duration * scale), level: v.level * event.strength }))).map(v => ({ ...v, duration: Math.min(v.duration, Math.max(.025, durationMs / 1000 - v.delay - .012)) }));
+    return combatSoundPlan(p, actor).flatMap(event => motifVoices(p, event.cue, actor).map(v => ({ ...v, delay: (event.offset + v.delay) * scale, duration: Math.max(.025, v.duration * scale), level: v.level * event.strength }))).map(v => ({ ...v, duration: Math.min(v.duration, Math.max(.025, durationMs / 1000 - v.delay - .012)) }));
 }
 // A completed battle restored from storage must not replay its result cue.
 export function battleOutcome(previouslyActive: boolean, status: 'active' | 'victory' | 'defeat' | undefined, animating: boolean) {

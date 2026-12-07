@@ -16,6 +16,9 @@ export function duoEnemyStats(beast: Beast): Beast {
         hp = 1.55;
         attack = 1.25;
     }
+    // Later ordinary encounters punish an unguarded party; retain their original HP budget.
+    if (!kind && !beast.trial && beast.level >= 15)
+        attack = 1.53;
     if (!beast.trial && ['fern', 'moon', 'glacier', 'cinder'].includes(beast.id))
         attack = 1.15;
     return { ...beast, hp: Math.round(beast.hp * hp), attack: Math.round(beast.attack * attack) };

@@ -42,8 +42,8 @@ export function describeSkillMotion(p:VisualPhase,side:BattleSide){
 }
 
 // Locomotion is a visual trait, independent from combat stats and elemental FX.
-const HEAVY_BEASTS=new Set(['stone','sentinel','obsidian','glacier','quartz','tide','iron','basalt','faultmole','scarab','leviathan']);
-const AIR_BEASTS=new Set(['wisp','ray','phoenix','harpy','chimeowl','storm','aether']);
+const HEAVY_BEASTS=new Set(['mossstag','frostgolem','stargolem','stone','sentinel','obsidian','glacier','quartz','tide','iron','basalt','faultmole','scarab','leviathan']);
+const AIR_BEASTS=new Set(['wisp','ray','phoenix','harpy','reedserpent','ashowl','auroraowl','mistowl','chimeowl','storm','aether']);
 const AGILE_BEASTS=new Set(['aqua','moss','ember','spark','gale','moon','frost','cinder','thorn','eclipse','glintnewt','veilram']);
 export function motionProfile(beast:Beast){
  if(beast.trial==='echo-noctyl')return 'air';
@@ -81,4 +81,18 @@ export function fighterMotion(phase:VisualPhase|undefined,side:BattleSide,beast:
  if(phase.action==='switch')return {profile,force,motion:'motion-enter',reaction:'none'} as const;
  if(phase.action==='skip')return {profile,force,motion:reaction==='hit'?'motion-hit':phase.endRound?'motion-ready':'motion-skip',reaction} as const;
  return {profile,force,motion:phase.attack?(fx.melee?'motion-lunge':'motion-cast'):'motion-guard',reaction} as const;
+}
+
+// Presentation severity is not a critical-hit mechanic. Only committed HP loss
+// can trigger a finisher; shield-only and periodic hits retain their own feedback.
+export function impactAccent(p:VisualPhase|undefined,side:BattleSide,impacted:boolean){
+ if(!p||!impacted||p.action==='switch')return 'none';
+ const delta=side==='ally'?p.allyDelta:p.enemyDelta, hp=side==='ally'?p.allyHp:p.enemyHp;
+ const shield=side==='ally'?p.allyShieldDelta:p.enemyShieldDelta;
+ if(delta<0){
+  if(hp===0)return 'finisher';
+  if(p.side!==side&&p.attack&&p.action==='heavy')return 'heavy';
+  return p.side===side&&p.turnEffects?.some(t=>t==='burn'||t==='bleed')?'periodic':'normal';
+ }
+ return shield<0?'shield':delta>0?'heal':'none';
 }

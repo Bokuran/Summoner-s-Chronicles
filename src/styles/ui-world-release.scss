@@ -60,3 +60,25 @@
 .settings-section input[type=file]{width:100%;max-width:100%;}
 @media(max-width:1050px){.fullscreen-menu .collection-filters{grid-template-columns:repeat(2,minmax(0,1fr));}.fullscreen-menu .collection-filters>input{grid-column:1/-1;}.squad-workspace{grid-template-columns:1fr;}.squad-instruction{padding:8px 12px;}.fullscreen-menu.settings-panel .settings-columns{grid-template-columns:repeat(2,minmax(0,1fr));}.settings-section:last-child{grid-column:1/-1;}}
 @media(max-width:680px){.fullscreen-menu .collection-filters,.beast-workspace,.fullscreen-menu .bestiary-detail,.fullscreen-menu.settings-panel .settings-columns{grid-template-columns:1fr;}.fullscreen-menu .collection-count{grid-column:1/-1;}.fullscreen-menu .compact-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:7px;}.squad-roster{grid-template-columns:1fr;}.fullscreen-menu .bestiary-detail>.bestiary-art{grid-row:auto;}.fullscreen-menu .compact-cards .summon-card-portrait{height:210px;}.settings-section:last-child{grid-column:auto;}}
+
+/* PREVIEW19: gear workbench keeps the existing collection art and palette. */
+.gear-workbench{grid-template-columns:minmax(220px,.65fr) minmax(0,1.8fr);}
+.gear-workbench>.collection-featured-card{position:sticky;top:0;align-self:start;}
+.gear-workbench .gear-slots{grid-template-columns:repeat(2,minmax(0,1fr));}
+.gear-workbench-summary,.gear-fill-confirm{display:grid;gap:8px;padding:12px;border:1px solid #b49b6560;border-radius:10px;background:#1a3039;}
+.gear-workbench-summary>strong{color:#e7d2a5;font-size:16px;}
+.gear-workbench-summary>span{font-variant-numeric:tabular-nums;color:#c2d5d6;}
+.gear-browser-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center;}
+.gear-browser-controls :is(input,select){min-width:0;width:100%;padding:8px;border:1px solid #48636a;border-radius:6px;background:#142b35;color:#e5e9e3;font:inherit;font-size:12px;}
+.gear-browser-controls button[aria-pressed='true']{border-color:#d5bc83;}
+.gear-deltas{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0;font-size:12px;font-variant-numeric:tabular-nums;}
+.gear-deltas span{padding:3px 6px;border:1px solid #48636a;border-radius:5px;color:#b9c9ce;background:#142b35;}
+.gear-deltas [data-delta='1'],.gear-positive{color:#b4e1bd!important;}
+.gear-deltas [data-delta='-1'],.gear-negative{color:#f3ae9f!important;}
+.talent-budget{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;}
+.talent-budget>span{padding:7px 3px;text-align:center;border:1px solid #48636a;border-radius:5px;background:#142b35;color:#92a4ad;}
+.talent-budget>[data-state='spent']{background:#465b43;color:#ddedbf;border-color:#a1bb82;}
+.talent-budget>[data-state='available']{color:#f4dfac;border-color:#d5bc83;}
+.talent-budget>small{grid-column:1/-1;}
+@media(max-width:850px){.gear-browser-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.gear-browser-controls>button{grid-column:1/-1;}}
+@media(max-width:680px){.gear-workbench{grid-template-columns:1fr;}.gear-workbench>.collection-featured-card{position:static;}.gear-workbench .gear-slots{grid-template-columns:1fr;}}

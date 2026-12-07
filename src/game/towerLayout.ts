@@ -149,7 +149,8 @@ const echoLayouts = Object.fromEntries(Object.values(firstTowerLayouts).map((bas
     const [floor, stone, glow] = echoColors[index];
     return [`echo${index + 1}`, { ...base, finish: 'echo', floor, stone, glow } satisfies TowerLayout];
 }));
-const layouts: Readonly<Partial<Record<string, TowerLayout>>> = { ...firstTowerLayouts, ...echoLayouts };
+const starLayouts = Object.fromEntries(Object.values(firstTowerLayouts).map((base, index) => [`star${index + 1}`, { ...base, finish: "echo", floor: 0x4c5268, stone: 0x292c43, glow: index === 9 ? 0xffd485 : 0xc2a8ff } satisfies TowerLayout]));
+const layouts: Readonly<Partial<Record<string, TowerLayout>>> = { ...firstTowerLayouts, ...echoLayouts, ...starLayouts };
 export const towerLayout = (zone: string): TowerLayout | undefined => Object.hasOwn(layouts, zone) ? layouts[zone] : undefined;
 export function towerWalkable(layout: TowerLayout, p: Point, radius = .42): boolean {
     if (!layout.rooms.some(r => contains(r, p)))
@@ -159,4 +160,8 @@ export function towerWalkable(layout: TowerLayout, p: Point, radius = .42): bool
         const dz = p.z - Math.max(a.z, Math.min(b.z, p.z));
         return dx * dx + dz * dz < radius * radius;
     });
+}
+// Rebuild the same union of floors, walls and arches used by the authored towers.
+export function rebuildTowerLayout(base: TowerLayout, rooms: readonly TowerRoom[]): TowerLayout {
+    return { ...layout(base.theme, base.floor, base.stone, base.glow, rooms.map(r => ({ ...r }))), finish: base.finish };
 }

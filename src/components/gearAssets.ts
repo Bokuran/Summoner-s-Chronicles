@@ -21,5 +21,7 @@ import lensPrism from '../assets/gear/lensPrism.webp?inline';
 import sunFocus from '../assets/gear/sunFocus.webp?inline';
 import bastionPlate from '../assets/gear/bastionPlate.webp?inline';
 import windSignet from '../assets/gear/windSignet.webp?inline';
-const ASSETS:Readonly<Record<RecipeId,string>>=Object.freeze({sunFocus,bastionPlate,windSignet,facetTalon,echoLamellar,lensPrism,claws,fang,hammer,runeblade,armor,mail,runeguard,crystal,prism,starcore,charm,pendant,oathring});
+import chorusSeal from '../assets/gear/chorusSeal.webp?inline';
+import resonanceHeart from '../assets/gear/resonanceHeart.webp?inline';
+const ASSETS:Readonly<Record<RecipeId,string>>=Object.freeze({chorusSeal,resonanceHeart,sunFocus,bastionPlate,windSignet,facetTalon,echoLamellar,lensPrism,claws,fang,hammer,runeblade,armor,mail,runeguard,crystal,prism,starcore,charm,pendant,oathring});
 export function gearArt(id:GearId):string {return ASSETS[gearBaseId(id)];}

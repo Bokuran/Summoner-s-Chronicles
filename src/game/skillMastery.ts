@@ -1,4 +1,4 @@
-import { beastLevelProgress, type Beast, type BeastId, type Progress } from './battle.ts';
+import { earnedDevelopmentLevel, beastLevelProgress, type Beast, type BeastId, type Progress } from './battle.ts';
 import { MOVES, type Innate, type Move } from './tactics.ts';
 export const MASTERY_SLOTS = ['skill', 'heavy', 'ward'] as const;
 export const MASTERY_CHOICES = ['damage', 'effect', 'tempo'] as const;
@@ -54,6 +54,8 @@ export function enhancedEffect(move: Move): {
 export function masteryOptions(id: BeastId, slot: Innate): Partial<Record<MasteryChoice, string>> {
     const move = MOVES[id][slot];
     const options: Partial<Record<MasteryChoice, string>> = {};
+    if (id === 'dawnstag' && slot === 'ward')
+        return options;
     if (move.power > 0)
         options.damage = '+10% к коэффициенту прямого урона.';
     const effect = enhancedEffect(move);
@@ -95,7 +97,7 @@ export function validSkillMastery(value: unknown, progress: Progress): value is 
         if (!progress.cards.includes(id) || !raw || typeof raw !== 'object' || Array.isArray(raw))
             return false;
         const entries = Object.entries(raw);
-        return entries.length > 0 && entries.length <= masteryPoints(beastLevelProgress(id as BeastId, progress).level) && entries.every(([slot, choice]) => MASTERY_SLOTS.includes(slot as Innate) && MASTERY_CHOICES.includes(choice as MasteryChoice) && !!masteryOptions(id as BeastId, slot as Innate)[choice as MasteryChoice]);
+        return entries.length > 0 && entries.length <= masteryPoints(earnedDevelopmentLevel(id as BeastId, progress)) && entries.every(([slot, choice]) => MASTERY_SLOTS.includes(slot as Innate) && MASTERY_CHOICES.includes(choice as MasteryChoice) && !!masteryOptions(id as BeastId, slot as Innate)[choice as MasteryChoice]);
     });
 }
 export function masteryAdjustedBeast(beast: Beast, progress: Progress, id: BeastId): Beast {

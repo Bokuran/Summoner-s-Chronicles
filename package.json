@@ -1,6 +1,6 @@
 {
   "name": "card-game-v2",
-  "version": "0.8.6.1",
+  "version": "0.9.0-preview.75",
   "private": true,
   "type": "module",
   "engines": {
@@ -10,16 +10,23 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/game.test.mjs",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"tests/*.test.mjs\"",
     "check:quality": "node scripts/quality.mjs",
     "format:core": "node scripts/quality.mjs --write",
     "typecheck": "tsc --noEmit",
-    "simulate:combat": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/simulate-combat.mjs"
+    "simulate:combat": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/simulate-combat.mjs",
+    "install:world-engines": "node scripts/install-world-engines.mjs",
+    "test:world-engines": "node scripts/test-world-engines.mjs",
+    "import:glb": "node scripts/import-glb.mjs"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "@recast-navigation/core": "0.44.0",
+    "@recast-navigation/generators": "0.44.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "three": "0.174.0"
+    "three": "0.174.0",
+    "yuka": "0.7.8"
   },
   "devDependencies": {
     "@types/react": "18.3.20",

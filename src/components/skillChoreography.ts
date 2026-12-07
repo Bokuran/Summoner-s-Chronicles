@@ -8,6 +8,18 @@ export type SkillCue=readonly [shape:Shape,flight:Flight,arms:number,reach:numbe
 export type SkillChoreography={id:string;shape:Shape;flight:Flight;arms:number;reach:number;tilt:number};
 type Trio=readonly [SkillCue,SkillCue,SkillCue];
 const CUES:Readonly<Record<BeastId,Trio>>={
+ reedserpent:[['feathers','arc',4,1.052,.2],['rings','helix',5,1.252,-.2],['shell','helix',3,0.902,.1]],
+ ashowl:[['feathers','arc',4,1.056,.2],['rings','helix',5,1.256,-.2],['shell','helix',3,0.906,.1]],
+ auroraowl:[['feathers','arc',4,1.058,.2],['rings','helix',5,1.258,-.2],['shell','helix',3,0.908,.1]],
+ mistowl:[['feathers','arc',4,1.05,.2],['rings','helix',5,1.25,-.2],['shell','helix',3,.9,.1]],
+ sunjackal:[['crescent','dive',3,1.121,-.3],['meteor','arc',5,1.301,.25],['rings','helix',4,0.901,.2]],
+ stormlynx:[['crescent','dive',3,1.124,-.3],['meteor','arc',5,1.304,.25],['rings','helix',4,0.904,.2]],
+ runelynx:[['crescent','dive',3,1.127,-.3],['meteor','arc',5,1.307,.25],['rings','helix',4,0.907,.2]],
+ amberlynx:[['crescent','dive',3,1.12,-.3],['meteor','arc',5,1.3,.25],['rings','helix',4,.9,.2]],
+ mossstag:[['prism','straight',4,1.153,.1],['quake','dive',6,1.403,.15],['shell','helix',5,1.053,-.2]],
+ frostgolem:[['prism','straight',4,1.155,.1],['quake','dive',6,1.405,.15],['shell','helix',5,1.055,-.2]],
+ stargolem:[['prism','straight',4,1.15,.1],['quake','dive',6,1.4,.15],['shell','helix',5,1.05,-.2]],
+ dawnstag:[['lance','arc',4,1.1,.2],['roots','helix',6,1.3,-.2],['crown','helix',6,1,.15]],
  veilram:[['roots','straight',3,1.05,.2],['fan','arc',5,1.25,-.2],['crown','helix',6,.9,.3]],
  glintnewt:[['prism','sine',3,.9,.3],['wave','straight',3,1.3,-.15],['shell','arc',3,1,.2]],
  chimeowl:[['rings','straight',3,.85,.1],['rings','helix',6,1.25,.25],['feathers','arc',5,.9,-.3]],
@@ -41,6 +53,8 @@ const CUES:Readonly<Record<BeastId,Trio>>={
  basalt:[['crescent','straight',3,1.15,.1],['meteor','dive',6,1.42,.4],['shell','straight',7,1.12,.15]],
 };
 const TRIALS:Readonly<Record<string,Trio>>={
+ 'elite-grove':[['storm','sine',5,1.321,.14],['storm','dive',7,1.421,.19],['rings','helix',6,1.121,.23]],
+ 'elite-ridge':[['prism','sine',5,1.323,.14],['quake','dive',8,1.423,.19],['shell','helix',6,1.123,.23]],
  thornwarden:[['roots','straight',5,1.24,.35],['quake','straight',7,1.46,-.2],['crown','helix',8,1.18,.25]],
  'echo-prism-warden':[['prism','straight',4,1.15,.2],['roots','helix',5,1.4,-.25],['crown','arc',6,1.12,.45]],
  'echo-canal-warden':[['lance','sine',3,1.18,-.2],['wave','helix',5,1.38,.4],['prism','helix',4,1.08,-.35]],
@@ -51,6 +65,16 @@ const TRIALS:Readonly<Record<string,Trio>>={
  'echo-mirror-warden':[['crescent','sine',3,1.17,.3],['prism','straight',6,1.43,-.4],['lance','helix',4,1.1,.2]],
  'echo-resonator-warden':[['rings','straight',4,1.2,-.2],['quake','straight',8,1.48,.3],['runes','straight',6,1.15,-.4]],
  'echo-silent-warden':[['spiral','straight',3,1.13,-.25],['eclipse','dive',6,1.44,-.35],['eclipse','helix',5,1.1,.1]],
+ 'star-root':[['roots','straight',4,1.301,.12],['roots','dive',6,1.401,.18],['roots','helix',5,1.101,.22]],
+ 'star-tide':[['wave','straight',4,1.303,.12],['wave','dive',6,1.403,.18],['shell','helix',5,1.103,.22]],
+ 'star-storm':[['storm','straight',4,1.305,.12],['storm','dive',6,1.405,.18],['rings','helix',5,1.105,.22]],
+ 'star-crystal':[['prism','straight',4,1.307,.12],['prism','dive',6,1.407,.18],['prism','helix',5,1.107,.22]],
+ 'star-eclipse':[['eclipse','straight',4,1.309,.12],['eclipse','dive',6,1.409,.18],['runes','helix',5,1.109,.22]],
+ 'star-flame':[['spiral','straight',4,1.311,.12],['spiral','dive',6,1.411,.18],['spiral','helix',5,1.111,.22]],
+ 'star-iron':[['quake','straight',4,1.313,.12],['quake','dive',6,1.413,.18],['shell','helix',5,1.113,.22]],
+ 'star-depth':[['wave','straight',4,1.315,.12],['wave','dive',6,1.415,.18],['wave','helix',5,1.115,.22]],
+ 'star-dawn':[['crown','straight',4,1.317,.12],['crown','dive',6,1.417,.18],['crown','helix',5,1.117,.22]],
+ 'star-crown':[['spiral','helix',6,1.319,.12],['meteor','dive',7,1.419,.18],['prism','helix',5,1.119,.22]],
  'echo-noctyl':[['spiral','helix',5,1.22,.3],['eclipse','straight',8,1.52,.4],['rings','helix',7,1.2,-.45]],
 };
 export function skillChoreography(id:string,action:Action|'switch'|'skip',trial?:string):SkillChoreography|undefined{
